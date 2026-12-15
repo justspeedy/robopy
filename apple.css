@@ -5,6 +5,7 @@
   --soft-lift: 0 2px 4px rgba(27,27,58,.08), 0 16px 32px -10px rgba(27,27,58,.24);
   --glass: rgba(255, 252, 245, .72);
   --r: 24px;
+  --sun: #5CC8FF; --line: #D6F1FF; --gold: #FFC93C; /* accent replaces the old yellow; pet art keeps its own colors */
   --spring: cubic-bezier(.2, .9, .3, 1.15);
 }
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -77,3 +78,23 @@ dialog.sheet.is-closing::backdrop { animation: scrimOut .22s ease-in both; }
   .pill, .b { transition: background-color .15s, box-shadow .15s; }
   .pill:active, .b:active:not(:disabled), .b.pressed { transform: none; filter: brightness(.94); }
 }
+
+/* theme toggle + language select (light theme base styles) */
+.icon-btn { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+.icon-btn svg { width: 22px; height: 22px; display: block; }
+.icon-btn .ic-sun { display: none; }
+html[data-theme="dark"] .ic-sun { display: block; }
+html[data-theme="dark"] .ic-moon { display: none; }
+select.pill { appearance: none; -webkit-appearance: none; padding-right: 2rem; background-repeat: no-repeat; background-position: right .75rem center; background-size: .7rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231B1B3A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select.pill option { color: #1B1B3A; background: #fff; }
+
+@media (max-width: 560px) {
+  header .sub { display: none; }
+  header { gap: .5rem; }
+  .hbtns { flex: none; gap: .4rem; }
+  select.pill { padding-left: .8rem; padding-right: 1.8rem; background-position: right .6rem center; }
+}
+
+.cm-activeLine-run { box-shadow: inset 6px 0 0 #0A84C6; }
+.lb .pos.p1 { background: var(--gold); }

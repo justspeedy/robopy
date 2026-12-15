@@ -22,7 +22,8 @@
     "hint": "Tipp ({n}/3)",
     "hintDone": "Keine Tipps mehr",
     "next": "Nächstes Level",
-    "lang": "English"
+    "lang": "English",
+    "langLabel": "Sprache"
   },
   "canvas": {
     "label": "Roboter in Spalte {x}, Zeile {y}, schaut nach {dir}. Ziel in Spalte {gx}, Zeile {gy}."
@@ -459,5 +460,9 @@
     "text": "Dein Code geht zurück auf den Anfang des Levels und der Roboter startet neu.",
     "cancel": "Abbrechen",
     "ok": "Ja, zurücksetzen"
+  },
+  "theme": {
+    "toLight": "Zum hellen Design wechseln",
+    "toDark": "Zum dunklen Design wechseln"
   }
 }
