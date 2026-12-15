@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboPy</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "codemirror": "https://esm.sh/codemirror@6.0.2?deps=@codemirror/state@6.7.6,@codemirror/view@6.44.3",
+      "@codemirror/state": "https://esm.sh/@codemirror/state@6.7.6",
+      "@codemirror/view": "https://esm.sh/@codemirror/view@6.44.3?deps=@codemirror/state@6.7.6",
+      "@codemirror/lang-python": "https://esm.sh/@codemirror/lang-python@6.2.1?deps=@codemirror/state@6.7.6,@codemirror/view@6.44.3"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loading" role="status">
+    <h1 data-i18n="loading.title"></h1>
+    <p data-i18n="loading.body"></p>
+    <p id="loading-error" hidden></p>
+  </div>
+
+  <main id="app" hidden>
+    <header>
+      <div>
+        <h1 data-i18n="app.title"></h1>
+        <p data-i18n="app.subtitle"></p>
+      </div>
+      <button id="lang" type="button"></button>
+    </header>
+
+    <section aria-labelledby="level-title">
+      <p id="level-label"></p>
+      <h2 id="level-title"></h2>
+      <p><strong data-i18n="level.goal"></strong>: <span id="level-goal"></span></p>
+    </section>
+
+    <div class="play">
+      <canvas id="board" width="400" height="240" role="img"></canvas>
+      <div class="editor-col">
+        <label id="editor-label" data-i18n="editor.label"></label>
+        <div id="editor"></div>
+        <p class="small" data-i18n="editor.shortcut"></p>
+        <div class="buttons">
+          <button id="run" type="button"></button>
+          <button id="reset" type="button"></button>
+          <button id="hint" type="button"></button>
+          <button id="next" type="button" hidden></button>
+        </div>
+      </div>
+    </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="line-info" class="small"></p>
+    <section id="hints" aria-live="polite" hidden>
+      <h3 data-i18n="hints.title"></h3>
+      <ol id="hint-list"></ol>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

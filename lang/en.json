@@ -1,0 +1,42 @@
+{
+  "app": { "title": "RoboPy", "subtitle": "Steer the robot with real Python." },
+  "loading": {
+    "title": "Warming up Python...",
+    "body": "This takes a few seconds the first time. Meanwhile: the robot understands commands like move(). Each command is written on its own line, and the robot does them from top to bottom.",
+    "error": "Python could not be loaded. Check your internet connection and reload the page."
+  },
+  "level": { "label": "Level {n} of {total}", "goal": "Goal" },
+  "editor": { "label": "Your code", "shortcut": "Press Ctrl+Enter to run. Press Tab to leave the editor." },
+  "btn": { "run": "Run", "reset": "Reset", "hint": "Hint ({n}/3)", "hintDone": "No more hints", "next": "Next level", "lang": "Deutsch" },
+  "canvas": { "label": "Robot at column {x}, row {y}, looking {dir}. Goal at column {gx}, row {gy}." },
+  "dir": { "east": "east", "north": "north", "west": "west", "south": "south" },
+  "hints": { "title": "Hints", "n": "Hint {n}" },
+  "line": "Running line {n}",
+  "status": {
+    "ready": "Write your code and press Run.",
+    "running": "Running...",
+    "win": "You made it! The robot is on the goal.",
+    "short": "The robot stopped before the goal. Change your code and try again.",
+    "wall": "Ouch, the robot ran into a wall. Check your commands."
+  },
+  "err": {
+    "nameGuess": "Line {line}: there is no command {name}. Did you mean {guess}?",
+    "name": "Line {line}: there is no command {name}. The robot only knows the commands listed in the goal.",
+    "syntax": "Line {line}: Python cannot read this line. Check the spelling and the brackets ().",
+    "indent": "Line {line}: this line starts with spaces it should not have. Start every command at the left edge.",
+    "loop": "Your code runs for too long, maybe it repeats forever. Stop and check it.",
+    "args": "Line {line}: {name}() needs no value between the brackets. Write {name}().",
+    "generic": "Line {line}: something went wrong ({type}: {msg})."
+  },
+  "levels": {
+    "01": {
+      "title": "First steps",
+      "goal": "Bring the robot to the flag. move() walks one step, turn_left() turns it to the left. Order matters!",
+      "hints": [
+        "The robot looks east. How many steps until the wall in front of the flag?",
+        "Walk 4 times with move(), then turn_left(), then walk again.",
+        "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    }
+  }
+}

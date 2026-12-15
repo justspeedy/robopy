@@ -1,0 +1,64 @@
+# RoboPy
+
+Learn Python by steering a small robot with real code. It runs in your browser: no install, no account.
+
+**Play now:** _link follows once the project is public_ (placeholder)
+
+RoboPy is a working name.
+
+## What you get
+
+- Write Python, press Run (or Ctrl+Enter), watch the robot walk step by step. The line that runs right now is highlighted.
+- Friendly errors: a typo like `moev()` gives "There's no command `moev`. Did you mean `move`?"
+- Three hints per level: a nudge, a partial example, the solution.
+- German and English. Progress is saved in your browser (localStorage).
+- Works with the keyboard alone.
+
+Status: prototype with one level.
+
+## Run it locally
+
+You need Python 3 (only to serve the files) and an internet connection (Pyodide and CodeMirror load from a CDN).
+
+```bash
+python -m http.server 8000
+```
+
+Open http://localhost:8000. Opening `index.html` directly will not work, because browsers block module loading from `file://`.
+
+## Run the tests
+
+Needs Node 18 or newer. No dependencies to install.
+
+```bash
+npm test
+```
+
+The tests check that every level can be solved, that walls stop the robot, that errors become friendly messages, and that German and English have the same texts.
+
+## Add a level
+
+1. Copy `levels/01.json` to `levels/02.json` and edit it:
+   - `map`: rows of text. `#` wall, `.` floor, `S` start, `G` goal. Outside the map counts as a wall.
+   - `startDir`: `east`, `north`, `west` or `south`.
+   - `commands`: the commands the player may use (`move`, `turn_left`).
+   - `starterCode`: what is in the editor at the start.
+   - `solutionActions`: a solution as a list of commands, used by the tests.
+2. Add `"02"` to `levels/index.json`.
+3. Add title, goal and three hints (the third is the solution code) under `levels.02` in both `lang/de.json` and `lang/en.json`.
+4. Run `npm test`.
+
+## Project layout
+
+| Path | What |
+|---|---|
+| `src/engine.js` | Level rules and the automatic level check (no browser code) |
+| `src/errors.js` | Python errors to friendly messages |
+| `src/pyrunner.js` | Runs the player's code in Pyodide |
+| `src/main.js` | Editor, canvas, buttons |
+| `lang/` | All texts, one file per language |
+| `levels/` | One JSON file per level |
+
+## License
+
+MIT, see `LICENSE`.

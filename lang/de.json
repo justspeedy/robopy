@@ -1,0 +1,42 @@
+{
+  "app": { "title": "RoboPy", "subtitle": "Steuere den Roboter mit echtem Python." },
+  "loading": {
+    "title": "Python wird gestartet...",
+    "body": "Beim ersten Mal dauert das ein paar Sekunden. Solange: Der Roboter versteht Befehle wie move(). Jeder Befehl steht in einer eigenen Zeile und der Roboter führt sie von oben nach unten aus.",
+    "error": "Python konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu."
+  },
+  "level": { "label": "Level {n} von {total}", "goal": "Ziel" },
+  "editor": { "label": "Dein Code", "shortcut": "Mit Strg+Enter startest du den Code. Mit Tab verlässt du den Editor." },
+  "btn": { "run": "Start", "reset": "Zurücksetzen", "hint": "Tipp ({n}/3)", "hintDone": "Keine Tipps mehr", "next": "Nächstes Level", "lang": "English" },
+  "canvas": { "label": "Roboter in Spalte {x}, Zeile {y}, schaut nach {dir}. Ziel in Spalte {gx}, Zeile {gy}." },
+  "dir": { "east": "Osten", "north": "Norden", "west": "Westen", "south": "Süden" },
+  "hints": { "title": "Tipps", "n": "Tipp {n}" },
+  "line": "Zeile {n} läuft",
+  "status": {
+    "ready": "Schreibe deinen Code und drücke Start.",
+    "running": "Läuft...",
+    "win": "Geschafft! Der Roboter steht auf dem Ziel.",
+    "short": "Der Roboter ist vor dem Ziel stehen geblieben. Ändere deinen Code und versuche es nochmal.",
+    "wall": "Autsch, der Roboter ist gegen eine Wand gelaufen. Prüfe deine Befehle."
+  },
+  "err": {
+    "nameGuess": "Zeile {line}: Es gibt keinen Befehl {name}. Meintest du {guess}?",
+    "name": "Zeile {line}: Es gibt keinen Befehl {name}. Der Roboter kennt nur die Befehle aus dem Ziel.",
+    "syntax": "Zeile {line}: Python kann diese Zeile nicht lesen. Prüfe die Schreibweise und die Klammern ().",
+    "indent": "Zeile {line}: Diese Zeile beginnt mit Leerzeichen, die dort nicht hingehören. Starte jeden Befehl ganz links.",
+    "loop": "Dein Code läuft zu lange, vielleicht wiederholt er sich endlos. Prüfe ihn nochmal.",
+    "args": "Zeile {line}: {name}() braucht keinen Wert in den Klammern. Schreibe {name}().",
+    "generic": "Zeile {line}: Etwas ist schiefgelaufen ({type}: {msg})."
+  },
+  "levels": {
+    "01": {
+      "title": "Erste Schritte",
+      "goal": "Bring den Roboter zur Flagge. move() geht einen Schritt, turn_left() dreht ihn nach links. Die Reihenfolge zählt!",
+      "hints": [
+        "Der Roboter schaut nach Osten. Wie viele Schritte sind es bis zur Wand vor der Flagge?",
+        "Gehe 4-mal mit move(), dann turn_left(), dann gehe weiter.",
+        "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    }
+  }
+}
