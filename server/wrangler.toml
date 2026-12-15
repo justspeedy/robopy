@@ -1,0 +1,19 @@
+name = "robopy-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Daily purge of entries inactive for 12 months and of expired rate-limit rows.
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+# Comma separated list of sites that may call the API from a browser.
+ALLOWED_ORIGINS = "https://robopy.pages.dev"
+
+# Create with: wrangler d1 create robopy, then paste the id here.
+[[d1_databases]]
+binding = "DB"
+database_name = "robopy"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Secret (not in this file): wrangler secret put SALT   (any long random string, used to hash IPs)

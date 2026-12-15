@@ -43,7 +43,10 @@
     "running": "Running...",
     "win": "You made it! The robot is on the goal.",
     "short": "The robot stopped before the goal. Change your code and try again.",
-    "wall": "Ouch, the robot ran into a wall. Check your commands."
+    "wall": "Ouch, the robot ran into a wall. Check your commands.",
+    "winGain": "You made it! Pip gained {n} XP. {left} XP to level {next}.",
+    "winLevel": "You made it! Level up! Pip is now level {n}.",
+    "winEvo": "You made it! {title} {text}"
   },
   "err": {
     "nameGuess": "Line {line}: there is no command {name}. Did you mean {guess}?",
@@ -109,5 +112,108 @@
         "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
       ]
     }
+  },
+  "pet": {
+    "name": "Pip",
+    "stage": {
+      "egg": "Egg",
+      "baby": "Baby Pip",
+      "kid": "Kid Pip",
+      "teen": "Teen Pip",
+      "legend": "Legend Pip"
+    },
+    "rank": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "diamond": "Diamond"
+    },
+    "noRank": "No rank yet",
+    "lv": "Lv {n}",
+    "barLabel": "XP to next level",
+    "xpLine": "{into} / {need} XP to Lv {next}",
+    "formAt": "{name} at Lv {lv}",
+    "maxForm": "max form",
+    "gain": "+{n} XP",
+    "levelToast": "Level {n}!",
+    "sayGain": "Pip gained {n} XP. {left} XP to level {next}.",
+    "sayLevel": "Level up! Pip is now level {n}.",
+    "awesome": "Awesome!",
+    "newRank": "New rank: {rank}",
+    "evo": {
+      "baby": [
+        "Your egg hatched!",
+        "Say hi to Baby Pip. First rank: Bronze."
+      ],
+      "kid": [
+        "Pip grew up!",
+        "Kid Pip is curious about everything. Rank: Silver."
+      ],
+      "teen": [
+        "Pip is a teen now!",
+        "Big wings, bigger plans. Rank: Gold."
+      ],
+      "legend": [
+        "Legend Pip!",
+        "Crown on, wings out. Rank: Diamond."
+      ]
+    }
+  },
+  "lb": {
+    "button": "Ranking",
+    "title": "Leaderboard",
+    "sub": "Top 20 by total XP",
+    "close": "Close",
+    "caption": "Top 20 players by total XP",
+    "regionLabel": "Top 20 players",
+    "colPet": "Pet",
+    "colPlayer": "Player",
+    "colLevel": "Level",
+    "colRank": "Rank",
+    "colXp": "XP",
+    "you": "You",
+    "youLine": "You: {pos}{nick}",
+    "loading": "Loading the top 20...",
+    "error": "Can't reach the leaderboard.",
+    "errorSafe": "Your pet and your XP are safe on this device.",
+    "retry": "Try again",
+    "empty": "Nobody here yet. Be the first!",
+    "note": "Nicknames are public.",
+    "join": "Join the leaderboard",
+    "delete": "Delete my entry",
+    "deleteAsk": "Delete your leaderboard entry? Your pet and XP on this device stay.",
+    "deleted": "Your entry was deleted.",
+    "deleteFail": "Could not delete the entry right now. Try again later.",
+    "logout": "Log out"
+  },
+  "nick": {
+    "title": "Pick a nickname",
+    "body": "Pip needs a name on the leaderboard. Everyone can see it.",
+    "label": "Nickname",
+    "hint": "3 to 16 letters (A to Z), no numbers or symbols. Please don't use your real name.",
+    "privacy": "Everyone can see your nickname, your level and your XP. We store no email and no name. Your password is stored only as a salted hash, never as text. There is no password recovery. You can delete your entry at any time with \"Delete my entry\". Entries that are not updated for 12 months are deleted automatically.",
+    "join": "Join the leaderboard",
+    "later": "Not now",
+    "short": "Too short. Use at least 3 characters.",
+    "chars": "Only letters A to Z please (no numbers, _ or -).",
+    "taken": "This name is already taken. Please pick another one.",
+    "blocked": "Pick another name.",
+    "noLevel": "Solve a level first, then you can join.",
+    "network": "No connection right now. Try again later.",
+    "pwLabel": "Password",
+    "pwHint": "At least 10 characters. A few random words work well.",
+    "pwShort": "Too short. Use at least 10 characters.",
+    "pwOk": "OK. Longer is better.",
+    "pwGood": "Good, nice and long.",
+    "noRecovery": "Important: there is no password recovery. If you lose your password, you have to start over with a new nickname.",
+    "haveAccount": "I already have an account",
+    "newAccount": "Create a new account",
+    "loginTitle": "Log in",
+    "loginBody": "Continue with your nickname and password. Your XP and levels come back.",
+    "login": "Log in",
+    "badLogin": "Nickname or password is wrong.",
+    "tooMany": "Too many tries. Please wait a few minutes.",
+    "free": "This name is free.",
+    "pwWeak": "Too common, easy to guess. Try a few random words instead."
   }
 }

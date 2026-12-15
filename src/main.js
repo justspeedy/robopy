@@ -8,6 +8,8 @@ import { DIRS, parseLevel, simulate } from "./engine.js";
 import { friendlyError } from "./errors.js";
 import { LANGS, t, loadLang } from "./i18n.js";
 import { loadPython, runCode } from "./pyrunner.js";
+import { initPet } from "./petui.js";
+import { xpForSolve } from "./pet.js";
 
 const CELL = 96; // logical px of one board cell
 const GAP = 6;
@@ -63,6 +65,7 @@ const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null
 // pose is in canvas px; a is the canvas rotation (state.robot.d counts counter-clockwise, so a = -d * PI/2)
 const pose = { x: 0, y: 0, a: 0, hop: 0, bob: 0, ant: 0, wob: 0, squash: 1, flash: null, goalScale: 1 };
 let editor;
+let pet;
 let staticLayer;
 let dpr = 1;
 
@@ -382,11 +385,17 @@ async function headShake() {
   pose.wob = 0;
 }
 
-async function celebrate() {
+// reward = {gain, oldXp, newXp} for a first solve, null for a replay
+async function celebrate(reward) {
   const token = state.token;
+  const winStatus = () => {
+    const s = reward && pet.statusFor(reward.gain, reward.oldXp, reward.newXp);
+    s ? setStatus(s.key, s.params, "win") : setStatus("status.win", {}, "win");
+  };
   if (reduced.matches) {
-    setStatus("status.win", {}, "win");
+    winStatus();
     popNext();
+    if (reward) pet.reward(reward.gain, reward.oldXp, reward.newXp);
     return;
   }
   const a0 = pose.a;
@@ -399,7 +408,8 @@ async function celebrate() {
   fireConfetti();
   await sleep(180);
   if (token !== state.token) return;
-  setStatus("status.win", {}, "win");
+  winStatus();
+  if (reward) pet.reward(reward.gain, reward.oldXp, reward.newXp);
   await sleep(600);
   if (token !== state.token) return;
   popNext();
@@ -480,9 +490,21 @@ async function run() {
     return headShake();
   }
   if (result.status === "win") {
-    progress.solved = { ...progress.solved, [state.level.id]: true };
+    const id = state.level.id;
+    progress.solved = { ...progress.solved, [id]: true };
+    let reward = null;
+    if (!progress.xpAwarded?.[id]) {
+      // first solve only: replays give 0 XP. Keep the winning actions so the server can re-play them.
+      const gain = xpForSolve(state.hints);
+      const oldXp = progress.xp ?? 0;
+      progress.xp = oldXp + gain;
+      progress.xpAwarded = { ...progress.xpAwarded, [id]: gain };
+      progress.solvedActions = { ...progress.solvedActions, [id]: { actions: actions.map((a) => a.cmd), hints: state.hints } };
+      reward = { gain, oldXp, newXp: progress.xp };
+    }
     saveProgress();
-    return celebrate();
+    if (reward) pet.sync();
+    return celebrate(reward);
   }
   setStatus("status.short", {}, "err");
   headShake();
@@ -506,6 +528,7 @@ async function openLevel(index, fade = false) {
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
   resetBoard();
   applyTexts();
+  pet.render();
   play.classList.remove("out");
 }
 
@@ -534,6 +557,7 @@ async function main() {
       EditorView.contentAttributes.of({ "aria-labelledby": "editor-label" }),
     ],
   });
+  pet = initPet({ tr, progress, save: saveProgress, reduced, focusAfter: () => ($("next").hidden ? $("run") : $("next")) });
   state.ids = await (await fetch("levels/index.json")).json();
   $("loading").hidden = true;
   $("app").hidden = false; // visible before the first draw so the canvas has its final size
@@ -556,6 +580,7 @@ async function main() {
     progress.lang = state.lang;
     saveProgress();
     applyTexts();
+    pet.render();
   };
 }
 
