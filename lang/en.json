@@ -141,6 +141,60 @@
         "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
       ]
     },
+    "19": {
+      "title": "Decide",
+      "goal": "if checks a condition and decides: if wall_ahead(): ... else: ... One of the two blocks runs, never both. The road winds in on itself. Reach the flag without counting.",
+      "hints": [
+        "On every step the robot has to decide something. What are its two choices?",
+        "Example: if wall_ahead():\n    turn_left()\nelse:\n    move()\nThe else block runs when the condition is false. Put this into a loop that repeats it.",
+        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+      ]
+    },
+    "20": {
+      "title": "Maze",
+      "goal": "A classic way out of a maze: keep one hand on the left wall. The robot can only turn left, so think about how it looks left and what it does when there is a wall. Find the flag.",
+      "hints": [
+        "Say the rule in words first: what does the robot do before every step, and what if the way is blocked?",
+        "Example: while wall_ahead():\n    turn_left()\nThe loop keeps turning until the way ahead is free. Think about which way the robot should turn when it is blocked.",
+        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+      ]
+    },
+    "21": {
+      "title": "Coin maze",
+      "goal": "items_left() counts the coins that are still lying around. The flag only counts when all coins are collected. Collect them all, then stand on the flag.",
+      "hints": [
+        "There are two jobs, one after the other. Which loop belongs to which?",
+        "Example: while items_left() > 0:\n    move()\nA condition can compare numbers with > < == and so on.",
+        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+      ]
+    },
+    "22": {
+      "title": "A list of lengths",
+      "goal": "A list holds several values in square brackets, like [5, 2, 7]. for n in list: takes them one by one. Use it to walk the road without repeating yourself.",
+      "hints": [
+        "Write down the length of each straight piece of the road, in order.",
+        "Example: for n in [1, 4]:\n    for i in range(n):\n        move()\nn is first 1, then 4. Each time the inner loop walks n steps.",
+        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "23": {
+      "title": "Two lists",
+      "goal": "Lists can work together: the same position in two lists belongs together. lst[0] is the first value, lst[1] the second, and len(lst) says how many there are. Plan the road as data, then walk it.",
+      "hints": [
+        "Make a table: for each piece, how far and how many left turns afterwards?",
+        "Example: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk counts 0, 1, ... and picks the pair.",
+        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+      ]
+    },
+    "24": {
+      "title": "Build a route",
+      "goal": "A list can grow: route.append(x) adds x at the end. Build the list of path lengths with code instead of typing it, and walk it. Collect every coin and reach the flag.",
+      "hints": [
+        "Look at the lengths of the pieces. Is there a pattern that a loop could produce?",
+        "Example: a = []\nfor i in range(3):\n    a.append(i + 1)\nNow a is [1, 2, 3]. Then you can use it like any list.",
+        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
     "01": {
       "title": "First steps",
       "goal": "Bring the robot to the flag. move() walks one step, turn_left() turns it to the left. Order matters!",

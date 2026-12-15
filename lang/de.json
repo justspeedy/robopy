@@ -141,6 +141,60 @@
         "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
       ]
     },
+    "19": {
+      "title": "Entscheide",
+      "goal": "if prüft eine Bedingung und entscheidet: if wall_ahead(): ... else: ... Einer der beiden Blöcke läuft, nie beide. Die Straße windet sich nach innen. Erreiche die Flagge, ohne zu zählen.",
+      "hints": [
+        "Bei jedem Schritt muss der Roboter etwas entscheiden. Welche zwei Möglichkeiten hat er?",
+        "Beispiel: if wall_ahead():\n    turn_left()\nelse:\n    move()\nDer else-Block läuft, wenn die Bedingung nicht stimmt. Steck das in eine Schleife, die es wiederholt.",
+        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+      ]
+    },
+    "20": {
+      "title": "Labyrinth",
+      "goal": "Ein klassischer Weg aus dem Labyrinth: Halte eine Hand an der linken Wand. Der Roboter kann nur links drehen, überlege also, wie er nach links schaut und was er bei einer Wand tut. Finde die Flagge.",
+      "hints": [
+        "Sag die Regel erst in Worten: Was macht der Roboter vor jedem Schritt, und was, wenn der Weg versperrt ist?",
+        "Beispiel: while wall_ahead():\n    turn_left()\nDie Schleife dreht, bis der Weg frei ist. Überlege, in welche Richtung der Roboter bei Versperrung drehen soll.",
+        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+      ]
+    },
+    "21": {
+      "title": "Münzlabyrinth",
+      "goal": "items_left() zählt die Münzen, die noch herumliegen. Die Flagge zählt nur, wenn alle Münzen eingesammelt sind. Sammle alle ein und stell dich dann auf die Flagge.",
+      "hints": [
+        "Es gibt zwei Aufgaben nacheinander. Welche Schleife gehört zu welcher?",
+        "Beispiel: while items_left() > 0:\n    move()\nEine Bedingung kann Zahlen vergleichen, mit > < == und so weiter.",
+        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+      ]
+    },
+    "22": {
+      "title": "Eine Liste von Längen",
+      "goal": "Eine Liste enthält mehrere Werte in eckigen Klammern, zum Beispiel [5, 2, 7]. for n in liste: nimmt sie nacheinander. Geh damit die Straße, ohne dich zu wiederholen.",
+      "hints": [
+        "Schreib die Länge jedes geraden Stücks der Straße der Reihe nach auf.",
+        "Beispiel: for n in [1, 4]:\n    for i in range(n):\n        move()\nn ist erst 1, dann 4. Die innere Schleife geht jedes Mal n Schritte.",
+        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "23": {
+      "title": "Zwei Listen",
+      "goal": "Listen können zusammenarbeiten: dieselbe Stelle in zwei Listen gehört zusammen. lst[0] ist der erste Wert, lst[1] der zweite, und len(lst) sagt, wie viele es sind. Plane die Straße als Daten und geh sie dann ab.",
+      "hints": [
+        "Mach eine Tabelle: Wie weit geht es je Stück, und wie oft links drehen danach?",
+        "Beispiel: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk zählt 0, 1, ... und wählt das Paar aus.",
+        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+      ]
+    },
+    "24": {
+      "title": "Route bauen",
+      "goal": "Eine Liste kann wachsen: route.append(x) hängt x hinten an. Baue die Liste der Weglängen mit Code, statt sie zu tippen, und geh sie ab. Sammle jede Münze ein und erreiche die Flagge.",
+      "hints": [
+        "Schau dir die Längen der Stücke an. Gibt es ein Muster, das eine Schleife erzeugen könnte?",
+        "Beispiel: a = []\nfor i in range(3):\n    a.append(i + 1)\nJetzt ist a gleich [1, 2, 3]. Dann kannst du sie wie jede Liste benutzen.",
+        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
     "01": {
       "title": "Erste Schritte",
       "goal": "Bring den Roboter zur Flagge. move() geht einen Schritt, turn_left() dreht ihn nach links. Die Reihenfolge zählt!",
