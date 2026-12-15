@@ -2,7 +2,7 @@
 
 Learn Python by steering a small robot with real code. It runs in your browser: no install, no account.
 
-**Play now:** _link follows once the project is public_ (placeholder)
+**Play now:** https://robopy.pages.dev
 
 RoboPy is a working name.
 
@@ -36,16 +36,18 @@ npm test
 
 The tests check that every level can be solved, that walls stop the robot, that errors become friendly messages, and that German and English have the same texts.
 
-## Add a level
+## Contributing / adding a level
 
-1. Copy `levels/01.json` to `levels/02.json` and edit it:
+New levels and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+1. Copy `levels/01.json` to the next free number, for example `levels/07.json`, and edit it:
    - `map`: rows of text. `#` wall, `.` floor, `S` start, `G` goal. Outside the map counts as a wall.
    - `startDir`: `east`, `north`, `west` or `south`.
    - `commands`: the commands the player may use (`move`, `turn_left`).
    - `starterCode`: what is in the editor at the start.
    - `solution`: the solution as Python code (must equal hint 3), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
-2. Add `"02"` to `levels/index.json`.
-3. Add title, goal and three hints (the third is the solution code) under `levels.02` in both `lang/de.json` and `lang/en.json`.
+2. Add `"07"` to `levels/index.json`.
+3. Add title, goal and three hints (the third is the solution code) under `levels.07` in both `lang/de.json` and `lang/en.json`.
 4. Run `npm test`.
 
 ## Project layout
