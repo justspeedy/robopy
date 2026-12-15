@@ -41,9 +41,10 @@ The tests check that every level can be solved, that walls stop the robot, that 
 New levels and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. Copy `levels/01.json` to the next free number, for example `levels/07.json`, and edit it:
-   - `map`: rows of text. `#` wall, `.` floor, `S` start, `G` goal. Outside the map counts as a wall.
+   - `map`: rows of text. `#` wall, `.` floor, `S` start, `G` goal, `C` collectible coin (the level is won on `G` with every coin collected). Outside the map counts as a wall.
    - `startDir`: `east`, `north`, `west` or `south`.
    - `commands`: the commands the player may use (`move`, `turn_left`).
+   - `sensors` (optional): read-only functions the player may use: `wall_ahead()`, `at_goal()`, `items_left()`. They emit no action, so the server (which only re-plays actions) needs nothing for them.
    - `starterCode`: what is in the editor at the start.
    - `solution`: the solution as Python code (must equal hint 3), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
 2. Add `"07"` to `levels/index.json`.

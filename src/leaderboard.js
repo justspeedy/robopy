@@ -1,5 +1,6 @@
 // Leaderboard API client. Never throws: every call resolves to {ok, ...} so the game is never blocked by the network.
 import { API_BASE } from "./config.js";
+import { encodeActions } from "./engine.js";
 
 export const enabled = () => API_BASE !== "";
 
@@ -20,8 +21,11 @@ async function call(method, path, body, fetchImpl = fetch) {
 export const getBoard = (fetchImpl) => call("GET", "/api/leaderboard?limit=20", null, fetchImpl);
 
 // solved: {levelId: {actions: [cmd], hints}}. The server re-plays every level, so nothing here is trusted.
+// actions go over the wire run-length encoded ("4ml2m"): 30 levels stay far below the body limit
+const packSolved = (solved) =>
+  Object.fromEntries(Object.entries(solved ?? {}).map(([id, s]) => [id, Array.isArray(s?.actions) ? { ...s, actions: encodeActions(s.actions) } : s]));
 export const submitScore = (nickname, token, solved, fetchImpl, password) =>
-  call("POST", "/api/score", { nickname, ...(token ? { token } : {}), ...(password ? { password } : {}), solved }, fetchImpl);
+  call("POST", "/api/score", { nickname, ...(token ? { token } : {}), ...(password ? { password } : {}), solved: packSolved(solved) }, fetchImpl);
 
 // New account: nickname + password + the levels solved so far. The password is only ever sent to the API, never stored.
 export const createAccount = (nickname, password, solved, fetchImpl) => submitScore(nickname, null, solved, fetchImpl, password);

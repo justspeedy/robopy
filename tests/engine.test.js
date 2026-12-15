@@ -89,3 +89,81 @@ test("DE and EN have the same keys and every level has texts and 3 hints", () =>
   }
   assert.equal(t(de, "err.nameGuess", { line: 1, name: "moev", guess: "move" }), "Zeile 1: Es gibt keinen Befehl moev. Meintest du move?");
 });
+
+// ---- engine 2: sensors, collectibles, run-length actions, live robot ----
+import { createRobot, encodeActions, decodeActions, MAX_ACTIONS } from "../src/engine.js";
+import { PY as RUNNER } from "../src/pyrunner.js";
+
+const coinLevel = { id: "t1", map: ["S.C.G"], commands: ["move", "turn_left"], sensors: ["wall_ahead", "at_goal", "items_left"] };
+
+test("collectibles: win needs the goal AND every coin; robot reports pickups", () => {
+  const lvl = { ...coinLevel, map: ["S.C.G", "#####"] };
+  assert.equal(parseLevel(lvl).items.length, 1);
+  assert.equal(simulate(lvl, act("move", "move", "move", "move")).status, "win");
+  const miss = simulate({ ...lvl, map: ["SC..G", "#C###"] }, act("move", "move", "move", "move"));
+  assert.deepEqual([miss.status, miss.missing], ["short", 1]);
+  const r = createRobot(lvl);
+  assert.equal(r.itemsLeft(), 1);
+  assert.equal(r.move().got, undefined);
+  assert.equal(r.move().got, true);
+  assert.equal(r.itemsLeft(), 0);
+  assert.equal(r.wallAhead(), false);
+  r.move(); r.move();
+  assert.deepEqual([r.wallAhead(), r.atGoal(), r.move().bump], [true, true, true]);
+});
+
+test("level checks: unknown sensor and map symbol are rejected", () => {
+  assert.throws(() => parseLevel({ ...coinLevel, sensors: ["fly"] }), /sensor/);
+  assert.throws(() => parseLevel({ ...coinLevel, map: ["S.X.G"] }), /symbol/);
+});
+
+test("run-length actions round trip and refuse bad input", () => {
+  const cmds = ["move", "move", "move", "turn_left", "move", "turn_left", "turn_left"];
+  assert.equal(encodeActions(cmds), "3ml m2l".replace(/ /g, ""));
+  assert.deepEqual(decodeActions(encodeActions(cmds)), cmds);
+  assert.deepEqual(decodeActions(""), []);
+  assert.equal(decodeActions(`${MAX_ACTIONS}m`).length, MAX_ACTIONS);
+  for (const bad of [`${MAX_ACTIONS + 1}m`, "0m", "x", "3", "m m", null, 5]) assert.equal(decodeActions(bad), null, String(bad));
+  assert.throws(() => encodeActions(["fly"]));
+});
+
+// The browser runner (src/pyrunner.js PY) in real Python, with a Python stand-in for the live robot.
+const HARNESS = (level) => `
+import json, sys
+${RUNNER}
+lvl = json.loads(${JSON.stringify(JSON.stringify(level))})
+rows = lvl["map"]; H = len(rows); W = len(rows[0])
+cells = {(x, y): c for y, r in enumerate(rows) for x, c in enumerate(r)}
+x, y = next(k for k, c in cells.items() if c == "S"); d = 0
+goal = next(k for k, c in cells.items() if c == "G"); coins = {k for k, c in cells.items() if c == "C"}
+DX = [1, 0, -1, 0]; DY = [0, -1, 0, 1]
+def wall(a, b): return not (0 <= a < W and 0 <= b < H) or cells[(a, b)] == "#"
+def step(n):
+    global x, y, d
+    if n == "turn_left": d = (d + 1) % 4; return False
+    if wall(x + DX[d], y + DY[d]): return True
+    x += DX[d]; y += DY[d]; coins.discard((x, y)); return False
+def sense(n): return {"wall_ahead": wall(x + DX[d], y + DY[d]), "at_goal": (x, y) == goal, "items_left": len(coins)}[n]
+r = json.loads(run_robot(sys.stdin.read(), json.dumps(lvl["commands"]), json.dumps(lvl.get("sensors", [])), ${MAX_ACTIONS}, 50000, step, sense))
+print(json.dumps(r))`;
+const runPy = (level, code) => {
+  const r = spawnSync(python, ["-I", "-c", HARNESS(level)], { input: code, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+};
+
+test("python runner: while/if/def with sensors, collectibles, wall stop, endless loop guard", { skip: !python && "python not installed" }, () => {
+  const lvl = { id: "t2", map: ["S.C.....G"], commands: ["move", "turn_left"], sensors: ["wall_ahead", "at_goal", "items_left"] };
+  const ok = runPy(lvl, "def go():\n    move()\nwhile not at_goal():\n    if wall_ahead():\n        turn_left()\n    else:\n        go()\n");
+  assert.equal(ok.error, null);
+  assert.equal(simulate(lvl, ok.actions).status, "win");
+  assert.equal(ok.actions.length, 8);
+  assert.equal(runPy(lvl, "x = items_left()\nfor i in range(x + 3):\n    move()\n").actions.length, 4); // 1 coin + 3 moves
+  const bump = runPy({ ...lvl, map: ["S.G"] }, "while True:\n    move()\n");
+  assert.deepEqual([bump.actions.length, bump.error], [3, null]); // the third move bumps, the run ends there, no error
+  const endless = runPy(lvl, "while True:\n    x = 1\n");
+  assert.equal(endless.error.type, "StepLimit");
+  const many = runPy({ ...lvl, map: ["S.G"] }, "while True:\n    turn_left()\n");
+  assert.equal(many.actions.length, MAX_ACTIONS);
+  assert.equal(many.error.type, "StepLimit");
+});
