@@ -8,9 +8,10 @@ import { encodeActions } from "../src/engine.js";
 import { verifySolved, BadRequest } from "../server/src/verify.js";
 import { LEVELS } from "../server/src/levels.js";
 import { hashPassword, pbkdf2 } from "../server/src/password.js";
+import { baseXp } from "../src/pet.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const sols = Object.fromEntries(Object.values(LEVELS).map((l) => [l.id, { actions: l.solutionActions, hints: 0 }]));
+const sols = Object.fromEntries(Object.values(LEVELS).filter((l) => l.id <= "06").map((l) => [l.id, { actions: l.solutionActions, hints: 0 }]));
 
 // Minimal D1 look-alike on node:sqlite, enough for the Worker's queries.
 function makeDb() {
@@ -476,4 +477,12 @@ test("XP base per level: 01-06 keep 30, 07-18 give 40, 19+ give 50, penalties st
   const { baseXp, xpForSolve } = await import("../src/pet.js");
   assert.deepEqual(["01", "06", "07", "18", "19", "30"].map(baseXp), [30, 30, 40, 40, 50, 50]);
   assert.deepEqual([[0, 0, 40], [1, 0, 40], [0, 3, 40], [3, 5, 40], [3, 5, 50], [0, 5, 50]].map((a) => xpForSolve(...a)), [40, 30, 34, 5, 10, 40]);
+});
+
+test("every level is solvable server side and pays its XP tier", async () => {
+  const e = env();
+  const all = Object.fromEntries(Object.values(LEVELS).map((l) => [l.id, { actions: l.solutionActions, hints: 0 }]));
+  const r = await post(e, { nickname: "Allsolved", solved: all });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.xp, Object.keys(all).reduce((s, id) => s + baseXp(id), 0));
 });

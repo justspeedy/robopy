@@ -59,6 +59,33 @@
     "generic": "Line {line}: something went wrong ({type}: {msg})."
   },
   "levels": {
+    "10": {
+      "title": "Your own command",
+      "goal": "With def you give a group of lines a name of your own, then use it like move(). Write it once, and call it whenever you need it. The robot can still only turn left. Get to the flag.",
+      "hints": [
+        "Teach the robot something new first, then use it.",
+        "Example: def hop():\n    move()\n    move()\nhop()\nA def only describes the command. Nothing happens until you call it. Indented lines belong to it.",
+        "def ___():\n    ___\n    ___\n\n___()  # call your command\n___()"
+      ]
+    },
+    "11": {
+      "title": "Stairs",
+      "goal": "A command can contain loops, and loops can call your commands. Find what one step of the stairs looks like and teach it to the robot.",
+      "hints": [
+        "Describe one step as a command, then repeat that command.",
+        "Example: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nThe loop calls the command, so its lines run twice.",
+        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # the rest"
+      ]
+    },
+    "12": {
+      "title": "Snake road",
+      "goal": "Long roads are easy when you build them from your own commands. Plan which commands you need before you write the path. Reach the flag.",
+      "hints": [
+        "Look for pieces that come back several times, then give each one a name.",
+        "Example: def square():\n    for i in range(4):\n        move()\n        turn_left()\nCommands can contain loops and can be combined.",
+        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # and so on"
+      ]
+    },
     "01": {
       "title": "First steps",
       "goal": "Bring the robot to the flag. move() walks one step, turn_left() turns it to the left. Order matters!",
@@ -111,6 +138,33 @@
         "Split the path into a part that repeats and a rest that comes after it.",
         "Example: for i in range(2):\n    move()\nturn_left()\nmove()\nThe last two lines are not indented, so they run once, after the loop.",
         "for i in range(___):\n    ___\n    ___  # the repeated part\n___  # after the loop (no indent)"
+      ]
+    },
+    "07": {
+      "title": "Loop in a loop",
+      "goal": "A loop can sit inside another loop. The inner loop runs completely each time the outer one goes round. Follow the ring to the flag.",
+      "hints": [
+        "Ask yourself what repeats and what repeats inside of it.",
+        "Example: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nThe inner loop makes 3 moves, the outer one runs it twice.",
+        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # after the inner loop"
+      ]
+    },
+    "08": {
+      "title": "Snake",
+      "goal": "The robot can only turn left. A right turn is three left turns, and a loop can do that for you. Get the robot through the snake to the flag.",
+      "hints": [
+        "Break the path into straight pieces and turns. Which pieces look alike?",
+        "Example: for i in range(3):\n    turn_left()\nThat turns the robot three quarters around to the left, which is the same as one turn to the right.",
+        "___ moves\nthen a loop with ___ turns\n___ moves\nthen the same loop again\n___ moves"
+      ]
+    },
+    "09": {
+      "title": "Zigzag",
+      "goal": "Sometimes a pattern contains a loop of its own. Find the repeating step of the staircase and climb it to the flag.",
+      "hints": [
+        "Find the smallest piece that repeats, then count how often it repeats.",
+        "Example: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nThe piece contains a loop that makes a right turn.",
+        "for ___ in range(___):\n    ___  # step\n    ___  # turn\n    ___  # step\n    for ___ in range(___):\n        ___\n___  # the last step"
       ]
     }
   },

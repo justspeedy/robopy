@@ -5,5 +5,11 @@ import l03 from "../../levels/03.json" with { type: "json" };
 import l04 from "../../levels/04.json" with { type: "json" };
 import l05 from "../../levels/05.json" with { type: "json" };
 import l06 from "../../levels/06.json" with { type: "json" };
+import l07 from "../../levels/07.json" with { type: "json" };
+import l08 from "../../levels/08.json" with { type: "json" };
+import l09 from "../../levels/09.json" with { type: "json" };
+import l10 from "../../levels/10.json" with { type: "json" };
+import l11 from "../../levels/11.json" with { type: "json" };
+import l12 from "../../levels/12.json" with { type: "json" };
 
-export const LEVELS = Object.fromEntries([l01, l02, l03, l04, l05, l06].map((l) => [l.id, l]));
+export const LEVELS = Object.fromEntries([l01, l02, l03, l04, l05, l06, l07, l08, l09, l10, l11, l12].map((l) => [l.id, l]));
