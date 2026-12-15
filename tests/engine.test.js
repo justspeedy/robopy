@@ -168,3 +168,12 @@ test("python runner: while/if/def with sensors, collectibles, wall stop, endless
   assert.equal(many.actions.length, MAX_ACTIONS);
   assert.equal(many.error.type, "StepLimit");
 });
+
+test("every level's solution, run by the real Python runner, wins and matches solutionActions", { skip: !python && "python not installed" }, () => {
+  for (const lv of levels) {
+    const r = runPy(lv, lv.solution);
+    assert.equal(r.error, null, lv.id);
+    assert.deepEqual(r.actions.map((a) => a.cmd), lv.solutionActions, lv.id);
+    assert.equal(simulate(lv, r.actions).status, "win", lv.id);
+  }
+});

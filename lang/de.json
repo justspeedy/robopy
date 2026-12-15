@@ -59,6 +59,33 @@
     "generic": "Zeile {line}: Etwas ist schiefgelaufen ({type}: {msg})."
   },
   "levels": {
+    "10": {
+      "title": "Dein eigener Befehl",
+      "goal": "Mit def gibst du einer Gruppe von Zeilen einen eigenen Namen und nutzt sie dann wie move(). Einmal schreiben, beliebig oft aufrufen. Der Roboter kann weiterhin nur links drehen. Komm zur Flagge.",
+      "hints": [
+        "Bring dem Roboter erst etwas Neues bei, dann benutze es.",
+        "Beispiel: def hop():\n    move()\n    move()\nhop()\nDas def beschreibt den Befehl nur. Erst der Aufruf führt ihn aus. Eingerückte Zeilen gehören dazu.",
+        "def ___():\n    ___\n    ___\n\n___()  # deinen Befehl aufrufen\n___()"
+      ]
+    },
+    "11": {
+      "title": "Treppen",
+      "goal": "Ein Befehl kann Schleifen enthalten, und Schleifen können deine Befehle aufrufen. Finde heraus, wie eine Stufe aussieht, und bring sie dem Roboter bei.",
+      "hints": [
+        "Beschreibe eine Stufe als Befehl und wiederhole dann den Befehl.",
+        "Beispiel: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nDie Schleife ruft den Befehl auf, seine Zeilen laufen also zweimal.",
+        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # der Rest"
+      ]
+    },
+    "12": {
+      "title": "Schlangenstraße",
+      "goal": "Lange Straßen sind leicht, wenn du sie aus eigenen Befehlen baust. Überlege dir erst, welche Befehle du brauchst, und schreibe dann den Weg. Erreiche die Flagge.",
+      "hints": [
+        "Suche Stücke, die mehrmals vorkommen, und gib jedem einen Namen.",
+        "Beispiel: def square():\n    for i in range(4):\n        move()\n        turn_left()\nBefehle können Schleifen enthalten und lassen sich kombinieren.",
+        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # und so weiter"
+      ]
+    },
     "01": {
       "title": "Erste Schritte",
       "goal": "Bring den Roboter zur Flagge. move() geht einen Schritt, turn_left() dreht ihn nach links. Die Reihenfolge zählt!",
@@ -111,6 +138,33 @@
         "Teile den Weg auf: ein Teil wiederholt sich, der Rest kommt danach.",
         "Beispiel: for i in range(2):\n    move()\nturn_left()\nmove()\nDie letzten zwei Zeilen sind nicht eingerückt, also laufen sie einmal, nach der Schleife.",
         "for i in range(___):\n    ___\n    ___  # der wiederholte Teil\n___  # nach der Schleife (ohne Einrückung)"
+      ]
+    },
+    "07": {
+      "title": "Schleife in der Schleife",
+      "goal": "Eine Schleife kann in einer anderen Schleife stehen. Die innere läuft jedes Mal komplett durch, wenn die äußere eine Runde dreht. Folge dem Ring bis zur Flagge.",
+      "hints": [
+        "Frag dich: Was wiederholt sich, und was wiederholt sich darin noch einmal?",
+        "Beispiel: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nDie innere Schleife macht 3 Schritte, die äußere führt sie zweimal aus.",
+        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # nach der inneren Schleife"
+      ]
+    },
+    "08": {
+      "title": "Schlange",
+      "goal": "Der Roboter kann nur links abbiegen. Rechts sind drei Linksdrehungen, und eine Schleife erledigt das für dich. Bring den Roboter durch die Schlange zur Flagge.",
+      "hints": [
+        "Teile den Weg in gerade Stücke und Kurven. Welche Stücke sehen gleich aus?",
+        "Beispiel: for i in range(3):\n    turn_left()\nDas dreht den Roboter dreimal nach links, also einmal nach rechts.",
+        "___ Schritte\ndann eine Schleife mit ___ Drehungen\n___ Schritte\ndann dieselbe Schleife nochmal\n___ Schritte"
+      ]
+    },
+    "09": {
+      "title": "Zickzack",
+      "goal": "Manchmal enthält ein Muster selbst eine Schleife. Finde den Schritt der Treppe, der sich wiederholt, und steige hinauf zur Flagge.",
+      "hints": [
+        "Suche das kleinste Stück, das sich wiederholt, und zähle, wie oft.",
+        "Beispiel: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nIm Stück steckt eine Schleife, die rechts abbiegt.",
+        "for ___ in range(___):\n    ___  # Schritt\n    ___  # Drehung\n    ___  # Schritt\n    for ___ in range(___):\n        ___\n___  # der letzte Schritt"
       ]
     }
   },
