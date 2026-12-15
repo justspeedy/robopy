@@ -43,7 +43,10 @@
     "running": "Läuft...",
     "win": "Geschafft! Der Roboter steht auf dem Ziel.",
     "short": "Der Roboter ist vor dem Ziel stehen geblieben. Ändere deinen Code und versuche es nochmal.",
-    "wall": "Autsch, der Roboter ist gegen eine Wand gelaufen. Prüfe deine Befehle."
+    "wall": "Autsch, der Roboter ist gegen eine Wand gelaufen. Prüfe deine Befehle.",
+    "winGain": "Geschafft! Pip hat {n} XP bekommen. Noch {left} XP bis Level {next}.",
+    "winLevel": "Geschafft! Level geschafft! Pip ist jetzt Level {n}.",
+    "winEvo": "Geschafft! {title} {text}"
   },
   "err": {
     "nameGuess": "Zeile {line}: Es gibt keinen Befehl {name}. Meintest du {guess}?",
@@ -109,5 +112,92 @@
         "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
       ]
     }
+  },
+  "pet": {
+    "name": "Pip",
+    "stage": {
+      "egg": "Ei",
+      "baby": "Baby-Pip",
+      "kid": "Junger Pip",
+      "teen": "Teenie-Pip",
+      "legend": "Legendärer Pip"
+    },
+    "rank": {
+      "bronze": "Bronze",
+      "silver": "Silber",
+      "gold": "Gold",
+      "diamond": "Diamant"
+    },
+    "noRank": "Noch kein Rang",
+    "lv": "Lv {n}",
+    "barLabel": "XP bis zum nächsten Level",
+    "xpLine": "{into} / {need} XP bis Lv {next}",
+    "formAt": "{name} ab Lv {lv}",
+    "maxForm": "höchste Form",
+    "gain": "+{n} XP",
+    "levelToast": "Level {n}!",
+    "sayGain": "Pip hat {n} XP bekommen. Noch {left} XP bis Level {next}.",
+    "sayLevel": "Level geschafft! Pip ist jetzt Level {n}.",
+    "awesome": "Super!",
+    "newRank": "Neuer Rang: {rank}",
+    "evo": {
+      "baby": [
+        "Dein Ei ist geschlüpft!",
+        "Sag Hallo zu Baby-Pip. Erster Rang: Bronze."
+      ],
+      "kid": [
+        "Pip ist gewachsen!",
+        "Der junge Pip ist neugierig auf alles. Rang: Silber."
+      ],
+      "teen": [
+        "Pip ist jetzt ein Teenie!",
+        "Große Flügel, größere Pläne. Rang: Gold."
+      ],
+      "legend": [
+        "Legendärer Pip!",
+        "Krone auf, Flügel raus. Rang: Diamant."
+      ]
+    }
+  },
+  "lb": {
+    "button": "Rangliste",
+    "title": "Rangliste",
+    "sub": "Top 20 nach Gesamt-XP",
+    "close": "Schließen",
+    "caption": "Top 20 Spieler nach Gesamt-XP",
+    "regionLabel": "Top 20 Spieler",
+    "colPet": "Pet",
+    "colPlayer": "Spieler",
+    "colLevel": "Level",
+    "colRank": "Rang",
+    "colXp": "XP",
+    "you": "Du",
+    "youLine": "Du: {pos}{nick}",
+    "loading": "Lade die Top 20...",
+    "error": "Rangliste nicht erreichbar.",
+    "errorSafe": "Dein Pet und deine XP sind sicher auf diesem Gerät.",
+    "retry": "Nochmal versuchen",
+    "empty": "Noch niemand da. Sei der Erste!",
+    "note": "Spitznamen sind öffentlich.",
+    "join": "Mitmachen",
+    "delete": "Meinen Eintrag löschen",
+    "deleteAsk": "Deinen Eintrag in der Rangliste löschen? Dein Pet und deine XP auf diesem Gerät bleiben.",
+    "deleted": "Dein Eintrag wurde gelöscht.",
+    "deleteFail": "Der Eintrag konnte gerade nicht gelöscht werden. Versuch es später nochmal."
+  },
+  "nick": {
+    "title": "Wähle einen Spitznamen",
+    "body": "Pip braucht einen Namen für die Rangliste. Alle können ihn sehen.",
+    "label": "Spitzname",
+    "hint": "3 bis 16 Buchstaben, Zahlen, _ oder -. Bitte nicht deinen echten Namen.",
+    "privacy": "Alle können deinen Spitznamen, dein Level und deine XP sehen. Wir speichern keine E-Mail und keinen Namen. Du kannst deinen Eintrag jederzeit mit \"Meinen Eintrag löschen\" entfernen. Einträge ohne Änderung seit 12 Monaten werden automatisch gelöscht.",
+    "join": "Mitmachen",
+    "later": "Jetzt nicht",
+    "short": "Zu kurz. Nimm mindestens 3 Zeichen.",
+    "chars": "Bitte nur Buchstaben, Zahlen, _ und -.",
+    "taken": "Schon vergeben. Probier einen anderen.",
+    "blocked": "Such dir einen anderen Namen aus.",
+    "noLevel": "Löse zuerst ein Level, dann kannst du mitmachen.",
+    "network": "Gerade keine Verbindung. Versuch es später nochmal."
   }
 }

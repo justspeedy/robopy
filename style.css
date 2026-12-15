@@ -107,3 +107,9 @@ h2, h3 { font-weight: 700; margin: 0; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 .cm-content:focus-visible { outline: none; }
+
+.hbtns { display: flex; gap: .5rem; align-items: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.toprow { display: grid; grid-template-columns: 1fr 340px; gap: 1.2rem; margin-bottom: 1.2rem; align-items: stretch; }
+.toprow .goal { margin-bottom: 0; align-content: center; }
+@media (max-width: 819px) { .toprow { grid-template-columns: 1fr; gap: .8rem; } .toprow .pet-card { order: -1; } }
