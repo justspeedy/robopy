@@ -392,9 +392,10 @@ async function celebrate() {
   const a0 = pose.a;
   tween(260, (t) => (pose.hop = 14 * Math.sin(Math.PI * t)));
   tween(600, (t) => (pose.a = a0 + ease.inOutCubic(t) * Math.PI * 2)).then(() => (pose.a = a0));
-  tween(800, (t) => (pose.goalScale = 1 + 0.08 * Math.abs(Math.sin(t * 2 * Math.PI)))).then(() => (pose.goalScale = 1));
   await sleep(120);
   if (token !== state.token) return;
+  // pulse and burst start together, both at the goal tile
+  tween(800, (t) => (pose.goalScale = 1 + 0.08 * Math.abs(Math.sin(t * 2 * Math.PI)))).then(() => (pose.goalScale = 1));
   fireConfetti();
   await sleep(180);
   if (token !== state.token) return;
@@ -407,14 +408,18 @@ async function celebrate() {
 function fireConfetti() {
   if (typeof confetti !== "function") return; // vendor file missing: the game still works
   const fire = confetti.create($("confetti"), { resize: true, disableForReducedMotion: true });
+  // goal tile centre: canvas logical px -> viewport px (the canvas is scaled by CSS)
+  const [W] = boardSize();
   const r = $("board").getBoundingClientRect();
-  const origin = (fx) => ({ x: (r.left + r.width * fx) / innerWidth, y: (r.top + r.height * 0.55) / innerHeight });
+  const k = r.width / W;
+  const [gx, gy] = center(state.map.goal.x, state.map.goal.y);
+  const origin = { x: (r.left + gx * k) / innerWidth, y: (r.top + gy * k) / innerHeight };
   const opts = {
-    particleCount: 70, spread: 70, startVelocity: 38, gravity: 0.9, ticks: 160, scalar: 1,
+    origin, gravity: 0.9, ticks: 160, scalar: 1,
     colors: ["#5B3DF5", "#FFC93C", "#2FD9B5", "#FF7A8A", "#FFFFFF"], shapes: ["square", "circle"], disableForReducedMotion: true,
   };
-  fire({ ...opts, origin: origin(0.3) });
-  setTimeout(() => fire({ ...opts, angle: 120, origin: origin(0.45) }), 150);
+  fire({ ...opts, particleCount: 80, spread: 360, startVelocity: 30 });
+  setTimeout(() => fire({ ...opts, particleCount: 50, spread: 100, angle: 90, startVelocity: 42 }), 150);
 }
 
 function popNext() {
