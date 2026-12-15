@@ -1,42 +1,65 @@
 # Pet, rank and leaderboard: spec
 
-Status: draft for implementation. One source of truth for the client (`src/pet.js`) and the server (`server/`).
+Status: draft for implementation. One source of truth for the client, the server and the tests: the pure module `src/pet.js` holds all XP, level, stage and rank math.
 
 ## 1. XP rules
 
 - A level gives XP **only the first time it is solved**. Replays give 0 XP.
-- XP for the first solve = `max(40, 100 - 20 * hints)`, where `hints` = hints opened for that level at the moment of the first solve (0 to 3).
-- Total XP = sum over solved levels. XP never decreases.
+- XP for the first solve = `max(5, 30 - 10 * hints)`, where `hints` = hints opened for that level at the moment of the first solve (0 to 3).
+- Total XP = sum over solved levels. XP never decreases. The leaderboard sorts by total XP.
 
 | Hints used | XP for the level |
 |---|---|
-| 0 | 100 |
-| 1 | 80 |
-| 2 | 60 |
-| 3 | 40 (floor) |
+| 0 | 30 |
+| 1 | 20 |
+| 2 | 10 |
+| 3 | 5 (floor, so even a level solved with all hints still counts) |
 
-Max XP with the current 6 levels: 600. With 15 levels: 1500.
+Max XP: 180 with the current 6 levels, 450 with 15 levels (all without hints).
 
-## 2. Pet stages and rank badges
+## 2. Pet levels, stages and rank badges
 
-One table: the stage follows total XP, the rank badge belongs to the stage.
+**Pet level.** XP needed to go from level `n` to `n+1` = `30 + 15 * (n - 1)`. Every level-up costs more than the one before. The pet starts at level 1 with 0 XP.
+Total XP needed to reach level `L` = `15 * (L - 1) * (L + 2) / 2` (always a whole number). No hard cap: the formula just keeps going, the UI shows "Lv N".
 
-| Stage | Total XP from | Rank badge | Roughly |
+| Pet level | XP to next level | Total XP to reach it | Clean levels (30 XP each) |
 |---|---|---|---|
-| egg | 0 | none | start |
-| baby | 100 | bronze | first level solved |
-| kid | 300 | silver | 3 levels |
-| teen | 600 | gold | 6 levels without hints |
-| legend | 1000 | diamond | needs levels 7+ |
+| 1 | 30 | 0 | 0 |
+| 2 | 45 | 30 | 1 |
+| 3 | 60 | 75 | 2.5 |
+| 4 | 75 | 135 | 4.5 |
+| 5 | 90 | 210 | 7 |
+| 6 | 105 | 300 | 10 |
+| 7 | 120 | 405 | 13.5 |
+| 8 | 135 | 525 | 17.5 |
+| 9 | 150 | 660 | 22 |
+| 10 | 165 | 810 | 27 |
+| 11 | 180 | 975 | 32.5 |
+| 12 | 195 | 1155 | 38.5 |
+| 13 | 210 | 1350 | 45 |
+| 14 | 225 | 1560 | 52 |
+| 15 | 240 | 1785 | 59.5 |
 
-Evolution event: the stage changes when XP crosses a threshold. A level-up event fires on every win that gives XP > 0. Both play inside `celebrate()` (no events with reduced motion, only text).
+**Stage (look) and rank badge** switch at pet levels. The badge belongs to the stage.
+
+| Stage | From pet level | Total XP | Rank badge | Reached by |
+|---|---|---|---|---|
+| egg | 1 | 0 | none | start |
+| baby | 2 | 30 | bronze | first level solved cleanly |
+| kid | 4 | 135 | silver | all 6 current levels clean (180 XP) |
+| teen | 5 | 210 | gold | 7 clean levels |
+| legend | 7 | 405 | diamond | 13.5 of 15 clean levels, so about all of them (max is 450 XP) |
+
+Check: a player with 15 levels and hint penalties of at most 45 XP in total (for example four levels with one hint) still reaches legend; with 3 hints on a few levels it gets hard, which is the point.
+
+Events: **level-up** fires when the pet level rises after a win; **evolution** fires when the stage changes (always together with a level-up). Both play inside `celebrate()` (with reduced motion: text only).
 
 ## 3. Client state
 
 Stored inside the existing `robopy.progress` object in localStorage:
 
 ```json
-{ "xp": 180, "nickname": "Speedy42", "token": "<secret, from server>", "xpAwarded": { "01": 100, "02": 80 } }
+{ "xp": 50, "nickname": "Speedy42", "token": "<secret, from server>", "xpAwarded": { "01": 30, "02": 20 } }
 ```
 
 `xpAwarded` makes "first solve only" work and is the list the client submits. The game works fully without the API: leaderboard calls are fire-and-forget, errors only show a small note.
@@ -67,8 +90,8 @@ Responses:
 
 | Status | Body |
 |---|---|
-| 200 | `{ "nickname", "xp", "stage", "rank", "position", "token" (only on creation), "rejected": ["03"] }` |
-| 400 | `{ "error": "bad_request" \| "bad_nickname" \| "nickname_blocked" }` |
+| 200 | `{ "nickname", "xp", "level", "stage", "rank", "position", "token" (only on creation), "rejected": ["03"] }` |
+| 400 | `{ "error": "bad_request" \| "bad_nickname" \| "nickname_blocked" \| "no_verified_levels" }` |
 | 403 | `{ "error": "bad_token" }` |
 | 409 | `{ "error": "nickname_taken" }` |
 | 413 | `{ "error": "too_large" }` |
@@ -78,10 +101,10 @@ Responses:
 
 ### GET /api/leaderboard?limit=20
 
-`limit` 1 to 50, default 20. Sorted by XP descending, ties by earlier `updated_at`.
+`limit` 1 to 50, default 20. Sorted by total XP descending, ties by earlier `updated_at`. `level` is the pet level, computed from XP.
 
 ```json
-{ "entries": [ { "position": 1, "nickname": "Speedy42", "xp": 540, "stage": "teen", "rank": "silver" } ] }
+{ "entries": [ { "position": 1, "nickname": "Speedy42", "xp": 150, "level": 5, "stage": "teen", "rank": "gold" } ] }
 ```
 
 Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
