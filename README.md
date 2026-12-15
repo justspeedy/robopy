@@ -62,3 +62,8 @@ The tests check that every level can be solved, that walls stop the robot, that 
 ## License
 
 MIT, see `LICENSE`.
+
+## Third-party files (vendored, no runtime download)
+
+- `fonts/`: Fredoka and JetBrains Mono (SIL OFL 1.1, via Fontsource)
+- `vendor/confetti.browser.js`: canvas-confetti 1.9.4 (ISC)

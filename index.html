@@ -11,12 +11,17 @@
       "codemirror": "https://esm.sh/codemirror@6.0.2?deps=@codemirror/state@6.7.6,@codemirror/view@6.44.3",
       "@codemirror/state": "https://esm.sh/@codemirror/state@6.7.6",
       "@codemirror/view": "https://esm.sh/@codemirror/view@6.44.3?deps=@codemirror/state@6.7.6",
+      "@codemirror/language": "https://esm.sh/@codemirror/language@6.13.1?deps=@codemirror/state@6.7.6,@codemirror/view@6.44.3",
+      "@lezer/highlight": "https://esm.sh/@lezer/highlight@1.2.5",
       "@codemirror/lang-python": "https://esm.sh/@codemirror/lang-python@6.2.1?deps=@codemirror/state@6.7.6,@codemirror/view@6.44.3"
     }
   }
   </script>
+  <script src="vendor/confetti.browser.js" defer></script>
 </head>
 <body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
   <div id="loading" role="status">
     <h1 data-i18n="loading.title"></h1>
     <p data-i18n="loading.body"></p>
@@ -25,37 +30,42 @@
 
   <main id="app" hidden>
     <header>
-      <div>
-        <h1 data-i18n="app.title"></h1>
-        <p data-i18n="app.subtitle"></p>
+      <div class="logo">
+        <span class="logo-tile" aria-hidden="true"><b></b></span>
+        <div>
+          <h1 data-i18n="app.title"></h1>
+          <p class="sub" data-i18n="app.subtitle"></p>
+        </div>
       </div>
-      <button id="lang" type="button"></button>
+      <button id="lang" class="pill" type="button"></button>
     </header>
 
-    <section aria-labelledby="level-title">
-      <p id="level-label"></p>
+    <section class="goal" aria-labelledby="level-title">
+      <span id="level-label" class="lvl"></span>
       <h2 id="level-title"></h2>
       <p><strong data-i18n="level.goal"></strong>: <span id="level-goal"></span></p>
     </section>
 
     <div class="play">
-      <canvas id="board" width="400" height="240" role="img"></canvas>
-      <div class="editor-col">
-        <label id="editor-label" data-i18n="editor.label"></label>
+      <div class="board" id="board-wrap">
+        <canvas id="board" width="400" height="240" role="img"></canvas>
+      </div>
+      <div class="col">
+        <label id="editor-label" class="lab" data-i18n="editor.label"></label>
         <div id="editor"></div>
         <p class="small" data-i18n="editor.shortcut"></p>
-        <div class="buttons">
-          <button id="run" type="button"></button>
-          <button id="reset" type="button"></button>
-          <button id="hint" type="button"></button>
-          <button id="next" type="button" hidden></button>
+        <div class="btns">
+          <button id="run" class="b run" type="button"></button>
+          <button id="reset" class="b reset" type="button"></button>
+          <button id="hint" class="b hintbtn" type="button"></button>
         </div>
       </div>
     </div>
 
-    <p id="status" role="status" aria-live="polite"></p>
+    <p id="status" class="ready" role="status" aria-live="polite"><i class="st-ico" aria-hidden="true"></i><span id="status-text"></span></p>
     <p id="line-info" class="small"></p>
-    <section id="hints" aria-live="polite" hidden>
+    <div class="btns"><button id="next" class="b next" type="button" hidden></button></div>
+    <section id="hints" class="hint" aria-live="polite" hidden>
       <h3 data-i18n="hints.title"></h3>
       <ol id="hint-list"></ol>
     </section>

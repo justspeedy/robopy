@@ -1,5 +1,7 @@
 import { EditorView, basicSetup } from "codemirror";
 import { python } from "@codemirror/lang-python";
+import { syntaxHighlighting } from "@codemirror/language";
+import { classHighlighter } from "@lezer/highlight";
 import { Decoration, keymap } from "@codemirror/view";
 import { StateEffect, StateField, Prec } from "@codemirror/state";
 import { DIRS, parseLevel, simulate } from "./engine.js";
@@ -7,11 +9,24 @@ import { friendlyError } from "./errors.js";
 import { LANGS, t, loadLang } from "./i18n.js";
 import { loadPython, runCode } from "./pyrunner.js";
 
-const CELL = 80;
+const CELL = 96; // logical px of one board cell
+const GAP = 6;
+const S = CELL / 88; // the mockup was drawn at about 88px per cell
 const STEP_MS = 450;
 const STORE = "robopy.progress";
+const FWD = [[1, 0], [0, -1], [-1, 0], [0, 1]]; // same order as engine DIRS
+const COLORS = { ink: "#1B1B3A", brand: "#5B3DF5", sun: "#FFC93C", mint: "#2FD9B5", win: "#0B6B57", err: "#B3261E" };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const ease = {
+  inOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
+  outBack: (t) => 1 + 2.5 * (t - 1) ** 3 + 1.5 * (t - 1) ** 2, // overshoots about 8%
+  outQuad: (t) => 1 - (1 - t) * (1 - t),
+};
+
+// value: null or {n: line number, cls: css class}
 const setLine = StateEffect.define();
 const lineField = StateField.define({
   create: () => Decoration.none,
@@ -19,15 +34,16 @@ const lineField = StateField.define({
     deco = deco.map(tr.changes);
     for (const e of tr.effects) {
       if (!e.is(setLine)) continue;
-      const n = e.value;
-      deco = n && n <= tr.state.doc.lines
-        ? Decoration.set([Decoration.line({ class: "cm-activeLine-run" }).range(tr.state.doc.line(n).from)])
+      const v = e.value;
+      deco = v && v.n <= tr.state.doc.lines
+        ? Decoration.set([Decoration.line({ class: v.cls }).range(tr.state.doc.line(v.n).from)])
         : Decoration.none;
     }
     return deco;
   },
   provide: (f) => EditorView.decorations.from(f),
 });
+const mark = (n, cls = "cm-activeLine-run") => editor.dispatch({ effects: setLine.of(n ? { n, cls } : null) });
 
 function loadProgress() {
   try {
@@ -43,10 +59,16 @@ function saveProgress() {
   } catch { /* private mode or full storage: the game still works, only saving is lost */ }
 }
 
-const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null, hints: 0, token: 0, running: false, robot: null, bump: false };
+const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null, hints: 0, token: 0, running: false, robot: null, status: null };
+// pose is in canvas px; a is the canvas rotation (state.robot.d counts counter-clockwise, so a = -d * PI/2)
+const pose = { x: 0, y: 0, a: 0, hop: 0, bob: 0, ant: 0, wob: 0, squash: 1, flash: null, goalScale: 1 };
 let editor;
+let staticLayer;
+let dpr = 1;
 
 const tr = (key, params) => t(state.dicts[state.lang], key, params);
+const center = (x, y) => [x * (CELL + GAP) + CELL / 2, y * (CELL + GAP) + CELL / 2];
+const boardSize = () => [state.map.w * CELL + (state.map.w - 1) * GAP, state.map.h * CELL + (state.map.h - 1) * GAP];
 
 function applyTexts() {
   document.documentElement.lang = state.lang;
@@ -60,6 +82,7 @@ function applyTexts() {
   $("next").textContent = tr("btn.next");
   $("lang").textContent = tr("btn.lang");
   $("editor-label").textContent = tr("editor.label");
+  if (state.status) $("status-text").textContent = tr(state.status.key, state.status.params);
   updateHintUi();
   describeBoard();
 }
@@ -84,10 +107,14 @@ function updateHintUi() {
   }
 }
 
-function setStatus(text, cls = "") {
+// cls: ready | running | win | err | wall. Re-setting the class restarts the slide-in animation.
+function setStatus(key, params, cls) {
   const el = $("status");
-  el.textContent = text;
+  state.status = { key, params };
+  el.className = "";
+  void el.offsetWidth;
   el.className = cls;
+  $("status-text").textContent = tr(key, params);
 }
 
 function describeBoard() {
@@ -97,127 +124,371 @@ function describeBoard() {
   }));
 }
 
-function draw() {
-  const { map, robot } = state;
+// ---- drawing ----
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function buildStatic() {
+  const { map } = state;
+  const [W, H] = boardSize();
+  dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
   const cv = $("board");
-  const ctx = cv.getContext("2d");
-  ctx.clearRect(0, 0, cv.width, cv.height);
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  staticLayer = document.createElement("canvas");
+  staticLayer.width = W * dpr;
+  staticLayer.height = H * dpr;
+  const ctx = staticLayer.getContext("2d");
+  ctx.scale(dpr, dpr);
   for (let y = 0; y < map.h; y++) {
     for (let x = 0; x < map.w; x++) {
-      const px = x * CELL;
-      const py = y * CELL;
-      ctx.fillStyle = map.walls[y][x] ? "#2b3340" : "#eef1f6";
-      ctx.fillRect(px, py, CELL, CELL);
-      ctx.strokeStyle = "#9aa4b5";
-      ctx.strokeRect(px, py, CELL, CELL);
-      if (map.walls[y][x]) { // hatching: walls are not only a color
-        ctx.strokeStyle = "#8b96a8";
+      const px = x * (CELL + GAP);
+      const py = y * (CELL + GAP);
+      ctx.save();
+      rr(ctx, px, py, CELL, CELL, 12);
+      ctx.clip();
+      if (map.walls[y][x]) { // diagonal stripes: walls are not only a color
+        ctx.fillStyle = "#2A2D5A";
+        ctx.fillRect(px, py, CELL, CELL);
+        ctx.strokeStyle = "#3A3E78";
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        for (let i = 10; i < CELL * 2; i += 20) {
-          ctx.moveTo(px + Math.min(i, CELL), py + Math.max(0, i - CELL));
-          ctx.lineTo(px + Math.max(0, i - CELL), py + Math.min(i, CELL));
+        for (let i = -CELL; i < CELL * 2; i += 14) {
+          ctx.moveTo(px + i, py + CELL);
+          ctx.lineTo(px + i + CELL, py);
         }
         ctx.stroke();
+      } else {
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
+        ctx.fillRect(px, py, CELL, CELL);
       }
+      ctx.restore();
     }
   }
-  const gx = map.goal.x * CELL;
-  const gy = map.goal.y * CELL;
-  ctx.fillStyle = "#c9f0d3";
-  ctx.fillRect(gx + 2, gy + 2, CELL - 4, CELL - 4);
-  ctx.strokeStyle = "#14181f";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(gx + 28, gy + 66);
-  ctx.lineTo(gx + 28, gy + 14);
-  ctx.stroke();
-  ctx.fillStyle = "#0a6b2d";
-  ctx.beginPath();
-  ctx.moveTo(gx + 28, gy + 14);
-  ctx.lineTo(gx + 64, gy + 28);
-  ctx.lineTo(gx + 28, gy + 42);
-  ctx.fill();
-  ctx.lineWidth = 1;
+}
 
-  const cx = robot.x * CELL + CELL / 2;
-  const cy = robot.y * CELL + CELL / 2;
+function drawGoal(ctx) {
+  const [cx, cy] = center(state.map.goal.x, state.map.goal.y);
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate((-robot.d * Math.PI) / 2); // d counts counter-clockwise, canvas rotates clockwise
-  ctx.fillStyle = "#0b5cd5";
-  ctx.strokeStyle = state.bump ? "#a3170f" : "#14181f";
-  ctx.lineWidth = state.bump ? 6 : 3;
-  ctx.fillRect(-24, -24, 48, 48);
-  ctx.strokeRect(-24, -24, 48, 48);
-  ctx.fillStyle = "#fff";
-  ctx.beginPath(); // arrow shows the facing direction
-  ctx.moveTo(20, 0);
-  ctx.lineTo(-8, -14);
-  ctx.lineTo(-8, 14);
+  ctx.scale(pose.goalScale, pose.goalScale);
+  ctx.translate(-CELL / 2, -CELL / 2);
+  rr(ctx, 0, 0, CELL, CELL, 12);
+  ctx.fillStyle = "#C9F7EA";
+  ctx.fill();
+  rr(ctx, 1.5, 1.5, CELL - 3, CELL - 3, 11);
+  ctx.strokeStyle = COLORS.mint;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = COLORS.ink;
+  rr(ctx, CELL * 0.34, CELL * 0.18, 5 * S, CELL * 0.6, 3);
+  ctx.fill();
+  ctx.fillStyle = COLORS.win;
+  ctx.beginPath();
+  ctx.moveTo(CELL * 0.34 + 5 * S, CELL * 0.18);
+  ctx.lineTo(CELL * 0.34 + 35 * S, CELL * 0.18 + 14 * S);
+  ctx.lineTo(CELL * 0.34 + 5 * S, CELL * 0.18 + 28 * S);
   ctx.fill();
   ctx.restore();
 }
 
-function showRobot(step) {
+function drawRobot(ctx) {
+  const size = CELL * 0.72;
+  const h = size / 2;
+  const ground = pose.y;
+  ctx.fillStyle = `rgba(27, 27, 58, ${Math.max(0.08, 0.22 - (pose.hop + pose.bob) * 0.004)})`;
+  ctx.beginPath();
+  ctx.ellipse(pose.x, ground + h + 4, size * 0.4, size * 0.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(pose.x, pose.y - pose.hop - pose.bob + (1 - pose.squash) * h);
+  ctx.scale(1, pose.squash);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = COLORS.ink;
+  // antenna stays upright; the body below rotates
+  ctx.save();
+  ctx.translate(0, -h);
+  ctx.rotate(pose.ant);
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(-2, -12 * S, 4, 12 * S);
+  ctx.beginPath();
+  ctx.arc(0, -15 * S, 6 * S, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.sun;
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.rotate(pose.a + pose.wob);
+  rr(ctx, -h, -h, size, size, size * 0.3);
+  ctx.fillStyle = COLORS.brand;
+  ctx.fill();
+  ctx.stroke();
+  const fw = size * 0.46;
+  const fh = size * 0.34;
+  rr(ctx, -fw / 2, -fh / 2, fw, fh, fh * 0.45);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath(); // the arrow shows the facing direction
+  ctx.moveTo(h - 5 * S, -9 * S);
+  ctx.lineTo(h + 9 * S, 0);
+  ctx.lineTo(h - 5 * S, 9 * S);
+  ctx.closePath();
+  ctx.fillStyle = COLORS.sun;
+  ctx.lineWidth = 2;
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function render() {
+  const [W, H] = boardSize();
+  const ctx = $("board").getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(staticLayer, 0, 0, W, H);
+  drawGoal(ctx);
+  if (pose.flash) {
+    const f = pose.flash;
+    rr(ctx, f.x * (CELL + GAP), f.y * (CELL + GAP), CELL, CELL, 12);
+    ctx.fillStyle = `rgba(179, 38, 30, ${f.alpha})`;
+    ctx.fill();
+  }
+  drawRobot(ctx);
+}
+
+// ---- animation ----
+// Resolves false when Reset/Run bumped state.token, so every caller can bail out.
+function tween(ms, fn, token = state.token) {
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (token !== state.token) return resolve(false);
+      const t = Math.min(1, (now - t0) / ms);
+      fn(t, now - t0);
+      render();
+      if (t < 1) requestAnimationFrame(tick);
+      else resolve(true);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+let idleId = 0;
+function stopIdle() {
+  idleId++;
+  pose.bob = 0;
+  pose.ant = 0;
+}
+function startIdle() {
+  stopIdle();
+  if (reduced.matches) return;
+  const id = idleId;
+  const t0 = performance.now();
+  const loop = (now) => {
+    if (id !== idleId) return;
+    if (reduced.matches) {
+      pose.bob = 0;
+      pose.ant = 0;
+      return render();
+    }
+    const p = ((now - t0) / 2400) * Math.PI * 2;
+    pose.bob = 1.5 * (1 + Math.sin(p)); // 0..3 px
+    pose.ant = 0.25 * Math.sin(p * 2);
+    render();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+function setPose(r) {
+  [pose.x, pose.y] = center(r.x, r.y);
+  pose.a = (-r.d * Math.PI) / 2;
+  Object.assign(pose, { hop: 0, bob: 0, ant: 0, wob: 0, squash: 1, flash: null, goalScale: 1 });
+}
+
+async function animateTo(step, prev) {
+  const token = state.token;
+  const [tx, ty] = center(step.x, step.y);
+  const [fx, fy] = center(prev.x, prev.y);
+  if (reduced.matches) {
+    setPose(step);
+    if (step.bump) pose.flash = { ...bumpTile(step), alpha: 0.35 };
+    render();
+    await sleep(STEP_MS);
+    pose.flash = null;
+  } else if (step.bump) {
+    const [dx, dy] = FWD[step.d];
+    const off = CELL * 0.22;
+    const wall = bumpTile(step);
+    const board = $("board-wrap");
+    board.classList.add("bump");
+    setTimeout(() => board.classList.remove("bump"), 200);
+    tween(220, (t) => (pose.flash = { ...wall, alpha: 0.35 * (1 - t) }));
+    await tween(140, (t) => {
+      const e = ease.outQuad(t);
+      pose.x = fx + dx * off * e;
+      pose.y = fy + dy * off * e;
+    });
+    await tween(220, (t) => {
+      const e = 1 - ease.outBack(t);
+      pose.x = fx + dx * off * e;
+      pose.y = fy + dy * off * e;
+    });
+    if (token !== state.token) return;
+    setPose(step);
+    render();
+    await sleep(90);
+  } else if (step.x !== prev.x || step.y !== prev.y) {
+    await tween(360, (t, el) => {
+      const e = ease.inOutCubic(t);
+      pose.x = fx + (tx - fx) * e;
+      pose.y = fy + (ty - fy) * e;
+      pose.hop = 4 * Math.sin(Math.PI * t);
+      pose.squash = el < 80 ? 0.94 + 0.06 * (el / 80) : 1;
+    });
+    if (token !== state.token) return;
+    Object.assign(pose, { x: tx, y: ty, hop: 0, squash: 1 });
+    render();
+    await sleep(90);
+  } else {
+    let q = (((step.d - prev.d) % 4) + 4) % 4; // quarter turns, counter-clockwise positive
+    if (q === 3) q = -1;
+    const a0 = pose.a;
+    const da = (-q * Math.PI) / 2;
+    await tween(300, (t) => (pose.a = a0 + da * ease.outBack(t)));
+    if (token !== state.token) return;
+    pose.a = a0 + da;
+    render();
+    await sleep(150);
+  }
+  if (token !== state.token) return;
   state.robot = { x: step.x, y: step.y, d: step.d };
-  state.bump = !!step.bump;
-  draw();
   describeBoard();
+}
+
+// the tile the robot bumped into (may be outside the map: then nothing flashes)
+function bumpTile(step) {
+  const [dx, dy] = FWD[step.d];
+  return { x: step.x + dx, y: step.y + dy };
+}
+
+async function headShake() {
+  if (reduced.matches) return;
+  await tween(300, (t) => (pose.wob = 0.18 * Math.sin(t * 3 * Math.PI * 2) * (1 - t)));
+  pose.wob = 0;
+}
+
+async function celebrate() {
+  const token = state.token;
+  if (reduced.matches) {
+    setStatus("status.win", {}, "win");
+    popNext();
+    return;
+  }
+  const a0 = pose.a;
+  tween(260, (t) => (pose.hop = 14 * Math.sin(Math.PI * t)));
+  tween(600, (t) => (pose.a = a0 + ease.inOutCubic(t) * Math.PI * 2)).then(() => (pose.a = a0));
+  tween(800, (t) => (pose.goalScale = 1 + 0.08 * Math.abs(Math.sin(t * 2 * Math.PI)))).then(() => (pose.goalScale = 1));
+  await sleep(120);
+  if (token !== state.token) return;
+  fireConfetti();
+  await sleep(180);
+  if (token !== state.token) return;
+  setStatus("status.win", {}, "win");
+  await sleep(600);
+  if (token !== state.token) return;
+  popNext();
+}
+
+function fireConfetti() {
+  if (typeof confetti !== "function") return; // vendor file missing: the game still works
+  const fire = confetti.create($("confetti"), { resize: true, disableForReducedMotion: true });
+  const r = $("board").getBoundingClientRect();
+  const origin = (fx) => ({ x: (r.left + r.width * fx) / innerWidth, y: (r.top + r.height * 0.55) / innerHeight });
+  const opts = {
+    particleCount: 70, spread: 70, startVelocity: 38, gravity: 0.9, ticks: 160, scalar: 1,
+    colors: ["#5B3DF5", "#FFC93C", "#2FD9B5", "#FF7A8A", "#FFFFFF"], shapes: ["square", "circle"], disableForReducedMotion: true,
+  };
+  fire({ ...opts, origin: origin(0.3) });
+  setTimeout(() => fire({ ...opts, angle: 120, origin: origin(0.45) }), 150);
+}
+
+function popNext() {
+  if (state.index + 1 >= state.ids.length) return;
+  const b = $("next");
+  b.hidden = false;
+  b.classList.remove("pop");
+  void b.offsetWidth;
+  b.classList.add("pop");
+  b.focus();
 }
 
 function resetBoard() {
   state.token++; // cancels a running animation
   state.running = false;
   $("run").disabled = false;
-  editor.dispatch({ effects: setLine.of(null) });
+  mark(null);
   $("line-info").textContent = "";
   $("next").hidden = true;
-  setStatus(tr("status.ready"));
-  showRobot({ ...state.map.start, d: state.map.d });
+  $("board-wrap").classList.remove("bump");
+  state.robot = { x: state.map.start.x, y: state.map.start.y, d: state.map.d };
+  setPose(state.robot);
+  render();
+  describeBoard();
+  setStatus("status.ready", {}, "ready");
+  startIdle();
 }
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function run() {
   if (state.running) return;
   resetBoard();
+  stopIdle();
   state.running = true;
   $("run").disabled = true;
   const token = state.token;
-  setStatus(tr("status.running"));
+  setStatus("status.running", {}, "running");
   const { actions, error } = runCode(editor.state.doc.toString(), state.level.commands);
   const result = simulate(state.level, actions);
+  let prev = result.steps[0];
   for (const step of result.steps.slice(1)) {
-    await sleep(STEP_MS);
-    if (token !== state.token) return;
-    showRobot(step);
     if (step.line) {
-      editor.dispatch({ effects: setLine.of(step.line) });
+      mark(step.line);
       $("line-info").textContent = tr("line", { n: step.line });
     }
+    await animateTo(step, prev);
+    if (token !== state.token) return;
+    prev = step;
   }
-  await sleep(STEP_MS);
-  if (token !== state.token) return;
   state.running = false;
   $("run").disabled = false;
-  editor.dispatch({ effects: setLine.of(null) });
+  mark(null);
   $("line-info").textContent = "";
-  if (result.status === "wall") return setStatus(tr("status.wall"), "err");
+  if (result.status === "wall") return setStatus("status.wall", {}, "wall");
   if (error) {
     const f = friendlyError(error, state.level.commands);
-    if (error.line) editor.dispatch({ effects: setLine.of(error.line) });
-    return setStatus(tr(f.key, f.params), "err");
+    if (error.line) mark(error.line, "cm-activeLine-error");
+    setStatus(f.key, f.params, "err");
+    return headShake();
   }
   if (result.status === "win") {
     progress.solved = { ...progress.solved, [state.level.id]: true };
     saveProgress();
-    $("next").hidden = state.index + 1 >= state.ids.length;
-    return setStatus(tr("status.win"), "win");
+    return celebrate();
   }
-  setStatus(tr("status.short"), "err");
+  setStatus("status.short", {}, "err");
+  headShake();
 }
 
-async function openLevel(index) {
+async function openLevel(index, fade = false) {
+  const play = document.querySelector(".play");
+  if (fade && !reduced.matches) {
+    play.classList.add("out");
+    await sleep(140);
+  }
   state.index = index;
   const res = await fetch(`levels/${state.ids[index]}.json`);
   if (!res.ok) throw new Error(`cannot load level ${state.ids[index]}`);
@@ -226,12 +497,11 @@ async function openLevel(index) {
   state.hints = progress.hints?.[state.level.id] ?? 0;
   progress.current = index;
   saveProgress();
-  const cv = $("board");
-  cv.width = state.map.w * CELL;
-  cv.height = state.map.h * CELL;
+  buildStatic();
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
   resetBoard();
   applyTexts();
+  play.classList.remove("out");
 }
 
 async function main() {
@@ -253,12 +523,15 @@ async function main() {
     extensions: [
       basicSetup,
       python(),
+      syntaxHighlighting(classHighlighter),
       lineField,
       Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (run(), true) }])),
       EditorView.contentAttributes.of({ "aria-labelledby": "editor-label" }),
     ],
   });
   state.ids = await (await fetch("levels/index.json")).json();
+  $("loading").hidden = true;
+  $("app").hidden = false; // visible before the first draw so the canvas has its final size
   await openLevel(Math.min(progress.current ?? 0, state.ids.length - 1));
 
   $("run").onclick = run;
@@ -272,16 +545,13 @@ async function main() {
     saveProgress();
     updateHintUi();
   };
-  $("next").onclick = () => openLevel(state.index + 1);
+  $("next").onclick = () => openLevel(state.index + 1, true);
   $("lang").onclick = () => {
     state.lang = LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length];
     progress.lang = state.lang;
     saveProgress();
     applyTexts();
-    if (!state.running) setStatus(tr("status.ready"));
   };
-  $("loading").hidden = true;
-  $("app").hidden = false;
 }
 
 main().catch((e) => console.error(e));
