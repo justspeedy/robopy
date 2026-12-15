@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker, { purge, RETENTION_MS } from "../server/src/index.js";
 import { ipKey } from "../server/src/ip.js";
+import { encodeActions } from "../src/engine.js";
 import { verifySolved, BadRequest } from "../server/src/verify.js";
 import { LEVELS } from "../server/src/levels.js";
 import { hashPassword, pbkdf2 } from "../server/src/password.js";
@@ -62,7 +63,7 @@ test("verifySolved: only real wins count, XP computed server side", () => {
   assert.throws(() => verifySolved(null));
   assert.throws(() => verifySolved({ "01": { actions: "move", hints: 0 } }));
   assert.throws(() => verifySolved({ "01": { actions: [], hints: 7 } }));
-  assert.throws(() => verifySolved({ "01": { actions: Array(501).fill("move"), hints: 0 } }));
+  assert.throws(() => verifySolved({ "01": { actions: Array(1501).fill("move"), hints: 0 } }));
 });
 
 test("first submit creates the player and returns a token once; the DB stores only its hash", async () => {
@@ -131,7 +132,7 @@ test("cheats and bad input are rejected", async () => {
   assert.equal((await post(e, { nickname: "ShIt", solved: sols })).body.error, "nickname_blocked");
   assert.equal((await post(e, { nickname: "a b", solved: sols })).body.error, "bad_nickname");
   assert.equal((await post(e, null, { raw: "{nope" })).body.error, "bad_request");
-  assert.equal((await post(e, null, { raw: " ".repeat(70_000), headers: { "Content-Length": "70000" } })).status, 413);
+  assert.equal((await post(e, null, { raw: " ".repeat(140_000), headers: { "Content-Length": "140000" } })).status, 413);
   // the announced size is checked before the body is read; a missing size is refused too
   assert.equal((await post(e, { nickname: "Cheater", solved: {} }, { headers: { "Content-Length": "999999" } })).status, 413);
   assert.equal((await post(e, null, { raw: "{}", headers: { "Content-Type": "text/plain" } })).status, 415);
@@ -389,8 +390,8 @@ test("password_iter is stored per row; old counts still log in and are upgraded"
 
 test("body cap also holds for chunked requests without Content-Length", async () => {
   const e = env();
-  const big = new TextEncoder().encode(JSON.stringify({ nickname: "Alice", solved: {}, pad: "x".repeat(70_000) }));
-  const stream = new ReadableStream({ start(c) { c.enqueue(big.slice(0, 40_000)); c.enqueue(big.slice(40_000)); c.close(); } });
+  const big = new TextEncoder().encode(JSON.stringify({ nickname: "Alice", solved: {}, pad: "x".repeat(140_000) }));
+  const stream = new ReadableStream({ start(c) { c.enqueue(big.slice(0, 70_000)); c.enqueue(big.slice(70_000)); c.close(); } });
   const req = new Request("https://api.test/api/score", { method: "POST", headers: { "CF-Connecting-IP": "1.1.1.1", "Content-Type": "application/json" }, body: stream, duplex: "half" });
   assert.equal((await worker.fetch(req, e, {}, 1)).status, 413);
   const small = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"nickname":"Alice","solved":{}}')); c.close(); } });
@@ -463,4 +464,16 @@ test("attempts: API awards reduced XP, merge keeps the best, awarded XP never dr
   const better = await post(e, { nickname: "Tries", token: r.body.token, solved: { "01": { actions: a, hints: 0 } } }, { ip: "5.5.5.1" });
   assert.equal(better.body.xp, 30); // older client format (no attempts) counts as 0
   assert.equal((await post(e, { nickname: "Tries", token: r.body.token, solved: { "01": { actions: a, hints: 0, attempts: 2000 } } }, { ip: "5.5.5.1" })).status, 400);
+});
+
+test("run-length actions: accepted like the array form, malformed or too long ones rejected", () => {
+  const cmds = LEVELS["01"].solutionActions;
+  assert.equal(verifySolved({ "01": { actions: encodeActions(cmds), hints: 0 } }).xp, 30);
+  for (const bad of ["x", "0m", "m ", "m\n", "99999m", "1501m", "-3m", "3", "mm3"]) assert.throws(() => verifySolved({ "01": { actions: bad, hints: 0 } }), BadRequest, bad);
+});
+
+test("XP base per level: 01-06 keep 30, 07-18 give 40, 19+ give 50, penalties stay absolute", async () => {
+  const { baseXp, xpForSolve } = await import("../src/pet.js");
+  assert.deepEqual(["01", "06", "07", "18", "19", "30"].map(baseXp), [30, 30, 40, 40, 50, 50]);
+  assert.deepEqual([[0, 0, 40], [1, 0, 40], [0, 3, 40], [3, 5, 40], [3, 5, 50], [0, 5, 50]].map((a) => xpForSolve(...a)), [40, 30, 34, 5, 10, 40]);
 });

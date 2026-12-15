@@ -5,7 +5,7 @@ import { hashPassword, pbkdf2, validPassword, weakPassword, ITERATIONS, MAX_PASS
 import { ipKey } from "./ip.js";
 import { verifySolved, BadRequest } from "./verify.js";
 
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 128 * 1024; // 30 levels of run-length actions are far smaller, this also fits the old array format
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;

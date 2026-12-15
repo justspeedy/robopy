@@ -5,7 +5,7 @@ Status: draft for implementation. One source of truth for the client, the server
 ## 1. XP rules
 
 - A level gives XP **only the first time it is solved**. Replays give 0 XP.
-- XP for the first solve = `max(5, 30 - 10 * hints - 2 * min(failedRuns, 5))`, in `xpForSolve(hints, failedRuns = 0)` (`src/pet.js`, shared by client and server). `hints` = hints opened for that level at the first solve (0 to 3). `failedRuns` = Runs of that level that ended without reaching the goal (wall bump, stopped short, Python error) before the first win. A first-try win has 0 failed runs and keeps full XP. The attempt penalty is at most 10 XP (5 failed runs or more); the floor stays 5.
+- XP for the first solve = `max(5, base - 10 * hints - 2 * min(failedRuns, 5))`, in `xpForSolve(hints, failedRuns = 0, base = 30)`. `base` comes from the level id (`baseXp(id)` in `src/pet.js`, computed on the server too): levels 01-06 give 30, 07-18 give 40, 19 and up give 50. Penalties stay absolute, the floor stays 5. The table below shows the base-30 levels. (`src/pet.js`, shared by client and server). `hints` = hints opened for that level at the first solve (0 to 3). `failedRuns` = Runs of that level that ended without reaching the goal (wall bump, stopped short, Python error) before the first win. A first-try win has 0 failed runs and keeps full XP. The attempt penalty is at most 10 XP (5 failed runs or more); the floor stays 5.
 - Total XP = sum over solved levels. XP never decreases. The leaderboard sorts by total XP.
 
 | Hints used | XP for the level |
@@ -69,7 +69,7 @@ The password is never stored on the device (only in the input field while the pl
 
 ## 4. API contract (Cloudflare Worker + D1)
 
-Base URL is set in `src/config.js` (`API_BASE`, empty string = leaderboard off). JSON only, UTF-8, max body 64 KB. CORS allows only the configured origins.
+Base URL is set in `src/config.js` (`API_BASE`, empty string = leaderboard off). JSON only, UTF-8, max body 128 KB. CORS allows only the configured origins.
 
 ### POST /api/score
 
@@ -84,7 +84,7 @@ Request:
 }
 ```
 
-- `actions`: only command names, at most 500 per level, only commands the level allows.
+- `actions`: either a list of command names or the compact run-length string the game sends (`m` = move, `l` = turn_left, a count in front repeats: `"4ml2m"`). At most 1500 actions per level (`MAX_ACTIONS` in `src/engine.js`), only commands the level allows; a malformed string gives 400.
 - The Worker re-simulates every list with the same `src/engine.js` against the level JSON. Only verified wins count.
 - XP is computed on the server from verified levels the `hints` value (0 to 3) and the `attempts` value (integer 0 to 1000, missing = 0 for older clients; counted at most 5 in the formula). The client XP is never sent or trusted. `hints` and `attempts` cannot be verified (a cheater can claim 0), which is accepted. The client counts failed runs per level in `localStorage` (`progress.attempts`, survives a reload, removed once the level is solved) and sends it as `attempts` inside each `solved` entry, e.g. `{ "actions": [...], "hints": 1, "attempts": 2 }`. XP already awarded never changes: the merge keeps the best XP per level.
 - New nickname: needs a `password` (10 to 128 characters, else 400 `bad_password`). Passwords that are too common are refused with 400 `weak_password`: a bundled list of about 10,000 common passwords (SecLists 10k + German kid words, `server/src/common-passwords.js`, ~70 KB), also when digits or symbols are added at the end (`fussball2015!`), plus all-digit and one-repeated-character passwords. Passphrases such as three random words pass. The Worker hashes it with PBKDF2-SHA256 (WebCrypto, 100000 iterations, 16 random salt bytes per player) and stores `password_hash`, `password_salt` and `password_iter`. The iteration count is stored per row: raise `ITERATIONS` in `server/src/password.js` later and old rows still log in, and are re-hashed at their next login. It returns a fresh random token **once**; only its SHA-256 hash is stored.
@@ -143,7 +143,7 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 - Server re-simulation of every action list (see above), server-side XP.
 - Passwords: PBKDF2-SHA256, 100000 iterations, per-player salt, constant-time compare, login lockout (see POST /api/login).
 - Per-player secret token (256-bit random), only its hash is stored, compared in constant time.
-- Rate limit in D1: 10 write requests per minute and 5 new nicknames per day per client (IPv6 grouped by /64 prefix, hashed); 30 POSTs per hour per nickname. Malformed requests are refused before any database access, and a blocked caller costs a read, not a write. Body limit 64 KB: checked from `Content-Length` when sent, and enforced by a capped reader that stops at the limit (also for chunked requests without the header), JSON content type required.
+- Rate limit in D1: 10 write requests per minute and 5 new nicknames per day per client (IPv6 grouped by /64 prefix, hashed); 30 POSTs per hour per nickname. Malformed requests are refused before any database access, and a blocked caller costs a read, not a write. Body limit 128 KB: checked from `Content-Length` when sent, and enforced by a capped reader that stops at the limit (also for chunked requests without the header), JSON content type required.
 - Retention: a daily cron trigger deletes entries that were not updated for 12 months and expired rate-limit rows.
 - Level list on the server is generated from `levels/index.json`; a test fails if they differ.
 

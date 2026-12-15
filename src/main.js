@@ -9,7 +9,7 @@ import { friendlyError } from "./errors.js";
 import { LANGS, t, loadLang } from "./i18n.js";
 import { loadPython, runCode } from "./pyrunner.js";
 import { initPet } from "./petui.js";
-import { xpForSolve } from "./pet.js";
+import { xpForSolve, baseXp } from "./pet.js";
 
 const CELL = 96; // logical px of one board cell
 const GAP = 6;
@@ -61,7 +61,7 @@ function saveProgress() {
   } catch { /* private mode or full storage: the game still works, only saving is lost */ }
 }
 
-const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null, hints: 0, token: 0, running: false, robot: null, status: null };
+const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null, hints: 0, speed: 1, token: 0, running: false, robot: null, collected: new Set(), status: null };
 // pose is in canvas px; a is the canvas rotation (state.robot.d counts counter-clockwise, so a = -d * PI/2)
 const pose = { x: 0, y: 0, a: 0, hop: 0, bob: 0, ant: 0, wob: 0, squash: 1, flash: null, goalScale: 1 };
 let editor;
@@ -122,9 +122,10 @@ function setStatus(key, params, cls) {
 
 function describeBoard() {
   const r = state.robot;
+  const left = state.map.items.length - state.collected.size;
   $("board").setAttribute("aria-label", tr("canvas.label", {
     x: r.x + 1, y: r.y + 1, dir: tr(`dir.${DIRS[r.d]}`), gx: state.map.goal.x + 1, gy: state.map.goal.y + 1,
-  }));
+  }) + (left > 0 ? " " + tr("canvas.items", { n: left }) : ""));
 }
 
 // ---- drawing ----
@@ -197,6 +198,21 @@ function drawGoal(ctx) {
   ctx.restore();
 }
 
+// collectibles ("C" on the map) disappear when the robot walks over them
+function drawItems(ctx) {
+  for (const it of state.map.items) {
+    if (state.collected.has(`${it.x},${it.y}`)) continue;
+    const [cx, cy] = center(it.x, it.y);
+    ctx.beginPath();
+    ctx.arc(cx, cy, CELL * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFC93C";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.stroke();
+  }
+}
+
 function drawRobot(ctx) {
   const size = CELL * 0.72;
   const h = size / 2;
@@ -254,6 +270,7 @@ function render() {
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(staticLayer, 0, 0, W, H);
   drawGoal(ctx);
+  drawItems(ctx);
   if (pose.flash) {
     const f = pose.flash;
     rr(ctx, f.x * (CELL + GAP), f.y * (CELL + GAP), CELL, CELL, 12);
@@ -321,7 +338,7 @@ async function animateTo(step, prev) {
     setPose(step);
     if (step.bump) pose.flash = { ...bumpTile(step), alpha: 0.35 };
     render();
-    await sleep(STEP_MS);
+    await sleep(STEP_MS * state.speed);
     pose.flash = null;
   } else if (step.bump) {
     const [dx, dy] = FWD[step.d];
@@ -330,13 +347,13 @@ async function animateTo(step, prev) {
     const board = $("board-wrap");
     board.classList.add("bump");
     setTimeout(() => board.classList.remove("bump"), 200);
-    tween(220, (t) => (pose.flash = { ...wall, alpha: 0.35 * (1 - t) }));
-    await tween(140, (t) => {
+    tween(220 * state.speed, (t) => (pose.flash = { ...wall, alpha: 0.35 * (1 - t) }));
+    await tween(140 * state.speed, (t) => {
       const e = ease.outQuad(t);
       pose.x = fx + dx * off * e;
       pose.y = fy + dy * off * e;
     });
-    await tween(220, (t) => {
+    await tween(220 * state.speed, (t) => {
       const e = 1 - ease.outBack(t);
       pose.x = fx + dx * off * e;
       pose.y = fy + dy * off * e;
@@ -344,9 +361,9 @@ async function animateTo(step, prev) {
     if (token !== state.token) return;
     setPose(step);
     render();
-    await sleep(90);
+    await sleep(90 * state.speed);
   } else if (step.x !== prev.x || step.y !== prev.y) {
-    await tween(360, (t, el) => {
+    await tween(360 * state.speed, (t, el) => {
       const e = ease.inOutCubic(t);
       pose.x = fx + (tx - fx) * e;
       pose.y = fy + (ty - fy) * e;
@@ -356,20 +373,21 @@ async function animateTo(step, prev) {
     if (token !== state.token) return;
     Object.assign(pose, { x: tx, y: ty, hop: 0, squash: 1 });
     render();
-    await sleep(90);
+    await sleep(90 * state.speed);
   } else {
     let q = (((step.d - prev.d) % 4) + 4) % 4; // quarter turns, counter-clockwise positive
     if (q === 3) q = -1;
     const a0 = pose.a;
     const da = (-q * Math.PI) / 2;
-    await tween(300, (t) => (pose.a = a0 + da * ease.outBack(t)));
+    await tween(300 * state.speed, (t) => (pose.a = a0 + da * ease.outBack(t)));
     if (token !== state.token) return;
     pose.a = a0 + da;
     render();
-    await sleep(150);
+    await sleep(150 * state.speed);
   }
   if (token !== state.token) return;
   state.robot = { x: step.x, y: step.y, d: step.d };
+  if (step.got) state.collected.add(`${step.x},${step.y}`);
   describeBoard();
 }
 
@@ -451,6 +469,7 @@ function resetBoard() {
   $("next").hidden = true;
   $("board-wrap").classList.remove("bump");
   state.robot = { x: state.map.start.x, y: state.map.start.y, d: state.map.d };
+  state.collected = new Set();
   setPose(state.robot);
   render();
   describeBoard();
@@ -474,8 +493,9 @@ async function run() {
   $("run").disabled = true;
   const token = state.token;
   setStatus("status.running", {}, "running");
-  const { actions, error } = runCode(editor.state.doc.toString(), state.level.commands);
+  const { actions, error } = runCode(editor.state.doc.toString(), state.level);
   const result = simulate(state.level, actions);
+  state.speed = Math.min(1, Math.max(0.05, 4000 / (Math.max(1, actions.length) * 450))); // long runs play faster, about 4 s at most
   let prev = result.steps[0];
   for (const step of result.steps.slice(1)) {
     if (step.line) {
@@ -505,7 +525,7 @@ async function run() {
     if (!progress.xpAwarded?.[id]) {
       // first solve only: replays give 0 XP. Keep the winning actions so the server can re-play them.
       const failed = progress.attempts?.[id] ?? 0;
-      const gain = xpForSolve(state.hints, failed);
+      const gain = xpForSolve(state.hints, failed, baseXp(id));
       const oldXp = progress.xp ?? 0;
       progress.xp = oldXp + gain;
       progress.xpAwarded = { ...progress.xpAwarded, [id]: gain };
@@ -520,7 +540,8 @@ async function run() {
     if (reward) pet.sync();
     return celebrate(reward);
   }
-  setStatus("status.short", {}, "err");
+  if (result.missing > 0 && state.robot.x === state.map.goal.x && state.robot.y === state.map.goal.y) setStatus("status.items", { n: result.missing }, "err");
+  else setStatus("status.short", {}, "err");
   headShake();
 }
 
