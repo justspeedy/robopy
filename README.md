@@ -10,7 +10,7 @@ RoboPy is a working name.
 
 - Write Python, press Run (or Ctrl+Enter), watch the robot walk step by step. The line that runs right now is highlighted.
 - Friendly errors: a typo like `moev()` gives "There's no command `moev`. Did you mean `move`?"
-- Three hints per level: a nudge, a partial example, the solution.
+- Three hints per level, nudges only: the concept, a small example from another situation, the structure with blanks. The solution is never shown.
 - German and English. Progress is saved in your browser (localStorage).
 - Works with the keyboard alone.
 
@@ -45,9 +45,9 @@ New levels and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
    - `startDir`: `east`, `north`, `west` or `south`.
    - `commands`: the commands the player may use (`move`, `turn_left`).
    - `starterCode`: what is in the editor at the start.
-   - `solution`: the solution as Python code (must equal hint 3), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
+   - `solution`: the solution as Python code (tests only, never shown in the game; no hint may contain it), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
 2. Add `"07"` to `levels/index.json`.
-3. Add title, goal and three hints (the third is the solution code) under `levels.07` in both `lang/de.json` and `lang/en.json`.
+3. Add title, goal and three hints (nudges, see CONTRIBUTING) under `levels.07` in both `lang/de.json` and `lang/en.json`.
 4. Run `npm test`.
 
 ## Project layout

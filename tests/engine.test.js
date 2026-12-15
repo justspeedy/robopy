@@ -23,7 +23,7 @@ test("every level parses and its solution wins", () => {
 const PY = "import sys\nacts=[]\ng={'move':lambda:acts.append('move'),'turn_left':lambda:acts.append('turn_left')}\nexec(sys.stdin.read(),g)\nprint(' '.join(acts))";
 const python = ["python", "python3"].find((c) => spawnSync(c, ["--version"]).status === 0);
 
-test("every reference solution is real Python that wins and matches the hints and solutionActions", { skip: !python && "python not installed" }, () => {
+test("every reference solution is real Python that wins and matches solutionActions and no hint gives it away", { skip: !python && "python not installed" }, () => {
   const de = read("lang/de.json");
   const en = read("lang/en.json");
   for (const level of levels) {
@@ -32,7 +32,8 @@ test("every reference solution is real Python that wins and matches the hints an
     const cmds = r.stdout.trim().split(" ");
     assert.deepEqual(cmds, level.solutionActions, `level ${level.id} solutionActions`);
     assert.equal(simulate(level, cmds.map((cmd, i) => ({ cmd, line: i + 1 }))).status, "win", `level ${level.id}`);
-    for (const lang of [de, en]) assert.equal(lang.levels[level.id].hints[2], level.solution, `hint 3 of level ${level.id}`);
+    // hints are nudges: no hint may contain the solution, and the UI never shows `solution`
+    for (const lang of [de, en]) for (const h of lang.levels[level.id].hints) assert.ok(!h.includes(level.solution), `a hint of level ${level.id} gives the solution away`);
   }
 });
 
