@@ -47,16 +47,19 @@ test("account calls: create sends the password once, login and availability hit 
   assert.equal(nickErrorKey("bad_password"), "nick.pwShort");
 });
 
-test("the dialog texts exist in German and English", async () => {
+test("the dialog texts exist in all supported languages", async () => {
   const { readFileSync } = await import("node:fs");
-  const de = JSON.parse(readFileSync(new URL("../lang/de.json", import.meta.url), "utf8")).nick;
-  const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8")).nick;
+  const [de, en, es] = ["de", "en", "es"].map((lang) =>
+    JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8")).nick,
+  );
   for (const k of ["taken", "noRecovery", "pwLabel", "pwShort", "badLogin", "tooMany", "free", "haveAccount", "loginTitle", "chars"]) {
-    assert.ok(de[k] && en[k], k);
+    assert.ok(de[k] && en[k] && es[k], k);
   }
   assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
+  assert.deepEqual(Object.keys(de).sort(), Object.keys(es).sort());
   assert.match(en.noRecovery, /no password recovery/i);
   assert.match(de.noRecovery, /keine Passwort-Wiederherstellung/);
+  assert.match(es.noRecovery, /no se puede recuperar la contraseña/i);
 });
 
 test("logout call and weak password message", async () => {
@@ -69,7 +72,7 @@ test("logout call and weak password message", async () => {
   assert.equal(nickErrorKey("weak_password"), "nick.pwWeak");
 });
 
-test("delete without session sends nickname + password; texts exist in DE and EN", async () => {
+test("delete without session sends nickname + password; texts exist in all supported languages", async () => {
   let seen;
   const spy = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200, json: async () => ({ deleted: true }) }; };
   const { deleteWithPassword } = await import("../src/leaderboard.js");
@@ -78,9 +81,14 @@ test("delete without session sends nickname + password; texts exist in DE and EN
   assert.deepEqual(JSON.parse(seen.opts.body), { nickname: "Pip", password: "correct horse battery" });
   assert.equal(seen.opts.headers["Content-Type"], "application/json");
   const { readFileSync } = await import("node:fs");
-  const [de, en] = ["de", "en"].map((l) => JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url), "utf8")).acc);
+  const [de, en, es] = ["de", "en", "es"].map((l) =>
+    JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url), "utf8")).acc,
+  );
   assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
-  for (const k of ["delete", "title", "body", "bodyIn", "needPw", "expired", "confirm", "done", "fail"]) assert.ok(de[k] && en[k], k);
+  assert.deepEqual(Object.keys(de).sort(), Object.keys(es).sort());
+  for (const k of ["delete", "title", "body", "bodyIn", "needPw", "expired", "confirm", "done", "fail"]) {
+    assert.ok(de[k] && en[k] && es[k], k);
+  }
 });
 
 test("leaderboard client: attempts travel with each solved level", async () => {

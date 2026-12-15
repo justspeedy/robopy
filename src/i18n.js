@@ -1,4 +1,4 @@
-export const LANGS = ["de", "en"];
+export const LANGS = ["de", "en", "es"];
 
 export function t(dict, key, params = {}) {
   const text = key.split(".").reduce((o, k) => o?.[k], dict);

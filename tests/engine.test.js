@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { simulate, parseLevel } from "../src/engine.js";
 import { friendlyError, suggest } from "../src/errors.js";
-import { t } from "../src/i18n.js";
+import { LANGS, t } from "../src/i18n.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 const ids = read("levels/index.json");
@@ -24,15 +24,14 @@ const PY = "import sys\nacts=[]\ng={'move':lambda:acts.append('move'),'turn_left
 const python = ["python", "python3"].find((c) => spawnSync(c, ["--version"]).status === 0);
 
 test("every reference solution is real Python that wins and matches the hints and solutionActions", { skip: !python && "python not installed" }, () => {
-  const de = read("lang/de.json");
-  const en = read("lang/en.json");
+  const translations = LANGS.map((lang) => read(`lang/${lang}.json`));
   for (const level of levels) {
     const r = spawnSync(python, ["-I", "-c", PY], { input: level.solution, encoding: "utf8" });
     assert.equal(r.status, 0, `level ${level.id}: ${r.stderr}`);
     const cmds = r.stdout.trim().split(" ");
     assert.deepEqual(cmds, level.solutionActions, `level ${level.id} solutionActions`);
     assert.equal(simulate(level, cmds.map((cmd, i) => ({ cmd, line: i + 1 }))).status, "win", `level ${level.id}`);
-    for (const lang of [de, en]) assert.equal(lang.levels[level.id].hints[2], level.solution, `hint 3 of level ${level.id}`);
+    for (const lang of translations) assert.equal(lang.levels[level.id].hints[2], level.solution, `hint 3 of level ${level.id}`);
   }
 });
 
@@ -78,14 +77,16 @@ test("friendly errors", () => {
   assert.equal(friendlyError({ type: "ValueError", msg: "bad", line: null }, cmds).key, "err.generic");
 });
 
-test("DE and EN have the same keys and every level has texts and 3 hints", () => {
+test("all supported languages have the same keys and every level has texts and 3 hints", () => {
   const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
-  const de = read("lang/de.json");
-  const en = read("lang/en.json");
-  assert.deepEqual(keys(de).sort(), keys(en).sort());
-  for (const lang of [de, en]) for (const id of ids) {
+  assert.ok(LANGS.includes("es"), "Spanish is available in the language switcher");
+  const translations = LANGS.map((lang) => read(`lang/${lang}.json`));
+  const [reference, ...others] = translations;
+  for (const lang of others) assert.deepEqual(keys(reference).sort(), keys(lang).sort());
+  for (const lang of translations) for (const id of ids) {
     assert.equal(lang.levels[id].hints.length, 3, `hints ${id}`);
     assert.ok(lang.levels[id].title && lang.levels[id].goal);
   }
+  const de = translations[LANGS.indexOf("de")];
   assert.equal(t(de, "err.nameGuess", { line: 1, name: "moev", guess: "move" }), "Zeile 1: Es gibt keinen Befehl moev. Meintest du move?");
 });

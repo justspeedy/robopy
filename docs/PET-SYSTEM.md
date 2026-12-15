@@ -148,12 +148,12 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 
 ## 7. Privacy
 
-No email, no name. Stored per player: nickname, password hash + salt (never the password), XP, stage, solved levels, token hashes, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" on the main screen, with a session or with nickname + password), that there is **no password recovery**, and that entries inactive for 12 months are deleted automatically.
+No email, no name. Stored per player: nickname, password hash + salt (never the password), XP, stage, solved levels, token hashes, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE, EN, and ES before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" on the main screen, with a session or with nickname + password), that there is **no password recovery**, and that entries inactive for 12 months are deleted automatically.
 
 ## 8. Nickname protection and recovery
 
 - Squatting: a new nickname is only created together with at least one verified level (no empty claims), at most 5 new nicknames per day per client, and every entry that is not updated for 12 months is purged automatically, so abandoned names come back.
-- Another device: log in with nickname + password. **There is no password recovery** (no email, nothing to verify against). A player who loses the password starts over with a new nickname; the dialog says so in DE and EN. The old entry disappears after 12 months of inactivity, or the project owner can remove it on request: the player asks the owner of the project, who checks the nickname and runs
+- Another device: log in with nickname + password. **There is no password recovery** (no email, nothing to verify against). A player who loses the password starts over with a new nickname; the dialog says so in DE, EN, and ES. The old entry disappears after 12 months of inactivity, or the project owner can remove it on request: the player asks the owner of the project, who checks the nickname and runs
 
 ```bash
 wrangler d1 execute robopy --remote --command "DELETE FROM scores WHERE nickname_lower = 'the_nickname_lowercase'"

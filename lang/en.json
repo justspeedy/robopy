@@ -22,7 +22,7 @@
     "hint": "Hint ({n}/3)",
     "hintDone": "No more hints",
     "next": "Next level",
-    "lang": "Deutsch"
+    "lang": "Español"
   },
   "canvas": {
     "label": "Robot at column {x}, row {y}, looking {dir}. Goal at column {gx}, row {gy}."

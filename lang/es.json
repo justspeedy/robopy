@@ -1,0 +1,234 @@
+{
+  "app": {
+    "title": "RoboPy",
+    "subtitle": "Guía al robot con Python de verdad."
+  },
+  "loading": {
+    "title": "Iniciando Python...",
+    "body": "La primera vez tarda unos segundos. Mientras tanto: el robot entiende comandos como move(). Escribe cada comando en una línea distinta y el robot los ejecutará de arriba abajo.",
+    "error": "No se pudo cargar Python. Comprueba tu conexión a Internet y vuelve a cargar la página."
+  },
+  "level": {
+    "label": "Nivel {n} de {total}",
+    "goal": "Objetivo"
+  },
+  "editor": {
+    "label": "Tu código",
+    "shortcut": "Pulsa Ctrl+Enter para ejecutar. Pulsa Tab para salir del editor."
+  },
+  "btn": {
+    "run": "Ejecutar",
+    "reset": "Reiniciar",
+    "hint": "Pista ({n}/3)",
+    "hintDone": "No hay más pistas",
+    "next": "Siguiente nivel",
+    "lang": "Deutsch"
+  },
+  "canvas": {
+    "label": "Robot en la columna {x}, fila {y}, mirando al {dir}. Objetivo en la columna {gx}, fila {gy}."
+  },
+  "dir": {
+    "east": "este",
+    "north": "norte",
+    "west": "oeste",
+    "south": "sur"
+  },
+  "hints": {
+    "title": "Pistas",
+    "n": "Pista {n}"
+  },
+  "line": "Ejecutando la línea {n}",
+  "status": {
+    "ready": "Escribe tu código y pulsa Ejecutar. ¡Si aciertas a la primera, obtienes toda la XP!",
+    "running": "Ejecutando...",
+    "win": "¡Lo lograste! El robot está en la meta.",
+    "short": "El robot se detuvo antes de llegar a la meta. Cambia el código e inténtalo de nuevo.",
+    "wall": "¡Ay! El robot chocó contra una pared. Revisa tus comandos.",
+    "winGain": "¡Lo lograste! Pip ganó {n} XP. Le faltan {left} XP para el nivel {next}.",
+    "winGainPen": "¡Lo lograste! Pip ganó {n} XP ({p} menos por {f} intentos fallidos). Le faltan {left} XP para el nivel {next}.",
+    "winLevel": "¡Lo lograste! ¡Subiste de nivel! Pip ahora está en el nivel {n}.",
+    "winEvo": "¡Lo lograste! {title} {text}"
+  },
+  "err": {
+    "nameGuess": "Línea {line}: no existe el comando {name}. ¿Querías decir {guess}?",
+    "name": "Línea {line}: no existe el comando {name}. El robot solo conoce los comandos indicados en el objetivo.",
+    "syntax": "Línea {line}: Python no puede leer esta línea. Revisa la ortografía y los paréntesis ().",
+    "indent": "Línea {line}: esta línea empieza con espacios que no debería tener. Escribe cada comando desde el margen izquierdo.",
+    "loop": "El código tarda demasiado; quizá se repite sin parar. Deténlo y revísalo.",
+    "args": "Línea {line}: {name}() no necesita ningún valor entre paréntesis. Escribe {name}().",
+    "generic": "Línea {line}: algo salió mal ({type}: {msg})."
+  },
+  "levels": {
+    "01": {
+      "title": "Primeros pasos",
+      "goal": "Lleva el robot hasta la bandera. move() avanza un paso y turn_left() lo gira a la izquierda. ¡El orden importa!",
+      "hints": [
+        "El robot mira al este. ¿Cuántos pasos hay hasta la pared delante de la bandera?",
+        "Avanza 4 veces con move(), luego usa turn_left() y vuelve a avanzar.",
+        "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "02": {
+      "title": "Girar a la derecha",
+      "goal": "La bandera está abajo, pero el robot solo puede girar a la izquierda. Mmm... ¿y si gira a la izquierda más de una vez?",
+      "hints": [
+        "El robot mira al este. Primero avanza hasta el final de la fila.",
+        "No existe turn_right(). Pero tres turn_left() seguidos hacen que el robot gire a la derecha.",
+        "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "03": {
+      "title": "Al doblar la esquina",
+      "goal": "Esta vez hay dos giros. Sigue el camino hasta la bandera y piensa hacia dónde mira el robot después de cada giro.",
+      "hints": [
+        "Avanza hacia el este hasta el final y gira. ¿A dónde lleva turn_left() al robot: al norte o al sur?",
+        "3 pasos al este, turn_left(), 2 pasos al norte, turn_left(), 2 pasos al oeste.",
+        "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "04": {
+      "title": "¡Repítelo!",
+      "goal": "Escribir move() una y otra vez es aburrido. Un bucle for repite las líneas indentadas que están debajo. Cambia el número para que el robot llegue a la bandera.",
+      "hints": [
+        "Cuenta los pasos que hay entre el robot y la bandera.",
+        "range(5) significa: repítelo 5 veces. Cambia el 3 del bucle por el número correcto.",
+        "for i in range(5):\n    move()"
+      ]
+    },
+    "05": {
+      "title": "Un bucle con un giro",
+      "goal": "Un bucle puede repetir varias líneas. Todas las líneas que empiezan con 4 espacios forman parte del bucle. Sigue el camino hasta la bandera, doblando la esquina.",
+      "hints": [
+        "El camino es: 2 pasos, giro a la izquierda, 2 pasos, giro a la izquierda, 2 pasos. ¿Qué parte se repite?",
+        "Repite 3 veces: move(), move(), turn_left(). Añade la línea que falta dentro del bucle y cambia el número.",
+        "for i in range(3):\n    move()\n    move()\n    turn_left()"
+      ]
+    },
+    "06": {
+      "title": "El bucle y un poco más",
+      "goal": "Las líneas que están después del bucle se ejecutan cuando termina. Rodea el bloque y detente en la bandera que está junto al inicio.",
+      "hints": [
+        "Rodea el bloque: 3 lados con 3 pasos cada uno y un giro a la izquierda después de cada lado.",
+        "Pon turn_left() dentro del bucle (con 4 espacios). Al terminar el bucle, vuelve al margen izquierdo y avanza los últimos pasos.",
+        "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
+      ]
+    }
+  },
+  "pet": {
+    "name": "Pip",
+    "stage": {
+      "egg": "Huevo",
+      "baby": "Pip bebé",
+      "kid": "Pip niño",
+      "teen": "Pip adolescente",
+      "legend": "Pip legendario"
+    },
+    "rank": {
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "diamond": "Diamante"
+    },
+    "noRank": "Aún sin rango",
+    "lv": "Niv. {n}",
+    "barLabel": "XP para el siguiente nivel",
+    "xpLine": "{into} / {need} XP para el niv. {next}",
+    "formAt": "{name} en el niv. {lv}",
+    "maxForm": "forma máxima",
+    "gain": "+{n} XP",
+    "levelToast": "¡Nivel {n}!",
+    "sayGain": "Pip ganó {n} XP. Le faltan {left} XP para el nivel {next}.",
+    "sayLevel": "¡Subiste de nivel! Pip ahora está en el nivel {n}.",
+    "awesome": "¡Genial!",
+    "newRank": "Nuevo rango: {rank}",
+    "evo": {
+      "baby": [
+        "¡Tu huevo se abrió!",
+        "Saluda a Pip bebé. Primer rango: Bronce."
+      ],
+      "kid": [
+        "¡Pip ha crecido!",
+        "Pip niño siente curiosidad por todo. Rango: Plata."
+      ],
+      "teen": [
+        "¡Pip ya es adolescente!",
+        "Alas más grandes, planes aún mayores. Rango: Oro."
+      ],
+      "legend": [
+        "¡Pip legendario!",
+        "Corona puesta, alas desplegadas. Rango: Diamante."
+      ]
+    }
+  },
+  "lb": {
+    "button": "Clasificación",
+    "title": "Tabla de clasificación",
+    "sub": "Los 20 primeros por XP total",
+    "close": "Cerrar",
+    "caption": "Los 20 jugadores con más XP total",
+    "regionLabel": "Los 20 mejores jugadores",
+    "colPet": "Mascota",
+    "colPlayer": "Jugador",
+    "colLevel": "Nivel",
+    "colRank": "Rango",
+    "colXp": "XP",
+    "you": "Tú",
+    "youLine": "Tú: {pos}{nick}",
+    "loading": "Cargando a los 20 primeros...",
+    "error": "No se puede acceder a la tabla de clasificación.",
+    "errorSafe": "Tu mascota y tu XP están a salvo en este dispositivo.",
+    "retry": "Intentar de nuevo",
+    "empty": "Todavía no hay nadie. ¡Sé el primero!",
+    "note": "Los apodos son públicos.",
+    "join": "Unirme a la tabla",
+    "delete": "Borrar mi registro",
+    "deleteAsk": "¿Borrar tu registro de la tabla? Tu mascota y tu XP en este dispositivo se conservarán.",
+    "deleted": "Tu registro se ha borrado.",
+    "deleteFail": "No se pudo borrar el registro ahora. Inténtalo más tarde.",
+    "logout": "Cerrar sesión"
+  },
+  "nick": {
+    "title": "Elige un apodo",
+    "body": "Pip necesita un nombre para la tabla de clasificación. Todo el mundo podrá verlo.",
+    "label": "Apodo",
+    "hint": "De 3 a 16 letras (de la A a la Z), sin números ni símbolos. No uses tu nombre real.",
+    "privacy": "Todo el mundo puede ver tu apodo, nivel y XP. No guardamos tu correo ni tu nombre. Tu contraseña solo se guarda como un hash con sal, nunca como texto. No se puede recuperar la contraseña. Puedes borrar tu registro en cualquier momento con «Borrar mi registro» desde la pantalla principal, tanto si has iniciado sesión como si no (necesitas el apodo y la contraseña). Los registros que no se actualicen durante 12 meses se borrarán automáticamente.",
+    "join": "Unirme a la tabla",
+    "later": "Ahora no",
+    "short": "Es demasiado corto. Usa al menos 3 caracteres.",
+    "chars": "Usa solo letras de la A a la Z (sin números, _ ni -).",
+    "taken": "Este nombre ya está en uso. Elige otro.",
+    "blocked": "Elige otro nombre.",
+    "noLevel": "Resuelve un nivel primero y después podrás unirte.",
+    "network": "No hay conexión ahora. Inténtalo más tarde.",
+    "pwLabel": "Contraseña",
+    "pwHint": "Al menos 10 caracteres. Una buena opción son varias palabras aleatorias.",
+    "pwShort": "Es demasiado corta. Usa al menos 10 caracteres.",
+    "pwOk": "Bien. Cuanto más larga, mejor.",
+    "pwGood": "Muy bien, es bastante larga.",
+    "noRecovery": "Importante: no se puede recuperar la contraseña. Si la pierdes, tendrás que empezar de nuevo con otro apodo.",
+    "haveAccount": "Ya tengo una cuenta",
+    "newAccount": "Crear una cuenta nueva",
+    "loginTitle": "Iniciar sesión",
+    "loginBody": "Continúa con tu apodo y contraseña. Recuperarás tu XP y tus niveles.",
+    "login": "Iniciar sesión",
+    "badLogin": "El apodo o la contraseña no son correctos.",
+    "tooMany": "Demasiados intentos. Espera unos minutos.",
+    "free": "Este nombre está disponible.",
+    "pwWeak": "Es demasiado común y fácil de adivinar. Prueba con varias palabras aleatorias."
+  },
+  "acc": {
+    "delete": "Borrar mi registro",
+    "title": "Borrar mi registro",
+    "body": "Esto eliminará definitivamente tu apodo, XP y nivel de la tabla de clasificación. Tu mascota y la XP guardada en este dispositivo se conservarán, y podrás volver a unirte cuando quieras.",
+    "bodyIn": "Esto eliminará definitivamente a {nick} de la tabla de clasificación. Tu mascota y la XP guardada en este dispositivo se conservarán, y podrás volver a unirte cuando quieras.",
+    "needPw": "No has iniciado sesión en este dispositivo. Introduce tu apodo y contraseña para borrar tu registro.",
+    "expired": "Tu sesión ha caducado. Introduce tu contraseña.",
+    "confirm": "Borrar definitivamente",
+    "cancel": "Cancelar",
+    "doneTitle": "Registro borrado",
+    "done": "Tu registro se ha borrado de la tabla de clasificación. Tu mascota y tu XP se conservan. Puedes volver a unirte cuando quieras.",
+    "ok": "Aceptar",
+    "fail": "No se pudo completar ahora. Inténtalo más tarde."
+  }
+}

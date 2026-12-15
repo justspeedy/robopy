@@ -547,7 +547,8 @@ async function openLevel(index, fade = false) {
 }
 
 async function main() {
-  const prefer = progress.lang ?? (navigator.language?.startsWith("de") ? "de" : "en");
+  const browserLang = navigator.language?.split("-")[0];
+  const prefer = progress.lang ?? (LANGS.includes(browserLang) ? browserLang : "en");
   state.lang = LANGS.includes(prefer) ? prefer : "en";
   await Promise.all(LANGS.map(async (l) => (state.dicts[l] = await loadLang(l))));
   document.querySelectorAll("#loading [data-i18n]").forEach((el) => (el.textContent = tr(el.dataset.i18n)));

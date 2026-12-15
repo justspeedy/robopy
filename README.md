@@ -11,7 +11,7 @@ RoboPy is a working name.
 - Write Python, press Run (or Ctrl+Enter), watch the robot walk step by step. The line that runs right now is highlighted.
 - Friendly errors: a typo like `moev()` gives "There's no command `moev`. Did you mean `move`?"
 - Three hints per level: a nudge, a partial example, the solution.
-- German and English. Progress is saved in your browser (localStorage).
+- German, English, and Spanish. Progress is saved in your browser (localStorage).
 - Works with the keyboard alone.
 
 Status: prototype with six levels.
@@ -34,7 +34,7 @@ Needs Node 18 or newer. No dependencies to install.
 npm test
 ```
 
-The tests check that every level can be solved, that walls stop the robot, that errors become friendly messages, and that German and English have the same texts.
+The tests check that every level can be solved, that walls stop the robot, that errors become friendly messages, and that all supported languages have the same keys and level hints.
 
 ## Contributing / adding a level
 
@@ -47,7 +47,7 @@ New levels and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
    - `starterCode`: what is in the editor at the start.
    - `solution`: the solution as Python code (must equal hint 3), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
 2. Add `"07"` to `levels/index.json`.
-3. Add title, goal and three hints (the third is the solution code) under `levels.07` in both `lang/de.json` and `lang/en.json`.
+3. Add title, goal and three hints (the third is the solution code) under `levels.07` in every supported language file in `lang/`.
 4. Run `npm test`.
 
 ## Project layout
