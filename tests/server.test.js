@@ -404,3 +404,44 @@ test("availability check is limited per client", async () => {
   for (let i = 0; i < 20; i++) assert.equal((await api(e, "GET", "/api/nickname?name=Bobby", undefined, { now: now + i })).status, 200);
   assert.equal((await api(e, "GET", "/api/nickname?name=Bobby", undefined, { now: now + 30 })).status, 429);
 });
+
+// ---- delete with nickname + password (no session on this device) ----
+const delPw = (e, nickname, password, o) => api(e, "DELETE", "/api/score", { nickname, password }, o);
+
+test("delete with password: removes entry and all sessions, same error as login for wrong/unknown", async () => {
+  const e = env();
+  await post(e, { nickname: "Alice", solved: one });
+  await login(e, "Alice", PW);
+  const wrong = await delPw(e, "Alice", "wrong password!");
+  const none = await delPw(e, "Nobody", "wrong password!");
+  assert.equal(wrong.status, 403);
+  assert.deepEqual(wrong.body, { error: "bad_login" });
+  assert.deepEqual(none.body, wrong.body);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 1);
+  assert.equal((await delPw(e, "Alice", "")).status, 400);
+  assert.deepEqual((await delPw(e, "alice", PW)).body, { deleted: true });
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 0);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM sessions").get().n, 0);
+  assert.equal((await login(e, "Alice", PW)).status, 403);
+  // name is free again and the player can sign up once more
+  assert.equal((await post(e, { nickname: "Alice", solved: one, password: "another good phrase" })).status, 200);
+});
+
+test("delete with password shares the login limits (5 failures per nickname, then 429 even with the right password)", async () => {
+  const e = env();
+  await post(e, { nickname: "Alice", solved: one });
+  const now = 70_000_000_000;
+  for (let i = 0; i < 3; i++) assert.equal((await delPw(e, "Alice", "wrong password!", { now: now + i, ip: `5.5.5.${i}` })).status, 403);
+  for (let i = 0; i < 2; i++) assert.equal((await login(e, "Alice", "wrong password!", { now: now + 10 + i, ip: `5.5.6.${i}` })).status, 403);
+  assert.equal((await delPw(e, "Alice", PW, { now: now + 20, ip: "5.5.7.7" })).status, 429);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 1);
+  assert.equal((await delPw(e, "Alice", PW, { now: now + 11 * 60_000, ip: "5.5.7.7" })).status, 200);
+});
+
+test("delete with password: not for old entries without password; token delete still works", async () => {
+  const e = env();
+  const a = await post(e, { nickname: "Alice", solved: one });
+  e.DB.raw.exec("UPDATE scores SET password_hash = NULL, password_salt = NULL");
+  assert.equal((await delPw(e, "Alice", PW)).status, 403);
+  assert.deepEqual((await api(e, "DELETE", "/api/score", { nickname: "Alice", token: a.body.token })).body, { deleted: true });
+});

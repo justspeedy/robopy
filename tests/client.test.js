@@ -68,3 +68,17 @@ test("logout call and weak password message", async () => {
   assert.deepEqual(JSON.parse(seen.opts.body), { token: "tok" });
   assert.equal(nickErrorKey("weak_password"), "nick.pwWeak");
 });
+
+test("delete without session sends nickname + password; texts exist in DE and EN", async () => {
+  let seen;
+  const spy = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200, json: async () => ({ deleted: true }) }; };
+  const { deleteWithPassword } = await import("../src/leaderboard.js");
+  assert.equal((await deleteWithPassword("Pip", "correct horse battery", spy)).deleted, true);
+  assert.equal(seen.opts.method, "DELETE");
+  assert.deepEqual(JSON.parse(seen.opts.body), { nickname: "Pip", password: "correct horse battery" });
+  assert.equal(seen.opts.headers["Content-Type"], "application/json");
+  const { readFileSync } = await import("node:fs");
+  const [de, en] = ["de", "en"].map((l) => JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url), "utf8")).acc);
+  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
+  for (const k of ["delete", "title", "body", "bodyIn", "needPw", "expired", "confirm", "done", "fail"]) assert.ok(de[k] && en[k], k);
+});

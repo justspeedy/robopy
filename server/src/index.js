@@ -174,13 +174,11 @@ async function postScore(req, env, now) {
   return reply(req, env, 200, { ...(await summary(db, nickname, result.xp, now, result.gains)), token: secret, rejected: result.rejected });
 }
 
-// POST /api/login {nickname, password} -> a fresh session token for this device (the password is never kept on the device).
+// Checks nickname + password with every login protection (per-IP request limit, failure counters, 24 h block, constant work).
+// Returns {row} on success or a ready error Response. Shared by login and delete-with-password.
 const DUMMY_SALT = "00".repeat(16);
-async function login(req, env, now) {
+async function credentials(req, env, nickname, password, now) {
   const db = env.DB;
-  const body = await readJson(req, env);
-  if (body instanceof Response) return body;
-  const { nickname, password } = body;
   if (typeof nickname !== "string" || nicknameError(nickname) === "bad_nickname" || typeof password !== "string" || !password || password.length > MAX_PASSWORD) return reply(req, env, 400, { error: "bad_request" });
   const ipHash = await clientKey(req, env);
   if (!(await allow(db, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
@@ -200,9 +198,20 @@ async function login(req, env, now) {
     }
     return reply(req, env, 403, { error: "bad_login" });
   }
+  return { row };
+}
+
+// POST /api/login {nickname, password} -> a fresh session token for this device (the password is never kept on the device).
+async function login(req, env, now) {
+  const db = env.DB;
+  const body = await readJson(req, env);
+  if (body instanceof Response) return body;
+  const c = await credentials(req, env, body.nickname, body.password, now);
+  if (c instanceof Response) return c;
+  const { row } = c;
   const token = await newSession(db, row.id, now);
   if ((row.password_iter ?? ITERATIONS) !== ITERATIONS) {
-    const fresh = await hashPassword(password); // cost was raised: upgrade this row now that we have the password
+    const fresh = await hashPassword(body.password); // cost was raised: upgrade this row now that we have the password
     await db.prepare("UPDATE scores SET password_hash = ?1, password_salt = ?2, password_iter = ?3 WHERE id = ?4").bind(fresh.hash, fresh.salt, fresh.iter, row.id).run();
   }
   await db.prepare("UPDATE scores SET updated_at = ?1 WHERE id = ?2").bind(now, row.id).run();
@@ -230,16 +239,22 @@ async function nicknameFree(req, env, url, now) {
   return reply(req, env, 200, hit ? { available: false, reason: "nickname_taken" } : { available: true });
 }
 
-// DELETE /api/score {nickname, token}: players remove their own entry (right to deletion).
+// DELETE /api/score {nickname, token} or {nickname, password}: players remove their own entry (right to deletion).
+// With a password the same checks and limits as login apply, and nothing is left behind (sessions go too).
 async function deleteScore(req, env, now) {
   const body = await readJson(req, env);
   if (body instanceof Response) return body;
-  const { nickname, token } = body;
-  if (typeof nickname !== "string" || typeof token !== "string") return reply(req, env, 400, { error: "bad_request" });
-  const ipHash = await clientKey(req, env);
-  if (!(await allow(env.DB, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
-  const row = await env.DB.prepare("SELECT * FROM scores WHERE nickname_lower = ?1").bind(nickname.toLowerCase()).first();
-  if (!row || !(await authed(env.DB, row, token, now))) return reply(req, env, 403, { error: "bad_token" });
+  const { nickname, token, password } = body;
+  let row;
+  if (typeof token === "string" && typeof nickname === "string") {
+    if (!(await allow(env.DB, `ip:${await clientKey(req, env)}`, MIN, 10, now))) return tooMany(req, env);
+    row = await env.DB.prepare("SELECT * FROM scores WHERE nickname_lower = ?1").bind(nickname.toLowerCase()).first();
+    if (!row || !(await authed(env.DB, row, token, now))) return reply(req, env, 403, { error: "bad_token" });
+  } else {
+    const c = await credentials(req, env, nickname, password, now);
+    if (c instanceof Response) return c;
+    row = c.row;
+  }
   await env.DB.prepare("DELETE FROM sessions WHERE score_id = ?1").bind(row.id).run();
   await env.DB.prepare("DELETE FROM scores WHERE id = ?1").bind(row.id).run();
   return reply(req, env, 200, { deleted: true });

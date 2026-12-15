@@ -191,7 +191,7 @@
     "body": "Pip needs a name on the leaderboard. Everyone can see it.",
     "label": "Nickname",
     "hint": "3 to 16 letters (A to Z), no numbers or symbols. Please don't use your real name.",
-    "privacy": "Everyone can see your nickname, your level and your XP. We store no email and no name. Your password is stored only as a salted hash, never as text. There is no password recovery. You can delete your entry at any time with \"Delete my entry\". Entries that are not updated for 12 months are deleted automatically.",
+    "privacy": "Everyone can see your nickname, your level and your XP. We store no email and no name. Your password is stored only as a salted hash, never as text. There is no password recovery. You can delete your entry at any time with \"Delete my entry\" on the main screen, with or without being logged in (nickname and password). Entries that are not updated for 12 months are deleted automatically.",
     "join": "Join the leaderboard",
     "later": "Not now",
     "short": "Too short. Use at least 3 characters.",
@@ -215,5 +215,19 @@
     "tooMany": "Too many tries. Please wait a few minutes.",
     "free": "This name is free.",
     "pwWeak": "Too common, easy to guess. Try a few random words instead."
+  },
+  "acc": {
+    "delete": "Delete my entry",
+    "title": "Delete my entry",
+    "body": "This removes your nickname, XP and level from the leaderboard for good. Your pet and XP on this device stay, and you can join again any time.",
+    "bodyIn": "This removes {nick} from the leaderboard for good. Your pet and XP on this device stay, and you can join again any time.",
+    "needPw": "You are not logged in on this device. Enter your nickname and password to delete your entry.",
+    "expired": "Your login has ended. Please enter your password.",
+    "confirm": "Delete for good",
+    "cancel": "Cancel",
+    "doneTitle": "Entry deleted",
+    "done": "Your entry was deleted from the leaderboard. Your pet and XP stay on this device. You can join again any time.",
+    "ok": "OK",
+    "fail": "Could not delete right now. Try again later."
   }
 }

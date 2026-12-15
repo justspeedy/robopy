@@ -37,6 +37,9 @@ export const logout = (token, fetchImpl) => call("POST", "/api/logout", { token 
 
 export const deleteEntry = (nickname, token, fetchImpl) => call("DELETE", "/api/score", { nickname, token }, fetchImpl);
 
+// No session on this device: nickname + password delete the entry (same limits as login). The password is never stored.
+export const deleteWithPassword = (nickname, password, fetchImpl) => call("DELETE", "/api/score", { nickname, password }, fetchImpl);
+
 // Maps a server error code to the key of the nickname dialog message.
 export function nickErrorKey(error) {
   return { bad_nickname: "nick.chars", nickname_blocked: "nick.blocked", nickname_taken: "nick.taken", no_verified_levels: "nick.noLevel", bad_token: "nick.taken", bad_password: "nick.pwShort", weak_password: "nick.pwWeak", bad_login: "nick.badLogin", rate_limited: "nick.tooMany", bad_request: "nick.badLogin" }[error] ?? "nick.network";
