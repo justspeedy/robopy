@@ -1,0 +1,25 @@
+{
+  "id": "02",
+  "map": [
+    "S...",
+    "###.",
+    "###G"
+  ],
+  "startDir": "east",
+  "commands": [
+    "move",
+    "turn_left"
+  ],
+  "starterCode": "move()\n",
+  "solution": "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()",
+  "solutionActions": [
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "turn_left",
+    "turn_left",
+    "move",
+    "move"
+  ]
+}

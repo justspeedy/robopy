@@ -1,16 +1,42 @@
 {
-  "app": { "title": "RoboPy", "subtitle": "Steuere den Roboter mit echtem Python." },
+  "app": {
+    "title": "RoboPy",
+    "subtitle": "Steuere den Roboter mit echtem Python."
+  },
   "loading": {
     "title": "Python wird gestartet...",
     "body": "Beim ersten Mal dauert das ein paar Sekunden. Solange: Der Roboter versteht Befehle wie move(). Jeder Befehl steht in einer eigenen Zeile und der Roboter führt sie von oben nach unten aus.",
     "error": "Python konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu."
   },
-  "level": { "label": "Level {n} von {total}", "goal": "Ziel" },
-  "editor": { "label": "Dein Code", "shortcut": "Mit Strg+Enter startest du den Code. Mit Tab verlässt du den Editor." },
-  "btn": { "run": "Start", "reset": "Zurücksetzen", "hint": "Tipp ({n}/3)", "hintDone": "Keine Tipps mehr", "next": "Nächstes Level", "lang": "English" },
-  "canvas": { "label": "Roboter in Spalte {x}, Zeile {y}, schaut nach {dir}. Ziel in Spalte {gx}, Zeile {gy}." },
-  "dir": { "east": "Osten", "north": "Norden", "west": "Westen", "south": "Süden" },
-  "hints": { "title": "Tipps", "n": "Tipp {n}" },
+  "level": {
+    "label": "Level {n} von {total}",
+    "goal": "Ziel"
+  },
+  "editor": {
+    "label": "Dein Code",
+    "shortcut": "Mit Strg+Enter startest du den Code. Mit Tab verlässt du den Editor."
+  },
+  "btn": {
+    "run": "Start",
+    "reset": "Zurücksetzen",
+    "hint": "Tipp ({n}/3)",
+    "hintDone": "Keine Tipps mehr",
+    "next": "Nächstes Level",
+    "lang": "English"
+  },
+  "canvas": {
+    "label": "Roboter in Spalte {x}, Zeile {y}, schaut nach {dir}. Ziel in Spalte {gx}, Zeile {gy}."
+  },
+  "dir": {
+    "east": "Osten",
+    "north": "Norden",
+    "west": "Westen",
+    "south": "Süden"
+  },
+  "hints": {
+    "title": "Tipps",
+    "n": "Tipp {n}"
+  },
   "line": "Zeile {n} läuft",
   "status": {
     "ready": "Schreibe deinen Code und drücke Start.",
@@ -36,6 +62,51 @@
         "Der Roboter schaut nach Osten. Wie viele Schritte sind es bis zur Wand vor der Flagge?",
         "Gehe 4-mal mit move(), dann turn_left(), dann gehe weiter.",
         "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "02": {
+      "title": "Rechts abbiegen",
+      "goal": "Die Flagge ist dort unten, aber der Roboter kann nur nach links drehen. Hmm... was, wenn er mehrmals nach links dreht?",
+      "hints": [
+        "Der Roboter schaut nach Osten. Gehe zuerst bis zum Ende der Reihe.",
+        "Es gibt kein turn_right(). Aber dreimal turn_left() hintereinander dreht den Roboter nach rechts.",
+        "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "03": {
+      "title": "Um die Ecke",
+      "goal": "Diesmal zwei Kurven. Folge dem Weg zur Flagge und überlege, wohin der Roboter nach jeder Drehung schaut.",
+      "hints": [
+        "Gehe nach Osten bis zum Ende, dann drehe. Wohin schickt turn_left() den Roboter: nach Norden oder Süden?",
+        "3 Schritte nach Osten, turn_left(), 2 Schritte nach Norden, turn_left(), 2 Schritte nach Westen.",
+        "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "04": {
+      "title": "Wiederhole es!",
+      "goal": "Immer wieder move() zu tippen ist langweilig. Eine for-Schleife wiederholt die eingerückten Zeilen darunter. Ändere die Zahl, damit der Roboter die Flagge erreicht.",
+      "hints": [
+        "Zähle die Schritte vom Roboter bis zur Flagge.",
+        "range(5) heißt: mach es 5-mal. Ändere die 3 in der Schleife auf die richtige Zahl.",
+        "for i in range(5):\n    move()"
+      ]
+    },
+    "05": {
+      "title": "Schleife mit Drehung",
+      "goal": "Eine Schleife kann mehrere Zeilen wiederholen. Alle Zeilen, die mit 4 Leerzeichen beginnen, gehören zur Schleife. Geh den Weg um die Ecke zur Flagge.",
+      "hints": [
+        "Der Weg ist: 2 Schritte, links drehen, 2 Schritte, links drehen, 2 Schritte. Welcher Teil wiederholt sich?",
+        "Wiederhole 3-mal: move(), move(), turn_left(). Füge die fehlende Zeile in die Schleife ein und ändere die Zahl.",
+        "for i in range(3):\n    move()\n    move()\n    turn_left()"
+      ]
+    },
+    "06": {
+      "title": "Schleife und dann weiter",
+      "goal": "Zeilen nach der Schleife laufen, wenn die Schleife fertig ist. Geh um den Block und bleibe an der Flagge neben dem Start stehen.",
+      "hints": [
+        "Geh um den Block: 3 Seiten mit je 3 Schritten und nach jeder Seite eine Linksdrehung.",
+        "Setze turn_left() in die Schleife (4 Leerzeichen). Nach der Schleife beginnst du wieder ganz links und gehst die letzten Schritte.",
+        "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
       ]
     }
   }

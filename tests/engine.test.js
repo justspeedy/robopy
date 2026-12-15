@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { simulate, parseLevel } from "../src/engine.js";
 import { friendlyError, suggest } from "../src/errors.js";
 import { t } from "../src/i18n.js";
@@ -16,6 +17,27 @@ test("every level parses and its solution wins", () => {
     const r = simulate(level, level.solutionActions.map((cmd, i) => ({ cmd, line: i + 1 })));
     assert.equal(r.status, "win", `level ${level.id}`);
   }
+});
+
+// Runs the reference solution as real Python and returns the recorded commands.
+const PY = "import sys\nacts=[]\ng={'move':lambda:acts.append('move'),'turn_left':lambda:acts.append('turn_left')}\nexec(sys.stdin.read(),g)\nprint(' '.join(acts))";
+const python = ["python", "python3"].find((c) => spawnSync(c, ["--version"]).status === 0);
+
+test("every reference solution is real Python that wins and matches the hints and solutionActions", { skip: !python && "python not installed" }, () => {
+  const de = read("lang/de.json");
+  const en = read("lang/en.json");
+  for (const level of levels) {
+    const r = spawnSync(python, ["-I", "-c", PY], { input: level.solution, encoding: "utf8" });
+    assert.equal(r.status, 0, `level ${level.id}: ${r.stderr}`);
+    const cmds = r.stdout.trim().split(" ");
+    assert.deepEqual(cmds, level.solutionActions, `level ${level.id} solutionActions`);
+    assert.equal(simulate(level, cmds.map((cmd, i) => ({ cmd, line: i + 1 }))).status, "win", `level ${level.id}`);
+    for (const lang of [de, en]) assert.equal(lang.levels[level.id].hints[2], level.solution, `hint 3 of level ${level.id}`);
+  }
+});
+
+test("no level is solved by doing nothing", () => {
+  for (const level of levels) assert.equal(simulate(level, []).status, "short", `level ${level.id}`);
 });
 
 test("no code and a wrong path do not win", () => {

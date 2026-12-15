@@ -6,7 +6,19 @@
     "S...."
   ],
   "startDir": "east",
-  "commands": ["move", "turn_left"],
+  "commands": [
+    "move",
+    "turn_left"
+  ],
   "starterCode": "move()\n",
-  "solutionActions": ["move", "move", "move", "move", "turn_left", "move", "move"]
+  "solutionActions": [
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move"
+  ],
+  "solution": "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
 }

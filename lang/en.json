@@ -1,16 +1,42 @@
 {
-  "app": { "title": "RoboPy", "subtitle": "Steer the robot with real Python." },
+  "app": {
+    "title": "RoboPy",
+    "subtitle": "Steer the robot with real Python."
+  },
   "loading": {
     "title": "Warming up Python...",
     "body": "This takes a few seconds the first time. Meanwhile: the robot understands commands like move(). Each command is written on its own line, and the robot does them from top to bottom.",
     "error": "Python could not be loaded. Check your internet connection and reload the page."
   },
-  "level": { "label": "Level {n} of {total}", "goal": "Goal" },
-  "editor": { "label": "Your code", "shortcut": "Press Ctrl+Enter to run. Press Tab to leave the editor." },
-  "btn": { "run": "Run", "reset": "Reset", "hint": "Hint ({n}/3)", "hintDone": "No more hints", "next": "Next level", "lang": "Deutsch" },
-  "canvas": { "label": "Robot at column {x}, row {y}, looking {dir}. Goal at column {gx}, row {gy}." },
-  "dir": { "east": "east", "north": "north", "west": "west", "south": "south" },
-  "hints": { "title": "Hints", "n": "Hint {n}" },
+  "level": {
+    "label": "Level {n} of {total}",
+    "goal": "Goal"
+  },
+  "editor": {
+    "label": "Your code",
+    "shortcut": "Press Ctrl+Enter to run. Press Tab to leave the editor."
+  },
+  "btn": {
+    "run": "Run",
+    "reset": "Reset",
+    "hint": "Hint ({n}/3)",
+    "hintDone": "No more hints",
+    "next": "Next level",
+    "lang": "Deutsch"
+  },
+  "canvas": {
+    "label": "Robot at column {x}, row {y}, looking {dir}. Goal at column {gx}, row {gy}."
+  },
+  "dir": {
+    "east": "east",
+    "north": "north",
+    "west": "west",
+    "south": "south"
+  },
+  "hints": {
+    "title": "Hints",
+    "n": "Hint {n}"
+  },
   "line": "Running line {n}",
   "status": {
     "ready": "Write your code and press Run.",
@@ -36,6 +62,51 @@
         "The robot looks east. How many steps until the wall in front of the flag?",
         "Walk 4 times with move(), then turn_left(), then walk again.",
         "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "02": {
+      "title": "Turning right",
+      "goal": "The flag is down there, but the robot can only turn left. Hmm... what if it turns left more than once?",
+      "hints": [
+        "The robot looks east. Walk to the end of the row first.",
+        "There is no turn_right(). But three turn_left() in a row turn the robot to the right.",
+        "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "03": {
+      "title": "Around the corner",
+      "goal": "Two turns this time. Follow the path to the flag and think about where the robot looks after each turn.",
+      "hints": [
+        "Walk east to the end, then turn. Where does turn_left() send the robot: north or south?",
+        "3 steps east, turn_left(), 2 steps north, turn_left(), 2 steps west.",
+        "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+      ]
+    },
+    "04": {
+      "title": "Repeat it!",
+      "goal": "Typing move() again and again is boring. A for loop repeats the lines that are indented below it. Change the number so the robot reaches the flag.",
+      "hints": [
+        "Count the steps from the robot to the flag.",
+        "range(5) means: do it 5 times. Change the 3 in the loop to the right number.",
+        "for i in range(5):\n    move()"
+      ]
+    },
+    "05": {
+      "title": "Loop with a turn",
+      "goal": "A loop can repeat several lines. All lines that start with 4 spaces belong to the loop. Walk the way around the corner to the flag.",
+      "hints": [
+        "The path is: 2 steps, turn left, 2 steps, turn left, 2 steps. Which part repeats?",
+        "Repeat 3 times: move(), move(), turn_left(). Add the missing line inside the loop and change the number.",
+        "for i in range(3):\n    move()\n    move()\n    turn_left()"
+      ]
+    },
+    "06": {
+      "title": "Loop and then some",
+      "goal": "Lines after the loop run when the loop is finished. Walk around the block and stop at the flag next to the start.",
+      "hints": [
+        "Walk around the block: 3 sides with 3 steps each, and a left turn after every side.",
+        "Put turn_left() inside the loop (4 spaces). After the loop, start at the left edge again and walk the last steps.",
+        "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
       ]
     }
   }

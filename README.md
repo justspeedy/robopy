@@ -14,7 +14,7 @@ RoboPy is a working name.
 - German and English. Progress is saved in your browser (localStorage).
 - Works with the keyboard alone.
 
-Status: prototype with one level.
+Status: prototype with six levels.
 
 ## Run it locally
 
@@ -43,7 +43,7 @@ The tests check that every level can be solved, that walls stop the robot, that 
    - `startDir`: `east`, `north`, `west` or `south`.
    - `commands`: the commands the player may use (`move`, `turn_left`).
    - `starterCode`: what is in the editor at the start.
-   - `solutionActions`: a solution as a list of commands, used by the tests.
+   - `solution`: the solution as Python code (must equal hint 3), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
 2. Add `"02"` to `levels/index.json`.
 3. Add title, goal and three hints (the third is the solution code) under `levels.02` in both `lang/de.json` and `lang/en.json`.
 4. Run `npm test`.

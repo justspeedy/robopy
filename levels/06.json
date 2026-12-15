@@ -1,0 +1,32 @@
+{
+  "id": "06",
+  "map": [
+    "....",
+    ".##.",
+    "G##.",
+    "S..."
+  ],
+  "startDir": "east",
+  "commands": [
+    "move",
+    "turn_left"
+  ],
+  "starterCode": "for i in range(3):\n    move()\n    move()\n    move()\n",
+  "solution": "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()",
+  "solutionActions": [
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move"
+  ]
+}
