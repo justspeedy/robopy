@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker, { purge, RETENTION_MS } from "../server/src/index.js";
+import { ipKey } from "../server/src/ip.js";
 import { verifySolved } from "../server/src/verify.js";
 import { LEVELS } from "../server/src/levels.js";
 
@@ -131,14 +132,36 @@ test("cheats and bad input are rejected", async () => {
 
 test("rate limits: 10 posts per minute per IP, 5 new nicknames per day per IP", async () => {
   const e = env();
-  // invalid nicknames still count against the IP limit
-  for (let i = 0; i < 10; i++) assert.equal((await post(e, { nickname: "x", solved: sols }, { now: 5_000_000 })).status, 400, `post ${i}`);
-  assert.equal((await post(e, { nickname: "Bot99x", solved: sols }, { now: 5_000_000 })).status, 429);
+  // requests with nothing verified still count against the IP limit
+  for (let i = 0; i < 10; i++) assert.equal((await post(e, { nickname: "Bot", solved: {} }, { now: 5_000_000 })).status, 400, `post ${i}`);
+  for (let i = 0; i < 5; i++) assert.equal((await post(e, { nickname: "Bot", solved: {} }, { now: 5_000_000 })).status, 429);
+  // blocked callers cost no D1 write: the counter stays at the limit
+  assert.equal(e.DB.raw.prepare("SELECT count FROM rate_limits WHERE key LIKE 'ip:%'").get().count, 10);
+  // malformed requests are rejected before any D1 access and do not use up the limit
+  assert.equal((await post(e, { nickname: "x" }, { now: 5_000_000, ip: "7.7.7.7" })).status, 400);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM rate_limits").get().n, 1);
   assert.notEqual((await post(e, { nickname: "Other", solved: sols }, { now: 5_000_000, ip: "2.2.2.2" })).status, 429);
   const e2 = env();
   const codes = [];
   for (let i = 0; i < 6; i++) codes.push((await post(e2, { nickname: `Nick${i}x`, solved: sols }, { now: 9_000_000 + i * 120_000 })).status);
   assert.deepEqual(codes, [200, 200, 200, 200, 200, 429]);
+});
+
+test("IPv6 clients share one limit per /64 prefix", async () => {
+  const e = env();
+  for (let i = 0; i < 10; i++) await post(e, { nickname: "Bot", solved: {} }, { now: 6_000_000, ip: `2001:db8:1:2:${i}::${i + 1}` });
+  assert.equal((await post(e, { nickname: "Bot", solved: {} }, { now: 6_000_000, ip: "2001:0db8:0001:0002:ffff:ffff:ffff:ffff" })).status, 429);
+  assert.notEqual((await post(e, { nickname: "Bot", solved: {} }, { now: 6_000_000, ip: "2001:db8:1:3::1" })).status, 429);
+});
+
+test("ipKey normalises addresses", () => {
+  assert.equal(ipKey("203.0.113.5"), "203.0.113.5");
+  assert.equal(ipKey("::ffff:203.0.113.5"), "203.0.113.5");
+  assert.equal(ipKey("2001:db8:1:2:3:4:5:6"), "2001:0db8:0001:0002::/64");
+  assert.equal(ipKey("2001:DB8::1"), "2001:0db8:0000:0000::/64");
+  assert.equal(ipKey("2001:db8:1:2::9%eth0"), "2001:0db8:0001:0002::/64");
+  assert.equal(ipKey("::1"), "0000:0000:0000:0000::/64");
+  assert.equal(ipKey(null), "unknown");
 });
 
 test("leaderboard: sorted, limited, no secrets, CORS only for allowed origins", async () => {

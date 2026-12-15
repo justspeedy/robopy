@@ -1,6 +1,7 @@
 // RoboPy leaderboard Worker. Bindings: DB (D1), SALT (secret), ALLOWED_ORIGINS (var).
 import { stageId, rankFor, petLevel } from "../../src/pet.js";
 import { nicknameError } from "../../src/nickname.js";
+import { ipKey } from "./ip.js";
 import { verifySolved, BadRequest } from "./verify.js";
 
 const MAX_BODY = 64 * 1024;
@@ -30,9 +31,11 @@ function corsHeaders(req, env) {
 const reply = (req, env, status, body, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...corsHeaders(req, env), ...extra } });
 
-// Fixed-window counter; true while under the limit.
+// Fixed-window counter; true while under the limit. Reads first: a blocked caller costs a cheap read, not a write.
 async function allow(db, key, windowMs, limit, now) {
   const window = Math.floor(now / windowMs);
+  const seen = await db.prepare("SELECT count FROM rate_limits WHERE key = ?1 AND window = ?2").bind(key, window).first();
+  if (seen && seen.count >= limit) return false;
   const row = await db
     .prepare("INSERT INTO rate_limits (key, window, count, expires) VALUES (?1, ?2, 1, ?3) ON CONFLICT (key, window) DO UPDATE SET count = count + 1 RETURNING count")
     .bind(key, window, (window + 1) * windowMs + DAY)
@@ -58,19 +61,19 @@ async function readJson(req, env) {
   }
 }
 
-const clientKey = async (req, env) => sha256(`${env.SALT}|${req.headers.get("CF-Connecting-IP") ?? "unknown"}`);
+const clientKey = async (req, env) => sha256(`${env.SALT}|${ipKey(req.headers.get("CF-Connecting-IP"))}`);
 
 async function postScore(req, env, now) {
   const db = env.DB;
-  const ipHash = await clientKey(req, env);
-  if (!(await allow(db, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
-
+  // cheap checks first, no D1 access for malformed requests
   const body = await readJson(req, env);
   if (body instanceof Response) return body;
   const { nickname, token, solved } = body;
   const nickErr = nicknameError(nickname);
   if (nickErr) return reply(req, env, 400, { error: nickErr });
   if (token !== undefined && typeof token !== "string") return reply(req, env, 400, { error: "bad_request" });
+  const ipHash = await clientKey(req, env);
+  if (!(await allow(db, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
 
   let result;
   try {
@@ -105,12 +108,12 @@ async function postScore(req, env, now) {
 
 // DELETE /api/score {nickname, token}: players remove their own entry (right to deletion).
 async function deleteScore(req, env, now) {
-  const ipHash = await clientKey(req, env);
-  if (!(await allow(env.DB, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
   const body = await readJson(req, env);
   if (body instanceof Response) return body;
   const { nickname, token } = body;
   if (typeof nickname !== "string" || typeof token !== "string") return reply(req, env, 400, { error: "bad_request" });
+  const ipHash = await clientKey(req, env);
+  if (!(await allow(env.DB, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
   const row = await env.DB.prepare("SELECT id, token_hash FROM scores WHERE nickname_lower = ?1").bind(nickname.toLowerCase()).first();
   if (!row || !same(await sha256(token), row.token_hash)) return reply(req, env, 403, { error: "bad_token" });
   await env.DB.prepare("DELETE FROM scores WHERE id = ?1").bind(row.id).run();
