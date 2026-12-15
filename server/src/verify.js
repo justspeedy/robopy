@@ -8,7 +8,7 @@ const MAX_LEVELS = 100;
 
 export class BadRequest extends Error {}
 
-// solved: { "01": { actions: ["move", ...], hints: 0..3 } }
+// solved: { "01": { actions: ["move", ...], hints: 0..3, attempts: 0..1000 } }
 // Returns { xp, gains: {id: xp}, verified: [ids], rejected: [ids] }. Throws BadRequest on a malformed shape.
 export function verifySolved(solved, levels = LEVELS) {
   if (!solved || typeof solved !== "object" || Array.isArray(solved)) throw new BadRequest("solved");
@@ -20,8 +20,8 @@ export function verifySolved(solved, levels = LEVELS) {
   const rejected = [];
   for (const id of ids) {
     const level = Object.hasOwn(levels, id) ? levels[id] : null;
-    const { actions, hints } = solved[id] ?? {};
-    if (!Array.isArray(actions) || actions.length > MAX_ACTIONS || !Number.isInteger(hints) || hints < 0 || hints > 3) throw new BadRequest("solved");
+    const { actions, hints, attempts = 0 } = solved[id] ?? {}; // attempts missing = 0 (older clients)
+    if (!Array.isArray(actions) || actions.length > MAX_ACTIONS || !Number.isInteger(hints) || hints < 0 || hints > 3 || !Number.isInteger(attempts) || attempts < 0 || attempts > 1000) throw new BadRequest("solved");
     const allowed = level?.commands ?? [];
     if (!level || !actions.every((c) => typeof c === "string" && allowed.includes(c))) {
       rejected.push(id);
@@ -30,7 +30,7 @@ export function verifySolved(solved, levels = LEVELS) {
     const r = simulate(level, actions.map((cmd) => ({ cmd, line: null })));
     if (r.status === "win") {
       verified.push(id);
-      gains[id] = xpForSolve(hints);
+      gains[id] = xpForSolve(hints, attempts);
       xp += gains[id];
     } else rejected.push(id);
   }

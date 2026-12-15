@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker, { purge, RETENTION_MS } from "../server/src/index.js";
 import { ipKey } from "../server/src/ip.js";
-import { verifySolved } from "../server/src/verify.js";
+import { verifySolved, BadRequest } from "../server/src/verify.js";
 import { LEVELS } from "../server/src/levels.js";
 import { hashPassword, pbkdf2 } from "../server/src/password.js";
 
@@ -444,4 +444,23 @@ test("delete with password: not for old entries without password; token delete s
   e.DB.raw.exec("UPDATE scores SET password_hash = NULL, password_salt = NULL");
   assert.equal((await delPw(e, "Alice", PW)).status, 403);
   assert.deepEqual((await api(e, "DELETE", "/api/score", { nickname: "Alice", token: a.body.token })).body, { deleted: true });
+});
+
+test("attempts: verifySolved takes 0..1000, missing = 0, formula clamps at 5", () => {
+  const a = LEVELS["01"].solutionActions;
+  const xp = (attempts) => verifySolved({ "01": { actions: a, hints: 0, ...(attempts === undefined ? {} : { attempts }) } }).xp;
+  assert.deepEqual([undefined, 0, 1, 3, 5, 9, 1000].map(xp), [30, 30, 28, 24, 20, 20, 20]);
+  for (const bad of [-1, 1001, 1.5, "2", null, NaN]) assert.throws(() => xp(bad), BadRequest, String(bad));
+});
+
+test("attempts: API awards reduced XP, merge keeps the best, awarded XP never drops", async () => {
+  const e = env();
+  const a = LEVELS["01"].solutionActions;
+  const r = await post(e, { nickname: "Tries", password: "horse-battery-9", solved: { "01": { actions: a, hints: 0, attempts: 4 } } }, { ip: "5.5.5.1" });
+  assert.equal(r.body.xp, 22);
+  const again = await post(e, { nickname: "Tries", token: r.body.token, solved: { "01": { actions: a, hints: 0, attempts: 9 } } }, { ip: "5.5.5.1" });
+  assert.equal(again.body.xp, 22);
+  const better = await post(e, { nickname: "Tries", token: r.body.token, solved: { "01": { actions: a, hints: 0 } } }, { ip: "5.5.5.1" });
+  assert.equal(better.body.xp, 30); // older client format (no attempts) counts as 0
+  assert.equal((await post(e, { nickname: "Tries", token: r.body.token, solved: { "01": { actions: a, hints: 0, attempts: 2000 } } }, { ip: "5.5.5.1" })).status, 400);
 });

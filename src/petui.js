@@ -1,6 +1,6 @@
 // Pet card, XP animation, level-up, evolution dialog, leaderboard and nickname dialogs.
 // All texts come from lang/*.json via ctx.tr. Nicknames are only ever set with textContent.
-import { STAGES, petLevel, stageFor, xpForLevel } from "./pet.js";
+import { STAGES, petLevel, stageFor, xpForLevel, attemptPenalty } from "./pet.js";
 import { petSvg, rankSvg, STAGES as ART } from "./pet-art.js";
 import { nicknameError } from "./nickname.js";
 import { checkName, createAccount, deleteEntry, deleteWithPassword, enabled, getBoard, login, logout, nickErrorKey, submitScore } from "./leaderboard.js";
@@ -106,7 +106,7 @@ export function initPet(ctx) {
   }
 
   // What to write into the polite status line after a win (null = nothing to add for a replay).
-  function statusFor(gain, oldXp, newXp) {
+  function statusFor(gain, oldXp, newXp, failed = 0) {
     const L0 = petLevel(oldXp);
     const L1 = petLevel(newXp);
     if (L1 > L0 && stageFor(oldXp).id !== stageFor(newXp).id) {
@@ -114,7 +114,8 @@ export function initPet(ctx) {
       return { key: "status.winEvo", params: { title, text } };
     }
     if (L1 > L0) return { key: "status.winLevel", params: { n: L1 } };
-    return { key: "status.winGain", params: { n: gain, left: xpForLevel(L1 + 1) - newXp, next: L1 + 1 } };
+    const params = { n: gain, left: xpForLevel(L1 + 1) - newXp, next: L1 + 1, p: attemptPenalty(failed), f: failed };
+    return { key: params.p ? "status.winGainPen" : "status.winGain", params };
   }
 
   // ---- evolution dialog ----

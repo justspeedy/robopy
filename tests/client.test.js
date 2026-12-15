@@ -82,3 +82,10 @@ test("delete without session sends nickname + password; texts exist in DE and EN
   assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
   for (const k of ["delete", "title", "body", "bodyIn", "needPw", "expired", "confirm", "done", "fail"]) assert.ok(de[k] && en[k], k);
 });
+
+test("leaderboard client: attempts travel with each solved level", async () => {
+  let body;
+  const spy = async (url, opts) => { body = JSON.parse(opts.body); return { ok: true, status: 200, json: async () => ({}) }; };
+  await submitScore("Pip", "t", { "01": { actions: ["move"], hints: 1, attempts: 3 } }, spy);
+  assert.equal(body.solved["01"].attempts, 3);
+});
