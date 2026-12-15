@@ -14,13 +14,13 @@ Open http://localhost:8000 (needs internet, Pyodide and CodeMirror load from a C
 
 1. Copy the newest `levels/NN.json` to the next number and edit `map`, `startDir`, `commands`, `starterCode`, `solution` (Python code) and `solutionActions` (the same as a list of commands). Field details are in the README.
 2. Add the number to `levels/index.json`.
-3. Add `title`, `goal` and exactly 3 `hints` under `levels.NN` in **both** `lang/de.json` and `lang/en.json`. Hint 3 is the solution code and must equal `solution`.
+3. Add `title`, `goal` and exactly 3 `hints` under `levels.NN` in **both** `lang/de.json` and `lang/en.json`. Hints are nudges, never the answer (see the hint rule below). `solution` is for the tests only and is never shown in the game.
 4. Run `npm test` (Node 18 or newer). It runs your solution as real Python through the game engine and checks that the robot ends on the goal, and that DE and EN have the same keys.
 
 ## Level rules
 
 - One new concept per level.
-- A 12-year-old should not get stuck without help: hint 1 nudges, hint 2 shows most of the idea, hint 3 is the solution.
+- Hint rule (the player should learn it, not copy it): hint 1 names the concept that applies, hint 2 shows a small example from a DIFFERENT situation, hint 3 shows the structure with blanks (`___`). No hint may contain the solution; a test checks this. After the tutorial (levels 01-06) the starter code is just a comment and the goal text does not say what to change.
 - A level should take 1 to 3 minutes.
 - Write plain, friendly texts in German and English.
 

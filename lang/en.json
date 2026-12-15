@@ -63,54 +63,54 @@
       "title": "First steps",
       "goal": "Bring the robot to the flag. move() walks one step, turn_left() turns it to the left. Order matters!",
       "hints": [
-        "The robot looks east. How many steps until the wall in front of the flag?",
-        "Walk 4 times with move(), then turn_left(), then walk again.",
-        "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+        "The robot looks east. Count the tiles until the path turns.",
+        "Example: to walk 2 steps and then turn, you write one command per line: move(), move(), turn_left().",
+        "move()  # how many times?\nturn_left()\nmove()  # how many times?"
       ]
     },
     "02": {
       "title": "Turning right",
-      "goal": "The flag is down there, but the robot can only turn left. Hmm... what if it turns left more than once?",
+      "goal": "The flag is down there, but the robot can only turn left. Find a way.",
       "hints": [
-        "The robot looks east. Walk to the end of the row first.",
-        "There is no turn_right(). But three turn_left() in a row turn the robot to the right.",
-        "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()"
+        "Walk to the end of the row first. Then think: which way must the robot look, and how often must it turn left to get there?",
+        "Example: two turn_left() in a row make the robot look the opposite way.",
+        "move()  # how many times?\nturn_left()  # how many in a row?\nmove()  # how many times?"
       ]
     },
     "03": {
       "title": "Around the corner",
       "goal": "Two turns this time. Follow the path to the flag and think about where the robot looks after each turn.",
       "hints": [
-        "Walk east to the end, then turn. Where does turn_left() send the robot: north or south?",
-        "3 steps east, turn_left(), 2 steps north, turn_left(), 2 steps west.",
-        "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+        "After every turn ask yourself: where does the robot look now? turn_left() is always a quarter turn to the left.",
+        "Example: looking east, one turn_left() makes the robot look north, a second one west.",
+        "move()  # how many times?\nturn_left()\nmove()  # how many times?\nturn_left()\nmove()  # how many times?"
       ]
     },
     "04": {
       "title": "Repeat it!",
-      "goal": "Typing move() again and again is boring. A for loop repeats the lines that are indented below it. Change the number so the robot reaches the flag.",
+      "goal": "Typing move() again and again is boring. A for loop repeats the lines that are indented below it: write for i in range(N): and put the lines to repeat below it. Reach the flag with a loop.",
       "hints": [
-        "Count the steps from the robot to the flag.",
-        "range(5) means: do it 5 times. Change the 3 in the loop to the right number.",
-        "for i in range(5):\n    move()"
+        "Count the steps to the flag. Which command do you need again and again?",
+        "Example: for i in range(2):\n    turn_left()\nrepeats turn_left() two times. The number in range() is how often.",
+        "for i in range(___):\n    ___"
       ]
     },
     "05": {
       "title": "Loop with a turn",
-      "goal": "A loop can repeat several lines. All lines that start with 4 spaces belong to the loop. Walk the way around the corner to the flag.",
+      "goal": "A loop can repeat several lines: every line indented by 4 spaces belongs to it. Walk around the corner to the flag.",
       "hints": [
-        "The path is: 2 steps, turn left, 2 steps, turn left, 2 steps. Which part repeats?",
-        "Repeat 3 times: move(), move(), turn_left(). Add the missing line inside the loop and change the number.",
-        "for i in range(3):\n    move()\n    move()\n    turn_left()"
+        "Find the part of the path that repeats. Write that part only once.",
+        "Example: for i in range(4):\n    move()\n    turn_left()\nrepeats the two indented lines 4 times together.",
+        "for i in range(___):\n    ___\n    ___\n    ___"
       ]
     },
     "06": {
       "title": "Loop and then some",
-      "goal": "Lines after the loop run when the loop is finished. Walk around the block and stop at the flag next to the start.",
+      "goal": "Lines after the loop run when the loop is finished. Walk around the block to the flag next to the start.",
       "hints": [
-        "Walk around the block: 3 sides with 3 steps each, and a left turn after every side.",
-        "Put turn_left() inside the loop (4 spaces). After the loop, start at the left edge again and walk the last steps.",
-        "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
+        "Split the path into a part that repeats and a rest that comes after it.",
+        "Example: for i in range(2):\n    move()\nturn_left()\nmove()\nThe last two lines are not indented, so they run once, after the loop.",
+        "for i in range(___):\n    ___\n    ___  # the repeated part\n___  # after the loop (no indent)"
       ]
     }
   },

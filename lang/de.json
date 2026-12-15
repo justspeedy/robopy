@@ -63,54 +63,54 @@
       "title": "Erste Schritte",
       "goal": "Bring den Roboter zur Flagge. move() geht einen Schritt, turn_left() dreht ihn nach links. Die Reihenfolge zählt!",
       "hints": [
-        "Der Roboter schaut nach Osten. Wie viele Schritte sind es bis zur Wand vor der Flagge?",
-        "Gehe 4-mal mit move(), dann turn_left(), dann gehe weiter.",
-        "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+        "Der Roboter schaut nach Osten. Zähle die Felder, bis der Weg abbiegt.",
+        "Beispiel: Für 2 Schritte und dann eine Drehung schreibst du einen Befehl pro Zeile: move(), move(), turn_left().",
+        "move()  # wie oft?\nturn_left()\nmove()  # wie oft?"
       ]
     },
     "02": {
       "title": "Rechts abbiegen",
-      "goal": "Die Flagge ist dort unten, aber der Roboter kann nur nach links drehen. Hmm... was, wenn er mehrmals nach links dreht?",
+      "goal": "Die Flagge ist dort unten, aber der Roboter kann nur nach links drehen. Finde einen Weg.",
       "hints": [
-        "Der Roboter schaut nach Osten. Gehe zuerst bis zum Ende der Reihe.",
-        "Es gibt kein turn_right(). Aber dreimal turn_left() hintereinander dreht den Roboter nach rechts.",
-        "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()"
+        "Gehe zuerst bis zum Ende der Reihe. Überlege dann: Wohin muss der Roboter schauen, und wie oft muss er dafür nach links drehen?",
+        "Beispiel: Zweimal turn_left() hintereinander lässt den Roboter in die Gegenrichtung schauen.",
+        "move()  # wie oft?\nturn_left()  # wie oft hintereinander?\nmove()  # wie oft?"
       ]
     },
     "03": {
       "title": "Um die Ecke",
       "goal": "Diesmal zwei Kurven. Folge dem Weg zur Flagge und überlege, wohin der Roboter nach jeder Drehung schaut.",
       "hints": [
-        "Gehe nach Osten bis zum Ende, dann drehe. Wohin schickt turn_left() den Roboter: nach Norden oder Süden?",
-        "3 Schritte nach Osten, turn_left(), 2 Schritte nach Norden, turn_left(), 2 Schritte nach Westen.",
-        "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+        "Frage dich nach jeder Drehung: Wohin schaut der Roboter jetzt? turn_left() ist immer eine Vierteldrehung nach links.",
+        "Beispiel: Schaut der Roboter nach Osten, dreht ihn ein turn_left() nach Norden, ein zweites nach Westen.",
+        "move()  # wie oft?\nturn_left()\nmove()  # wie oft?\nturn_left()\nmove()  # wie oft?"
       ]
     },
     "04": {
       "title": "Wiederhole es!",
-      "goal": "Immer wieder move() zu tippen ist langweilig. Eine for-Schleife wiederholt die eingerückten Zeilen darunter. Ändere die Zahl, damit der Roboter die Flagge erreicht.",
+      "goal": "Immer wieder move() zu tippen ist langweilig. Eine for-Schleife wiederholt die eingerückten Zeilen darunter: schreibe for i in range(N): und setze die Zeilen, die sich wiederholen sollen, darunter. Erreiche die Flagge mit einer Schleife.",
       "hints": [
-        "Zähle die Schritte vom Roboter bis zur Flagge.",
-        "range(5) heißt: mach es 5-mal. Ändere die 3 in der Schleife auf die richtige Zahl.",
-        "for i in range(5):\n    move()"
+        "Zähle die Schritte bis zur Flagge. Welchen Befehl brauchst du immer wieder?",
+        "Beispiel: for i in range(2):\n    turn_left()\nwiederholt turn_left() zweimal. Die Zahl in range() sagt, wie oft.",
+        "for i in range(___):\n    ___"
       ]
     },
     "05": {
       "title": "Schleife mit Drehung",
-      "goal": "Eine Schleife kann mehrere Zeilen wiederholen. Alle Zeilen, die mit 4 Leerzeichen beginnen, gehören zur Schleife. Geh den Weg um die Ecke zur Flagge.",
+      "goal": "Eine Schleife kann mehrere Zeilen wiederholen: jede Zeile mit 4 Leerzeichen davor gehört dazu. Geh um die Ecke zur Flagge.",
       "hints": [
-        "Der Weg ist: 2 Schritte, links drehen, 2 Schritte, links drehen, 2 Schritte. Welcher Teil wiederholt sich?",
-        "Wiederhole 3-mal: move(), move(), turn_left(). Füge die fehlende Zeile in die Schleife ein und ändere die Zahl.",
-        "for i in range(3):\n    move()\n    move()\n    turn_left()"
+        "Finde den Teil des Weges, der sich wiederholt. Schreibe nur diesen Teil einmal auf.",
+        "Beispiel: for i in range(4):\n    move()\n    turn_left()\nwiederholt beide eingerückten Zeilen zusammen 4-mal.",
+        "for i in range(___):\n    ___\n    ___\n    ___"
       ]
     },
     "06": {
       "title": "Schleife und dann weiter",
-      "goal": "Zeilen nach der Schleife laufen, wenn die Schleife fertig ist. Geh um den Block und bleibe an der Flagge neben dem Start stehen.",
+      "goal": "Zeilen nach der Schleife laufen, wenn die Schleife fertig ist. Geh um den Block zur Flagge neben dem Start.",
       "hints": [
-        "Geh um den Block: 3 Seiten mit je 3 Schritten und nach jeder Seite eine Linksdrehung.",
-        "Setze turn_left() in die Schleife (4 Leerzeichen). Nach der Schleife beginnst du wieder ganz links und gehst die letzten Schritte.",
-        "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
+        "Teile den Weg auf: ein Teil wiederholt sich, der Rest kommt danach.",
+        "Beispiel: for i in range(2):\n    move()\nturn_left()\nmove()\nDie letzten zwei Zeilen sind nicht eingerückt, also laufen sie einmal, nach der Schleife.",
+        "for i in range(___):\n    ___\n    ___  # der wiederholte Teil\n___  # nach der Schleife (ohne Einrückung)"
       ]
     }
   },

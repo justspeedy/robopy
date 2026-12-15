@@ -11,7 +11,7 @@
     "move",
     "turn_left"
   ],
-  "starterCode": "for i in range(3):\n    move()\n    move()\n    move()\n",
+  "starterCode": "# write your code here\n",
   "solution": "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()",
   "solutionActions": [
     "move",
