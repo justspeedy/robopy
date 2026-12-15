@@ -178,3 +178,10 @@ test("every level's solution, run by the real Python runner, wins and matches so
     assert.equal(simulate(lv, r.actions).status, "win", lv.id);
   }
 });
+
+test("a level's starter code never wins by itself (bug-hunt levels start broken)", { skip: !python && "python not installed" }, () => {
+  for (const lv of levels) {
+    const r = runPy(lv, lv.starterCode);
+    assert.ok(r.error || simulate(lv, r.actions).status !== "win", `level ${lv.id}`);
+  }
+});

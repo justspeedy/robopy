@@ -195,6 +195,60 @@
         "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
       ]
     },
+    "25": {
+      "title": "Bug hunt: off by one",
+      "goal": "This code almost works, but the robot does not reach the flag. Run it, watch where the robot ends up, and fix the bug.",
+      "hints": [
+        "Run it and look at where the robot stops. Compare that with where it should go.",
+        "Example: for i in range(3):\n    move()\nThis walks exactly 3 steps. The number in range() is how often the loop runs.",
+        "Check each number in the code against the length of the matching piece of the road."
+      ]
+    },
+    "26": {
+      "title": "Bug hunt: indentation",
+      "goal": "The robot walks into a wall. Python uses indentation to decide which lines belong to a loop. Find the line that is in the wrong place.",
+      "hints": [
+        "Run it and see when the robot goes wrong. Which turn is missing?",
+        "Example: for i in range(2):\n    move()\nturn_left()\nHere turn_left() runs once, after the loop. Indent it and it runs twice.",
+        "Decide which lines should repeat with the outer loop, and indent exactly those."
+      ]
+    },
+    "27": {
+      "title": "Bug hunt: the condition",
+      "goal": "The robot hardly moves at all. A while loop runs as long as its condition is true. Check whether the condition says what you mean.",
+      "hints": [
+        "What does wall_ahead() answer at the start? Does the loop even run?",
+        "Example: while wall_ahead():\n    turn_left()\nThis only runs when a wall is ahead. Which words turn the condition around?",
+        "The loop should run as long as the way is free, not as long as it is blocked."
+      ]
+    },
+    "28": {
+      "title": "Challenge: spiral",
+      "goal": "No new tool here, only what you already know. The road spirals outwards. Find the pattern in the lengths and write it as short as you can.",
+      "hints": [
+        "Write down the lengths of the pieces. Which ones repeat?",
+        "Example: for n in range(1, 4):\n    print(n)\nThis counts n = 1, 2, 3. The last number is not included.",
+        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+      ]
+    },
+    "29": {
+      "title": "Challenge: coin maze",
+      "goal": "A new maze with coins. Collect every coin, then stand on the flag. You choose the tools.",
+      "hints": [
+        "Which of your earlier solutions had the same two jobs?",
+        "Break the rule into one small step you can name, then repeat that step.",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "30": {
+      "title": "Master maze",
+      "goal": "The big one. A large maze with coins and one flag. Collect everything and finish on the flag.",
+      "hints": [
+        "Everything you need is in the levels before this one.",
+        "Test your idea on a small piece first: what should the robot do on one single step?",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
     "01": {
       "title": "First steps",
       "goal": "Bring the robot to the flag. move() walks one step, turn_left() turns it to the left. Order matters!",

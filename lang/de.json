@@ -195,6 +195,60 @@
         "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
       ]
     },
+    "25": {
+      "title": "Fehlersuche: um eins daneben",
+      "goal": "Dieser Code funktioniert fast, aber der Roboter erreicht die Flagge nicht. Führe ihn aus, beobachte, wo der Roboter landet, und behebe den Fehler.",
+      "hints": [
+        "Führe ihn aus und schau, wo der Roboter stehen bleibt. Vergleiche das mit dem Ziel.",
+        "Beispiel: for i in range(3):\n    move()\nDas geht genau 3 Schritte. Die Zahl in range() ist, wie oft die Schleife läuft.",
+        "Vergleiche jede Zahl im Code mit der Länge des passenden Stücks der Straße."
+      ]
+    },
+    "26": {
+      "title": "Fehlersuche: Einrückung",
+      "goal": "Der Roboter läuft gegen eine Wand. Python entscheidet über die Einrückung, welche Zeilen zu einer Schleife gehören. Finde die Zeile, die am falschen Platz steht.",
+      "hints": [
+        "Führe ihn aus und schau, wann der Roboter falsch läuft. Welche Drehung fehlt?",
+        "Beispiel: for i in range(2):\n    move()\nturn_left()\nHier läuft turn_left() einmal, nach der Schleife. Rückst du es ein, läuft es zweimal.",
+        "Entscheide, welche Zeilen mit der äußeren Schleife wiederholt werden sollen, und rücke genau diese ein."
+      ]
+    },
+    "27": {
+      "title": "Fehlersuche: die Bedingung",
+      "goal": "Der Roboter bewegt sich kaum. Eine while-Schleife läuft, solange ihre Bedingung stimmt. Prüfe, ob die Bedingung sagt, was du meinst.",
+      "hints": [
+        "Was antwortet wall_ahead() am Anfang? Läuft die Schleife überhaupt?",
+        "Beispiel: while wall_ahead():\n    turn_left()\nDas läuft nur, wenn eine Wand voraus ist. Mit welchem Wort drehst du die Bedingung um?",
+        "Die Schleife soll laufen, solange der Weg frei ist, nicht solange er versperrt ist."
+      ]
+    },
+    "28": {
+      "title": "Herausforderung: Spirale",
+      "goal": "Hier gibt es kein neues Werkzeug, nur das, was du schon kennst. Die Straße spiralt nach außen. Finde das Muster in den Längen und schreibe es so kurz wie möglich.",
+      "hints": [
+        "Schreib die Längen der Stücke auf. Welche kommen doppelt vor?",
+        "Beispiel: for n in range(1, 4):\n    print(n)\nDas zählt n = 1, 2, 3. Die letzte Zahl ist nicht dabei.",
+        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+      ]
+    },
+    "29": {
+      "title": "Herausforderung: Münzlabyrinth",
+      "goal": "Ein neues Labyrinth mit Münzen. Sammle jede Münze ein und stell dich dann auf die Flagge. Welche Werkzeuge du nimmst, entscheidest du.",
+      "hints": [
+        "Welche deiner früheren Lösungen hatte dieselben zwei Aufgaben?",
+        "Zerlege die Regel in einen kleinen Schritt, den du benennen kannst, und wiederhole ihn dann.",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "30": {
+      "title": "Meisterlabyrinth",
+      "goal": "Das große Finale. Ein großes Labyrinth mit Münzen und einer Flagge. Sammle alles ein und beende auf der Flagge.",
+      "hints": [
+        "Alles, was du brauchst, steckt in den Levels davor.",
+        "Probiere deine Idee erst an einem kleinen Stück: Was soll der Roboter bei einem einzigen Schritt tun?",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
     "01": {
       "title": "Erste Schritte",
       "goal": "Bring den Roboter zur Flagge. move() geht einen Schritt, turn_left() dreht ihn nach links. Die Reihenfolge zählt!",
