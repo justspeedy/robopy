@@ -59,10 +59,10 @@ Events: **level-up** fires when the pet level rises after a win; **evolution** f
 Stored inside the existing `robopy.progress` object in localStorage:
 
 ```json
-{ "xp": 50, "nickname": "Speedy42", "token": "<secret, from server>", "xpAwarded": { "01": 30, "02": 20 } }
+{ "xp": 50, "nickname": "Speedy", "token": "<secret session token, from server>", "xpAwarded": { "01": 30, "02": 20 } }
 ```
 
-`xpAwarded` makes "first solve only" work and is the list the client submits. The game works fully without the API: leaderboard calls are fire-and-forget, errors only show a small note.
+The password is never stored on the device (only in the input field while the player types it). `xpAwarded` makes "first solve only" work and is the list the client submits. The game works fully without the API: leaderboard calls are fire-and-forget, errors only show a small note.
 
 ## 4. API contract (Cloudflare Worker + D1)
 
@@ -74,8 +74,9 @@ Request:
 
 ```json
 {
-  "nickname": "Speedy42",
-  "token": "optional on the first submit, required afterwards",
+  "nickname": "Speedy",
+  "password": "only when creating the account (10 to 128 characters)",
+  "token": "not on creation, required afterwards (creation token or login session token)",
   "solved": { "01": { "actions": ["move", "move", "turn_left"], "hints": 1 } }
 }
 ```
@@ -83,15 +84,16 @@ Request:
 - `actions`: only command names, at most 500 per level, only commands the level allows.
 - The Worker re-simulates every list with the same `src/engine.js` against the level JSON. Only verified wins count.
 - XP is computed on the server from verified levels and the `hints` value (0 to 3, clamped). The client XP is never sent or trusted. `hints` cannot be verified (a cheater can claim 0 hints), which is accepted.
-- New nickname: the Worker creates the player and returns a fresh random token **once**. Only its SHA-256 hash is stored.
-- Existing nickname: the token must match the stored hash, otherwise 403. Stored XP = max(old, new).
+- New nickname: needs a `password` (10 to 128 characters, no composition rules, else 400 `bad_password`). The Worker hashes it with PBKDF2-SHA256 (WebCrypto, 100000 iterations, 16 random salt bytes per player) and stores `password_hash` + `password_salt`. It returns a fresh random token **once**; only its SHA-256 hash is stored.
+- Existing nickname: the token (creation token or a login session token) must match, otherwise 403. XP is merged across devices: best XP per level, total never lower (`solved` column, JSON `{levelId: xp}`).
+- Old entries made before accounts have no password: they cannot log in, but their token may set one once by sending `password`.
 
 Responses:
 
 | Status | Body |
 |---|---|
-| 200 | `{ "nickname", "xp", "level", "stage", "rank", "position", "token" (only on creation), "rejected": ["03"] }` |
-| 400 | `{ "error": "bad_request" \| "bad_nickname" \| "nickname_blocked" \| "no_verified_levels" }` |
+| 200 | `{ "nickname", "xp", "level", "stage", "rank", "position", "solved": {"01": 30}, "token" (only on creation), "rejected": ["03"] }` |
+| 400 | `{ "error": "bad_request" \| "bad_nickname" \| "bad_password" \| "nickname_blocked" \| "no_verified_levels" }` |
 | 403 | `{ "error": "bad_token" }` |
 | 409 | `{ "error": "nickname_taken" }` |
 | 413 | `{ "error": "too_large" }` |
@@ -99,27 +101,40 @@ Responses:
 
 `rejected` lists level ids whose action list did not win (not counted).
 
+### POST /api/login
+
+Body `{ "nickname", "password" }`. Returns 200 `{ nickname, token, xp, level, stage, rank, position, solved }` with a **fresh session token** for this device (only its SHA-256 is stored; at most 5 sessions per player, the oldest falls out). The client then sets `xp = max(local, server)`, merges the solved levels and syncs its own solved levels back.
+
+- Wrong password, unknown nickname and old entries without password all give the same answer: 403 `{ "error": "bad_login" }` after the same PBKDF2 work (no user enumeration by answer or timing). The hash is compared in constant time.
+- Limits: 5 failed tries per nickname per 10 minutes and 20 failed tries per client per 10 minutes (then 429 even with the right password until the window ends), plus 10 requests per minute per client. Successful logins do not count as failures. Known tradeoff: someone can lock a nickname's login for 10 minutes by guessing wrongly on purpose; the game keeps working with the session token already on the device.
+- Passwords are never logged and never sent anywhere except this endpoint and the create call.
+
+### GET /api/nickname?name=Speedy
+
+Returns `{ "available": true }` or `{ "available": false, "reason": "nickname_taken" | "bad_nickname" | "nickname_blocked" }`. The game asks when the player leaves the nickname field, before the password. 30 requests per minute per client.
+
 ### DELETE /api/score
 
-Body `{ "nickname", "token" }`. Deletes the player's own entry for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry". The nickname is free again afterwards.
+Body `{ "nickname", "token" }` (creation or session token). Deletes the player's own entry and all sessions for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry". The nickname is free again afterwards.
 
 ### GET /api/leaderboard?limit=20
 
 `limit` 1 to 50, default 20. Sorted by total XP descending, ties by earlier `updated_at`. `level` is the pet level, computed from XP.
 
 ```json
-{ "entries": [ { "position": 1, "nickname": "Speedy42", "xp": 150, "level": 5, "stage": "teen", "rank": "gold" } ] }
+{ "entries": [ { "position": 1, "nickname": "Speedy", "xp": 150, "level": 5, "stage": "teen", "rank": "gold" } ] }
 ```
 
 Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 
 ## 5. Nickname rules
 
-3 to 16 characters, only letters (A-Z, a-z), digits, `_` and `-`. Unique case-insensitive. A simple German + English profanity filter (leetspeak normalised, so `sh1t` is caught) plus reserved names (admin, robopy, ...) are blocked. The filter is basic on purpose: it lowers risk, it does not remove it.
+3 to 16 characters, **letters only** (A-Z, a-z): no digits, `_` or `-`. Unique case-insensitive (the `nickname_lower` UNIQUE column, taken name = 409 `nickname_taken`). Look-alike names such as `Alice` and `AIice` are different names on purpose. A simple German + English profanity filter plus reserved names (admin, robopy, ...) are blocked. The filter is basic on purpose: it lowers risk, it does not remove it.
 
 ## 6. Anti-cheat and abuse limits
 
 - Server re-simulation of every action list (see above), server-side XP.
+- Passwords: PBKDF2-SHA256, 100000 iterations, per-player salt, constant-time compare, login lockout (see POST /api/login).
 - Per-player secret token (256-bit random), only its hash is stored, compared in constant time.
 - Rate limit in D1: 10 write requests per minute and 5 new nicknames per day per client (IPv6 grouped by /64 prefix, hashed); 30 POSTs per hour per nickname. Malformed requests are refused before any database access, and a blocked caller costs a read, not a write. Body limit 64 KB checked from `Content-Length` before reading, JSON content type required.
 - Retention: a daily cron trigger deletes entries that were not updated for 12 months and expired rate-limit rows.
@@ -127,16 +142,20 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 
 ## 7. Privacy
 
-No email, no login, no name. Stored per player: nickname, XP, stage, token hash, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" in the game), and that entries inactive for 12 months are deleted automatically.
+No email, no name. Stored per player: nickname, password hash + salt (never the password), XP, stage, solved levels, token hashes, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" in the game), that there is **no password recovery**, and that entries inactive for 12 months are deleted automatically.
 
 ## 8. Nickname protection and recovery
 
 - Squatting: a new nickname is only created together with at least one verified level (no empty claims), at most 5 new nicknames per day per client, and every entry that is not updated for 12 months is purged automatically, so abandoned names come back.
-- Lost token (player cleared the browser or switched device): the old entry cannot be taken over, that is intended. Recovery is manual: the player asks the owner of the project, who checks the nickname and runs
+- Another device: log in with nickname + password. **There is no password recovery** (no email, nothing to verify against). A player who loses the password starts over with a new nickname; the dialog says so in DE and EN. The old entry disappears after 12 months of inactivity, or the project owner can remove it on request: the player asks the owner of the project, who checks the nickname and runs
 
 ```bash
 wrangler d1 execute robopy --remote --command "DELETE FROM scores WHERE nickname_lower = 'the_nickname_lowercase'"
 ```
 
-  The player then claims the nickname again and gets a new token. Nobody else can do this for them, because only the project owner has the Cloudflare access.
+  The player then claims the nickname again with a new password. Nobody else can do this for them, because only the project owner has the Cloudflare access.
 - Recommended at the edge (Cloudflare dashboard, not in code): a rate limiting rule on `/api/score` in front of the Worker, for example 30 requests per minute per IP.
+
+## 9. Deploy: D1 migration
+
+Existing database (made before accounts): run `server/migrations/001_accounts.sql` once with `wrangler d1 execute robopy --remote --file=server/migrations/001_accounts.sql` (adds `password_hash`, `password_salt`, `solved` and the `sessions` table). New database: `server/schema.sql` already contains everything.

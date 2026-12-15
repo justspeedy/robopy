@@ -1,6 +1,5 @@
 // Nickname rules shared by the browser (early feedback) and the Worker (the real check).
-const SHAPE = /^[A-Za-z0-9_-]{3,16}$/;
-const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" };
+const SHAPE = /^[A-Za-z]{3,16}$/;
 const RESERVED = ["admin", "administrator", "robopy", "moderator", "support", "root", "system", "null", "undefined"];
 // Basic DE + EN list on purpose: lowers risk, does not remove it.
 const BLOCKED = [
@@ -10,7 +9,7 @@ const BLOCKED = [
   "nutte", "pimmel", "penis", "vagina",
 ];
 
-const normalize = (s) => s.toLowerCase().replace(/[0-9]/g, (d) => LEET[d] ?? d).replace(/[_-]/g, "");
+const normalize = (s) => s.toLowerCase();
 
 // Returns null when fine, else "bad_nickname" (wrong shape) or "nickname_blocked".
 export function nicknameError(nick) {
@@ -19,3 +18,4 @@ export function nicknameError(nick) {
   if (RESERVED.includes(n) || BLOCKED.some((w) => n.includes(w))) return "nickname_blocked";
   return null;
 }
+

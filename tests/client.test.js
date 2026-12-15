@@ -28,3 +28,33 @@ test("nickname error codes map to dialog messages", () => {
   assert.equal(nickErrorKey("nickname_blocked"), "nick.blocked");
   assert.equal(nickErrorKey("whatever"), "nick.network");
 });
+
+test("account calls: create sends the password once, login and availability hit the right routes", async () => {
+  let seen;
+  const spy = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200, json: async () => ({ available: true }) }; };
+  const { createAccount, login, checkName } = await import("../src/leaderboard.js");
+  await createAccount("Pip", "correct horse battery", {}, spy);
+  assert.match(seen.url, /\/api\/score$/);
+  assert.equal(JSON.parse(seen.opts.body).password, "correct horse battery");
+  assert.ok(!("token" in JSON.parse(seen.opts.body)));
+  await login("Pip", "correct horse battery", spy);
+  assert.match(seen.url, /\/api\/login$/);
+  assert.equal(seen.opts.headers["Content-Type"], "application/json");
+  assert.equal((await checkName("Pi p", spy)).available, true);
+  assert.match(seen.url, /\/api\/nickname\?name=Pi%20p$/);
+  assert.equal(seen.opts.body, undefined);
+  assert.equal(nickErrorKey("bad_login"), "nick.badLogin");
+  assert.equal(nickErrorKey("bad_password"), "nick.pwShort");
+});
+
+test("the dialog texts exist in German and English", async () => {
+  const { readFileSync } = await import("node:fs");
+  const de = JSON.parse(readFileSync(new URL("../lang/de.json", import.meta.url), "utf8")).nick;
+  const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8")).nick;
+  for (const k of ["taken", "noRecovery", "pwLabel", "pwShort", "badLogin", "tooMany", "free", "haveAccount", "loginTitle", "chars"]) {
+    assert.ok(de[k] && en[k], k);
+  }
+  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
+  assert.match(en.noRecovery, /no password recovery/i);
+  assert.match(de.noRecovery, /keine Passwort-Wiederherstellung/);
+});

@@ -20,12 +20,21 @@ async function call(method, path, body, fetchImpl = fetch) {
 export const getBoard = (fetchImpl) => call("GET", "/api/leaderboard?limit=20", null, fetchImpl);
 
 // solved: {levelId: {actions: [cmd], hints}}. The server re-plays every level, so nothing here is trusted.
-export const submitScore = (nickname, token, solved, fetchImpl) =>
-  call("POST", "/api/score", { nickname, ...(token ? { token } : {}), solved }, fetchImpl);
+export const submitScore = (nickname, token, solved, fetchImpl, password) =>
+  call("POST", "/api/score", { nickname, ...(token ? { token } : {}), ...(password ? { password } : {}), solved }, fetchImpl);
+
+// New account: nickname + password + the levels solved so far. The password is only ever sent to the API, never stored.
+export const createAccount = (nickname, password, solved, fetchImpl) => submitScore(nickname, null, solved, fetchImpl, password);
+
+// Log in on another device: returns a session token (no password is kept) plus XP and solved levels.
+export const login = (nickname, password, fetchImpl) => call("POST", "/api/login", { nickname, password }, fetchImpl);
+
+// {ok, available, reason?}: is this nickname free?
+export const checkName = (nickname, fetchImpl) => call("GET", `/api/nickname?name=${encodeURIComponent(nickname)}`, null, fetchImpl);
 
 export const deleteEntry = (nickname, token, fetchImpl) => call("DELETE", "/api/score", { nickname, token }, fetchImpl);
 
 // Maps a server error code to the key of the nickname dialog message.
 export function nickErrorKey(error) {
-  return { bad_nickname: "nick.chars", nickname_blocked: "nick.blocked", nickname_taken: "nick.taken", no_verified_levels: "nick.noLevel", bad_token: "nick.taken" }[error] ?? "nick.network";
+  return { bad_nickname: "nick.chars", nickname_blocked: "nick.blocked", nickname_taken: "nick.taken", no_verified_levels: "nick.noLevel", bad_token: "nick.taken", bad_password: "nick.pwShort", bad_login: "nick.badLogin", rate_limited: "nick.tooMany", bad_request: "nick.badLogin" }[error] ?? "nick.network";
 }

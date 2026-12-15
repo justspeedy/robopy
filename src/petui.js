@@ -3,7 +3,7 @@
 import { STAGES, petLevel, stageFor, xpForLevel } from "./pet.js";
 import { petSvg, rankSvg, STAGES as ART } from "./pet-art.js";
 import { nicknameError } from "./nickname.js";
-import { deleteEntry, enabled, getBoard, nickErrorKey, submitScore } from "./leaderboard.js";
+import { checkName, createAccount, deleteEntry, enabled, getBoard, login, nickErrorKey, submitScore } from "./leaderboard.js";
 
 const stageNo = (id) => Math.max(1, ART.findIndex((s) => s.id === id) + 1);
 const el = (tag, cls, text) => {
@@ -188,6 +188,27 @@ export function initPet(ctx) {
     return { d, inner, h };
   }
 
+  // Password strength hint: length only, no composition rules.
+  const strength = (pw) => (!pw ? "" : pw.length < 10 ? "pwShort" : pw.length < 14 ? "pwOk" : "pwGood");
+
+  // After login: take over the account, restore XP and solved levels from the server.
+  function restore(r) {
+    progress.nickname = r.nickname;
+    progress.token = r.token;
+    progress.xpAwarded = progress.xpAwarded ?? {};
+    for (const [id, gain] of Object.entries(r.solved ?? {})) {
+      progress.xpAwarded[id] = Math.max(progress.xpAwarded[id] ?? 0, gain);
+      progress.solved = progress.solved ?? [];
+      if (!progress.solved.includes(id)) progress.solved.push(id);
+    }
+    const sum = Object.values(progress.xpAwarded).reduce((x, y) => x + y, 0);
+    progress.xp = Math.max(progress.xp ?? 0, r.xp ?? 0, sum);
+    progress.syncPending = true;
+    ctx.save();
+    render();
+    sync();
+  }
+
   function nicknameDialog(then) {
     const { d, inner, h } = dialog("nick", tr("nick.title"));
     const art = el("div");
@@ -198,52 +219,117 @@ export function initPet(ctx) {
     h.style.textAlign = "center";
     const body = el("p", "", tr("nick.body"));
     body.style.textAlign = "center";
+    let mode = "new"; // "new" = create account, "login" = already have one
     const form = el("form", "field");
     const label = el("label", "", tr("nick.label"));
     label.htmlFor = "nick-in";
     const input = el("input");
-    Object.assign(input, { id: "nick-in", maxLength: 16, autocomplete: "off" });
+    Object.assign(input, { id: "nick-in", maxLength: 16, autocomplete: "username" });
     input.setAttribute("autocapitalize", "off");
     input.spellcheck = false;
     const hint = el("p", "fhint", tr("nick.hint"));
     hint.id = "nick-h";
+    const avail = el("p", "fhint");
+    avail.id = "nick-a";
+    avail.setAttribute("role", "status");
+    const pwLabel = el("label", "", tr("nick.pwLabel"));
+    pwLabel.htmlFor = "nick-pw";
+    pwLabel.style.marginTop = ".6rem";
+    const pw = el("input");
+    Object.assign(pw, { id: "nick-pw", type: "password", maxLength: 128, autocomplete: "new-password" });
+    const pwHint = el("p", "fhint", tr("nick.pwHint"));
+    pwHint.id = "nick-ph";
+    const warn = el("p", "fhint", tr("nick.noRecovery"));
+    warn.id = "nick-w";
+    warn.style.cssText = "font-weight:700;color:var(--ink)";
     const priv = el("p", "fhint", tr("nick.privacy"));
     priv.id = "nick-p";
     priv.style.fontSize = ".85rem";
     const err = el("p", "err");
     err.id = "nick-e";
     err.setAttribute("role", "alert");
-    input.setAttribute("aria-describedby", "nick-h nick-p");
+    input.setAttribute("aria-describedby", "nick-h nick-a");
+    pw.setAttribute("aria-describedby", "nick-ph nick-w");
     const row = el("div", "row-btns");
     const join = el("button", "b run", tr("nick.join"));
     join.type = "submit";
     const later = el("button", "b", tr("nick.later"));
     later.type = "button";
     row.append(join, later);
-    form.append(label, input, hint, priv, err, row);
+    const swap = el("button", "b", tr("nick.haveAccount"));
+    swap.type = "button";
+    swap.style.marginTop = ".6rem";
+    form.append(label, input, hint, avail, pwLabel, pw, pwHint, warn, priv, err, row, swap);
     inner.append(body, form);
-    const fail = (key) => {
-      err.textContent = tr(key);
-      input.setAttribute("aria-invalid", "true");
-      input.setAttribute("aria-describedby", "nick-h nick-p nick-e");
+    const clear = () => {
+      err.textContent = "";
+      input.removeAttribute("aria-invalid");
+      pw.removeAttribute("aria-invalid");
     };
+    const fail = (key, field = input) => {
+      err.textContent = tr(key);
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", `${field === pw ? "nick-ph nick-w" : "nick-h nick-a"} nick-e`);
+    };
+    const setMode = (m) => {
+      mode = m;
+      clear();
+      avail.textContent = "";
+      const nw = m === "new";
+      h.textContent = tr(nw ? "nick.title" : "nick.loginTitle");
+      body.textContent = tr(nw ? "nick.body" : "nick.loginBody");
+      join.textContent = tr(nw ? "nick.join" : "nick.login");
+      swap.textContent = tr(nw ? "nick.haveAccount" : "nick.newAccount");
+      pw.autocomplete = nw ? "new-password" : "current-password";
+      for (const n of [hint, pwHint, warn, priv]) n.hidden = !nw;
+      pwHint.textContent = tr("nick.pwHint");
+    };
+    swap.onclick = () => setMode(mode === "new" ? "login" : "new");
     later.onclick = () => {
       d.close();
       then();
     };
+    // Is the name free? Asked as soon as the player leaves the field, before they think up a password.
+    let checking = 0;
+    input.onblur = async () => {
+      const nick = input.value.trim();
+      if (mode !== "new" || !nick || nicknameError(nick)) return;
+      const mine = ++checking;
+      const r = await checkName(nick);
+      if (mine !== checking || !r.ok) return;
+      if (r.available) {
+        avail.textContent = tr("nick.free");
+        clear();
+      } else fail(nickErrorKey(r.reason));
+    };
+    input.oninput = () => {
+      checking++;
+      avail.textContent = "";
+      clear();
+    };
+    pw.oninput = () => {
+      clear();
+      if (mode === "new") pwHint.textContent = pw.value ? tr(`nick.${strength(pw.value)}`) : tr("nick.pwHint");
+    };
     form.onsubmit = async (e) => {
       e.preventDefault();
+      clear();
       const nick = input.value.trim();
+      const pass = pw.value;
       const bad = nicknameError(nick);
       if (bad) return fail(bad === "nickname_blocked" ? "nick.blocked" : nick.length < 3 ? "nick.short" : "nick.chars");
+      if (mode === "new" ? pass.length < 10 : !pass) return fail(mode === "new" ? "nick.pwShort" : "nick.badLogin", pw);
       join.disabled = true;
-      const r = await submitScore(nick, null, progress.solvedActions ?? {});
+      const r = mode === "new" ? await createAccount(nick, pass, progress.solvedActions ?? {}) : await login(nick, pass);
       join.disabled = false;
-      if (!r.ok) return fail(nickErrorKey(r.error));
-      progress.nickname = r.nickname ?? nick;
-      progress.token = r.token;
-      progress.syncPending = false;
-      ctx.save();
+      pw.value = ""; // the password lives only in this field, never in storage
+      if (!r.ok) return fail(nickErrorKey(r.error), ["bad_password", "bad_login", "bad_request", "rate_limited"].includes(r.error) ? pw : input);
+      if (mode === "new") {
+        progress.nickname = r.nickname ?? nick;
+        progress.token = r.token;
+        progress.syncPending = false;
+        ctx.save();
+      } else restore(r);
       d.close();
       then();
     };

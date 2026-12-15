@@ -29,7 +29,7 @@ test("stages and ranks switch at pet levels; 6 clean levels reach kid, 450 XP re
 });
 
 test("nickname rules", () => {
-  for (const ok of ["Speedy42", "abc", "a_b-c", "x".repeat(16)]) assert.equal(nicknameError(ok), null, ok);
-  for (const bad of ["ab", "x".repeat(17), "has space", "ümlaut", "a;b", "", null, 5]) assert.equal(nicknameError(bad), "bad_nickname", String(bad));
-  for (const blocked of ["sh1t", "Fuck_You", "scheisse1", "xHitlerx", "Admin", "R0b0Py", "n4z1"]) assert.equal(nicknameError(blocked), "nickname_blocked", blocked);
+  for (const ok of ["Speedy", "abc", "AbCdEf", "x".repeat(16)]) assert.equal(nicknameError(ok), null, ok);
+  for (const bad of ["ab", "x".repeat(17), "has space", "ümlaut", "a;b", "", null, 5, "Speedy42", "a_b", "a-b", "R0b0Py", "sh1t"]) assert.equal(nicknameError(bad), "bad_nickname", String(bad));
+  for (const blocked of ["Fuckyou", "ScheisseXY", "xHitlerx", "Admin", "RoboPy", "SHIT"]) assert.equal(nicknameError(blocked), "nickname_blocked", blocked);
 });

@@ -9,12 +9,13 @@ const MAX_LEVELS = 100;
 export class BadRequest extends Error {}
 
 // solved: { "01": { actions: ["move", ...], hints: 0..3 } }
-// Returns { xp, verified: [ids], rejected: [ids] }. Throws BadRequest on a malformed shape.
+// Returns { xp, gains: {id: xp}, verified: [ids], rejected: [ids] }. Throws BadRequest on a malformed shape.
 export function verifySolved(solved, levels = LEVELS) {
   if (!solved || typeof solved !== "object" || Array.isArray(solved)) throw new BadRequest("solved");
   const ids = Object.keys(solved);
   if (ids.length > MAX_LEVELS) throw new BadRequest("solved");
   let xp = 0;
+  const gains = {};
   const verified = [];
   const rejected = [];
   for (const id of ids) {
@@ -29,8 +30,9 @@ export function verifySolved(solved, levels = LEVELS) {
     const r = simulate(level, actions.map((cmd) => ({ cmd, line: null })));
     if (r.status === "win") {
       verified.push(id);
-      xp += xpForSolve(hints);
+      gains[id] = xpForSolve(hints);
+      xp += gains[id];
     } else rejected.push(id);
   }
-  return { xp, verified, rejected };
+  return { xp, gains, verified, rejected };
 }
