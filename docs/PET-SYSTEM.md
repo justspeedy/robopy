@@ -121,10 +121,22 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 
 - Server re-simulation of every action list (see above), server-side XP.
 - Per-player secret token (256-bit random), only its hash is stored, compared in constant time.
-- Rate limit in D1: 10 POSTs per minute and 5 new nicknames per day per IP hash; 30 POSTs per hour per nickname.
+- Rate limit in D1: 10 write requests per minute and 5 new nicknames per day per client (IPv6 grouped by /64 prefix, hashed); 30 POSTs per hour per nickname. Malformed requests are refused before any database access, and a blocked caller costs a read, not a write. Body limit 64 KB checked from `Content-Length` before reading, JSON content type required.
 - Retention: a daily cron trigger deletes entries that were not updated for 12 months and expired rate-limit rows.
 - Level list on the server is generated from `levels/index.json`; a test fails if they differ.
 
 ## 7. Privacy
 
 No email, no login, no name. Stored per player: nickname, XP, stage, token hash, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" in the game), and that entries inactive for 12 months are deleted automatically.
+
+## 8. Nickname protection and recovery
+
+- Squatting: a new nickname is only created together with at least one verified level (no empty claims), at most 5 new nicknames per day per client, and every entry that is not updated for 12 months is purged automatically, so abandoned names come back.
+- Lost token (player cleared the browser or switched device): the old entry cannot be taken over, that is intended. Recovery is manual: the player asks the owner of the project, who checks the nickname and runs
+
+```bash
+wrangler d1 execute robopy --remote --command "DELETE FROM scores WHERE nickname_lower = 'the_nickname_lowercase'"
+```
+
+  The player then claims the nickname again and gets a new token. Nobody else can do this for them, because only the project owner has the Cloudflare access.
+- Recommended at the edge (Cloudflare dashboard, not in code): a rate limiting rule on `/api/score` in front of the Worker, for example 30 requests per minute per IP.
