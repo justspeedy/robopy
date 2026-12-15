@@ -7,6 +7,7 @@ const MAX_BODY = 64 * 1024;
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
+export const RETENTION_MS = 365 * DAY; // entries not updated for 12 months are purged by the cron
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
@@ -22,7 +23,7 @@ function corsHeaders(req, env) {
   const origin = req.headers.get("Origin");
   const ok = origin && (env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).includes(origin);
   return ok
-    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" }
+    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" }
     : { Vary: "Origin" };
 }
 
@@ -46,21 +47,27 @@ async function position(db, xp, updatedAt) {
   return r.pos;
 }
 
-async function postScore(req, env, now) {
-  const db = env.DB;
-  const ipHash = await sha256(`${env.SALT}|${req.headers.get("CF-Connecting-IP") ?? "unknown"}`);
-  if (!(await allow(db, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
-  await db.prepare("DELETE FROM rate_limits WHERE expires < ?1").bind(now).run();
-
+// Reads the JSON body. Returns the parsed value, or a ready error Response.
+async function readJson(req, env) {
   const text = await req.text();
   if (text.length > MAX_BODY) return reply(req, env, 413, { error: "too_large" });
-  let body;
   try {
-    body = JSON.parse(text);
+    return JSON.parse(text) ?? {};
   } catch {
     return reply(req, env, 400, { error: "bad_request" });
   }
-  const { nickname, token, solved } = body ?? {};
+}
+
+const clientKey = async (req, env) => sha256(`${env.SALT}|${req.headers.get("CF-Connecting-IP") ?? "unknown"}`);
+
+async function postScore(req, env, now) {
+  const db = env.DB;
+  const ipHash = await clientKey(req, env);
+  if (!(await allow(db, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
+
+  const body = await readJson(req, env);
+  if (body instanceof Response) return body;
+  const { nickname, token, solved } = body;
   const nickErr = nicknameError(nickname);
   if (nickErr) return reply(req, env, 400, { error: nickErr });
   if (token !== undefined && typeof token !== "string") return reply(req, env, 400, { error: "bad_request" });
@@ -96,6 +103,26 @@ async function postScore(req, env, now) {
   return reply(req, env, 200, { nickname, xp: result.xp, level: petLevel(result.xp), stage: stageId(result.xp), rank: rankFor(result.xp), position: await position(db, result.xp, now), token: secret, rejected: result.rejected });
 }
 
+// DELETE /api/score {nickname, token}: players remove their own entry (right to deletion).
+async function deleteScore(req, env, now) {
+  const ipHash = await clientKey(req, env);
+  if (!(await allow(env.DB, `ip:${ipHash}`, MIN, 10, now))) return tooMany(req, env);
+  const body = await readJson(req, env);
+  if (body instanceof Response) return body;
+  const { nickname, token } = body;
+  if (typeof nickname !== "string" || typeof token !== "string") return reply(req, env, 400, { error: "bad_request" });
+  const row = await env.DB.prepare("SELECT id, token_hash FROM scores WHERE nickname_lower = ?1").bind(nickname.toLowerCase()).first();
+  if (!row || !same(await sha256(token), row.token_hash)) return reply(req, env, 403, { error: "bad_token" });
+  await env.DB.prepare("DELETE FROM scores WHERE id = ?1").bind(row.id).run();
+  return reply(req, env, 200, { deleted: true });
+}
+
+// Retention: old entries and expired rate-limit rows. Runs from the cron trigger, never per request.
+export async function purge(db, now) {
+  await db.prepare("DELETE FROM scores WHERE updated_at < ?1").bind(now - RETENTION_MS).run();
+  await db.prepare("DELETE FROM rate_limits WHERE expires < ?1").bind(now).run();
+}
+
 async function getLeaderboard(req, env, url) {
   const limit = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get("limit") ?? "20", 10) || 20));
   const cache = globalThis.caches?.default;
@@ -110,11 +137,15 @@ async function getLeaderboard(req, env, url) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(purge(env.DB, Date.now()));
+  },
   async fetch(req, env, ctx, now = Date.now()) {
     try {
       const url = new URL(req.url);
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req, env) });
       if (url.pathname === "/api/score" && req.method === "POST") return await postScore(req, env, now);
+      if (url.pathname === "/api/score" && req.method === "DELETE") return await deleteScore(req, env, now);
       if (url.pathname === "/api/leaderboard" && req.method === "GET") return await getLeaderboard(req, env, url);
       return reply(req, env, 404, { error: "not_found" });
     } catch (e) {

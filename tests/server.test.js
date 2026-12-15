@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import worker from "../server/src/index.js";
+import worker, { purge, RETENTION_MS } from "../server/src/index.js";
 import { verifySolved } from "../server/src/verify.js";
 import { LEVELS } from "../server/src/levels.js";
 
@@ -88,6 +88,33 @@ test("nobody can overwrite another nickname; nickname is unique case-insensitive
   assert.equal(ok.body.token, undefined);
   // a lower score later does not lower the stored one
   assert.equal((await post(e, { nickname: "Alice", token: a.body.token, solved: { "01": { actions: [], hints: 0 } } })).body.xp, 180);
+});
+
+async function del(e, body, now = (t0 += 1000), ip = "9.9.9.9") {
+  const res = await worker.fetch(new Request("https://api.test/api/score", { method: "DELETE", headers: { "CF-Connecting-IP": ip }, body: JSON.stringify(body) }), e, {}, now);
+  return { status: res.status, body: await res.json() };
+}
+
+test("a player can delete their own entry with the token, nobody else can", async () => {
+  const e = env();
+  const a = await post(e, { nickname: "Kid123", solved: sols });
+  assert.equal((await del(e, { nickname: "Kid123", token: "0".repeat(64) })).status, 403);
+  assert.equal((await del(e, { nickname: "Kid123" })).status, 400);
+  assert.equal((await del(e, { nickname: "NoSuchKid", token: a.body.token })).status, 403);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 1);
+  assert.deepEqual((await del(e, { nickname: "kid123", token: a.body.token })).body, { deleted: true });
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 0);
+  assert.equal((await post(e, { nickname: "Kid123", solved: sols })).status, 200); // the name is free again
+});
+
+test("retention purge removes entries inactive for 12 months and expired counters only", async () => {
+  const e = env();
+  const now = 2_000_000_000_000;
+  await post(e, { nickname: "OldOne", solved: sols }, { now: now - RETENTION_MS - 1 });
+  await post(e, { nickname: "NewOne", solved: sols }, { now: now - RETENTION_MS + 60_000, ip: "4.4.4.4" });
+  await purge(e.DB, now);
+  assert.deepEqual(e.DB.raw.prepare("SELECT nickname FROM scores").all().map((r) => r.nickname), ["NewOne"]);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE expires < ?").get(now).n, 0);
 });
 
 test("cheats and bad input are rejected", async () => {

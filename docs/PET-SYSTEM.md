@@ -99,6 +99,10 @@ Responses:
 
 `rejected` lists level ids whose action list did not win (not counted).
 
+### DELETE /api/score
+
+Body `{ "nickname", "token" }`. Deletes the player's own entry for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry". The nickname is free again afterwards.
+
 ### GET /api/leaderboard?limit=20
 
 `limit` 1 to 50, default 20. Sorted by total XP descending, ties by earlier `updated_at`. `level` is the pet level, computed from XP.
@@ -118,8 +122,9 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 - Server re-simulation of every action list (see above), server-side XP.
 - Per-player secret token (256-bit random), only its hash is stored, compared in constant time.
 - Rate limit in D1: 10 POSTs per minute and 5 new nicknames per day per IP hash; 30 POSTs per hour per nickname.
+- Retention: a daily cron trigger deletes entries that were not updated for 12 months and expired rate-limit rows.
 - Level list on the server is generated from `levels/index.json`; a test fails if they differ.
 
 ## 7. Privacy
 
-No email, no login, no name. Stored per player: nickname, XP, stage, token hash, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name, and can ask for deletion.
+No email, no login, no name. Stored per player: nickname, XP, stage, token hash, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" in the game), and that entries inactive for 12 months are deleted automatically.
