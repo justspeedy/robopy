@@ -105,7 +105,8 @@ function toggleTheme() {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("robopy.theme", next); } catch { /* private mode: the choice just lasts this visit */ }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0E0E1F" : "#FFF8EC");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0E0E0F" : "#FFF8EC");
+  palCache = null;
   setThemeUi();
   buildStatic();
   render();
@@ -156,8 +157,22 @@ function rr(ctx, x, y, w, h, r) {
 }
 
 const isDark = () => document.documentElement.dataset.theme !== "light";
+// Dark canvas palette comes from CSS variables (--cv-*) so the theme file owns every dark colour.
+let palCache = null;
+function pal() {
+  if (palCache) return palCache;
+  const cs = getComputedStyle(document.documentElement);
+  const g = (n, f) => cs.getPropertyValue(n).trim() || f;
+  palCache = {
+    floorA: g("--cv-floor-a", "#2A2D5A"), floorB: g("--cv-floor-b", "#23264F"), wall: g("--cv-wall", "#DCE6FF"), wallLine: g("--cv-wall-line", "#B4C4F2"),
+    edge: g("--cv-edge", "#F2F0FF"), body: g("--cv-body", COLORS.brand), accent: g("--cv-accent", COLORS.sun), goal: g("--cv-goal", "#C9F7EA"),
+    glow: g("--cv-glow", "transparent"), glowBlur: Number(g("--cv-glow-blur", "0")), face: g("--cv-face", "#fff"), confetti: g("--cv-confetti", "#5B3DF5,#FFC93C,#2FD9B5,#FF7A8A,#FFFFFF").split(","), grid: g("--cv-grid", "transparent"),
+  };
+  return palCache;
+}
+
 // Dark theme: block colors are inverted (light walls, dark floor); outlines turn light so shapes stay readable on dark tiles.
-const edge = () => (isDark() ? "#F2F0FF" : COLORS.ink);
+const edge = () => (isDark() ? pal().edge : COLORS.ink);
 
 function buildStatic() {
   const { map } = state;
@@ -179,9 +194,9 @@ function buildStatic() {
       rr(ctx, px, py, CELL, CELL, 12);
       ctx.clip();
       if (map.walls[y][x]) { // diagonal stripes: walls are not only a color
-        ctx.fillStyle = isDark() ? "#DCE6FF" : "#2A2D5A";
+        ctx.fillStyle = isDark() ? pal().wall : "#2A2D5A";
         ctx.fillRect(px, py, CELL, CELL);
-        ctx.strokeStyle = isDark() ? "#B4C4F2" : "#3A3E78";
+        ctx.strokeStyle = isDark() ? pal().wallLine : "#3A3E78";
         ctx.lineWidth = 4;
         ctx.beginPath();
         for (let i = -CELL; i < CELL * 2; i += 14) {
@@ -190,7 +205,7 @@ function buildStatic() {
         }
         ctx.stroke();
       } else {
-        ctx.fillStyle = isDark() ? ((x + y) % 2 === 0 ? "#2A2D5A" : "#23264F") : (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
+        ctx.fillStyle = isDark() ? ((x + y) % 2 === 0 ? pal().floorA : pal().floorB) : (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
         ctx.fillRect(px, py, CELL, CELL);
       }
       ctx.restore();
@@ -205,7 +220,7 @@ function drawGoal(ctx) {
   ctx.scale(pose.goalScale, pose.goalScale);
   ctx.translate(-CELL / 2, -CELL / 2);
   rr(ctx, 0, 0, CELL, CELL, 12);
-  ctx.fillStyle = "#C9F7EA";
+  ctx.fillStyle = isDark() ? pal().goal : "#C9F7EA";
   ctx.fill();
   rr(ctx, 1.5, 1.5, CELL - 3, CELL - 3, 11);
   ctx.strokeStyle = COLORS.mint;
@@ -230,7 +245,7 @@ function drawItems(ctx) {
     const [cx, cy] = center(it.x, it.y);
     ctx.beginPath();
     ctx.arc(cx, cy, CELL * 0.2, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.sun;
+    ctx.fillStyle = isDark() ? pal().accent : COLORS.sun;
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = edge();
@@ -260,20 +275,22 @@ function drawRobot(ctx) {
   ctx.fillRect(-2, -12 * S, 4, 12 * S);
   ctx.beginPath();
   ctx.arc(0, -15 * S, 6 * S, 0, Math.PI * 2);
-  ctx.fillStyle = COLORS.sun;
+  ctx.fillStyle = isDark() ? pal().accent : COLORS.sun;
   ctx.fill();
   ctx.stroke();
   ctx.restore();
 
   ctx.rotate(pose.a + pose.wob);
   rr(ctx, -h, -h, size, size, size * 0.3);
-  ctx.fillStyle = COLORS.brand;
+  ctx.fillStyle = isDark() ? pal().body : COLORS.brand;
+  if (isDark() && pal().glowBlur) { ctx.shadowColor = pal().glow; ctx.shadowBlur = pal().glowBlur; }
   ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
   ctx.stroke();
   const fw = size * 0.46;
   const fh = size * 0.34;
   rr(ctx, -fw / 2, -fh / 2, fw, fh, fh * 0.45);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = isDark() ? pal().face : "#fff";
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#000"; // black eyes
@@ -288,7 +305,7 @@ function drawRobot(ctx) {
   ctx.lineTo(h + 9 * S, 0);
   ctx.lineTo(h - 5 * S, 9 * S);
   ctx.closePath();
-  ctx.fillStyle = COLORS.sun;
+  ctx.fillStyle = isDark() ? pal().accent : COLORS.sun;
   ctx.lineWidth = 2;
   ctx.fill();
   ctx.stroke();
@@ -476,7 +493,7 @@ function fireConfetti() {
   const origin = { x: (r.left + gx * k) / innerWidth, y: (r.top + gy * k) / innerHeight };
   const opts = {
     origin, gravity: 0.9, ticks: 160, scalar: 1,
-    colors: ["#5B3DF5", "#FFC93C", "#2FD9B5", "#FF7A8A", "#FFFFFF"], shapes: ["square", "circle"], disableForReducedMotion: true,
+    colors: isDark() ? pal().confetti : ["#5B3DF5", "#FFC93C", "#2FD9B5", "#FF7A8A", "#FFFFFF"], shapes: ["square", "circle"], disableForReducedMotion: true,
   };
   fire({ ...opts, particleCount: 80, spread: 360, startVelocity: 30 });
   setTimeout(() => fire({ ...opts, particleCount: 50, spread: 100, angle: 90, startVelocity: 42 }), 150);
@@ -662,3 +679,15 @@ async function main() {
 }
 
 main().catch((e) => console.error(e));
+
+// Dark theme: soft light follows the pointer across panels (skipped with reduced motion).
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches && matchMedia("(pointer: fine)").matches) {
+  document.addEventListener("pointermove", (e) => {
+    if (!isDark()) return;
+    const el = e.target.closest?.(".goal, .board, #editor, .pet-card, .hint");
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    el.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true });
+}

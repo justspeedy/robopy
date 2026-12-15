@@ -4,5 +4,5 @@
   try { var s = localStorage.getItem("robopy.theme"); if (s === "light" || s === "dark") t = s; } catch (e) {}
   document.documentElement.dataset.theme = t;
   var m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", t === "dark" ? "#0E0E1F" : "#FFF8EC");
+  if (m) m.setAttribute("content", t === "dark" ? "#0E0E0F" : "#FFF8EC");
 })();
