@@ -22,8 +22,11 @@ test("every level parses and its solution wins", () => {
 // Runs the reference solution as real Python and returns the recorded commands.
 const PY = "import sys\nacts=[]\ng={'move':lambda:acts.append('move'),'turn_left':lambda:acts.append('turn_left')}\nexec(sys.stdin.read(),g)\nprint(' '.join(acts))";
 const python = ["python", "python3"].find((c) => spawnSync(c, ["--version"]).status === 0);
+// No Python: skip locally. CI sets CI=true, and then a missing Python fails the run.
+const pySkip = !python && !process.env.CI && "python not installed";
 
-test("every reference solution is real Python that wins and matches solutionActions and no hint gives it away", { skip: !python && "python not installed" }, () => {
+test("every reference solution is real Python that wins and matches solutionActions and no hint gives it away", { skip: pySkip }, () => {
+  assert.ok(python, "Python 3 is required to run level solutions");
   const de = read("lang/de.json");
   const en = read("lang/en.json");
   for (const level of levels) {
@@ -149,12 +152,13 @@ def sense(n): return {"wall_ahead": wall(x + DX[d], y + DY[d]), "at_goal": (x, y
 r = json.loads(run_robot(sys.stdin.read(), json.dumps(lvl["commands"]), json.dumps(lvl.get("sensors", [])), ${MAX_ACTIONS}, 50000, step, sense))
 print(json.dumps(r))`;
 const runPy = (level, code) => {
+  assert.ok(python, "Python 3 is required to run level solutions");
   const r = spawnSync(python, ["-I", "-c", HARNESS(level)], { input: code, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   return JSON.parse(r.stdout);
 };
 
-test("python runner: while/if/def with sensors, collectibles, wall stop, endless loop guard", { skip: !python && "python not installed" }, () => {
+test("python runner: while/if/def with sensors, collectibles, wall stop, endless loop guard", { skip: pySkip }, () => {
   const lvl = { id: "t2", map: ["S.C.....G"], commands: ["move", "turn_left"], sensors: ["wall_ahead", "at_goal", "items_left"] };
   const ok = runPy(lvl, "def go():\n    move()\nwhile not at_goal():\n    if wall_ahead():\n        turn_left()\n    else:\n        go()\n");
   assert.equal(ok.error, null);
@@ -170,7 +174,7 @@ test("python runner: while/if/def with sensors, collectibles, wall stop, endless
   assert.equal(many.error.type, "StepLimit");
 });
 
-test("every level's solution, run by the real Python runner, wins and matches solutionActions", { skip: !python && "python not installed" }, () => {
+test("every level's solution, run by the real Python runner, wins and matches solutionActions", { skip: pySkip }, () => {
   for (const lv of levels) {
     const r = runPy(lv, lv.solution);
     assert.equal(r.error, null, lv.id);
@@ -179,7 +183,7 @@ test("every level's solution, run by the real Python runner, wins and matches so
   }
 });
 
-test("a level's starter code never wins by itself (bug-hunt levels start broken)", { skip: !python && "python not installed" }, () => {
+test("a level's starter code never wins by itself (bug-hunt levels start broken)", { skip: pySkip }, () => {
   for (const lv of levels) {
     const r = runPy(lv, lv.starterCode);
     assert.ok(r.error || simulate(lv, r.actions).status !== "win", `level ${lv.id}`);

@@ -1,6 +1,6 @@
 # RoboPy curriculum plan (30 levels)
 
-Status: plan only, no code. Goal: harder and more levels, minimal help, real Python only.
+Status: shipped. Levels 01-30 are in `levels/` and on the live site. This file is the plan they were built from. `maxLines` and a trap tile were not added. Goal of the plan: harder levels, minimal help, real Python only.
 
 ## 1. Key finding: the server stays almost unchanged
 The server never runs Python. It re-plays the list of robot actions (`verify.js` + `simulate()` in `src/engine.js`). `while`, `if`, `def`, variables, lists and arithmetic run only in the browser (Pyodide) and only produce a longer action list. So these concepts cost 0 lines on the server.

@@ -1,6 +1,6 @@
 # Pet, rank and leaderboard: spec
 
-Status: draft for implementation. One source of truth for the client, the server and the tests: the pure module `src/pet.js` holds all XP, level, stage and rank math.
+Status: implemented. One source of truth for the client, the server and the tests: the pure module `src/pet.js` holds all XP, level, stage and rank math.
 
 ## 1. XP rules
 
@@ -17,7 +17,7 @@ Status: draft for implementation. One source of truth for the client, the server
 
 With failed runs subtract 2 per failed run (max 10): 0 hints gives 30 / 28 / 26 / 24 / 22 / 20 for 0 to 5+ failed runs; 1 hint gives 20 down to 10; 2 hints give 10 down to 5 (floor); 3 hints always 5.
 
-Max XP: 180 with the current 6 levels, 450 with 15 levels (all first try, no hints). A level that always takes 5 or more tries (no hints) gives 20, so the worst no-hint case is two thirds of the max (120 / 300).
+Max XP for a clean first try on all 30 levels is 6×30 + 12×40 + 12×50 = 1260. The table above is the 30-XP levels (01-06). A no-hint solve with 5 or more failed runs gives base − 10, so 20, 30 or 40 depending on the tier.
 
 ## 2. Pet levels, stages and rank badges
 
