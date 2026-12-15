@@ -183,7 +183,8 @@
     "delete": "Delete my entry",
     "deleteAsk": "Delete your leaderboard entry? Your pet and XP on this device stay.",
     "deleted": "Your entry was deleted.",
-    "deleteFail": "Could not delete the entry right now. Try again later."
+    "deleteFail": "Could not delete the entry right now. Try again later.",
+    "logout": "Log out"
   },
   "nick": {
     "title": "Pick a nickname",
@@ -212,6 +213,7 @@
     "login": "Log in",
     "badLogin": "Nickname or password is wrong.",
     "tooMany": "Too many tries. Please wait a few minutes.",
-    "free": "This name is free."
+    "free": "This name is free.",
+    "pwWeak": "Too common, easy to guess. Try a few random words instead."
   }
 }

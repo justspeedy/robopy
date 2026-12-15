@@ -32,9 +32,12 @@ export const login = (nickname, password, fetchImpl) => call("POST", "/api/login
 // {ok, available, reason?}: is this nickname free?
 export const checkName = (nickname, fetchImpl) => call("GET", `/api/nickname?name=${encodeURIComponent(nickname)}`, null, fetchImpl);
 
+// Ends this device's session on the server (the caller also drops the token locally).
+export const logout = (token, fetchImpl) => call("POST", "/api/logout", { token }, fetchImpl);
+
 export const deleteEntry = (nickname, token, fetchImpl) => call("DELETE", "/api/score", { nickname, token }, fetchImpl);
 
 // Maps a server error code to the key of the nickname dialog message.
 export function nickErrorKey(error) {
-  return { bad_nickname: "nick.chars", nickname_blocked: "nick.blocked", nickname_taken: "nick.taken", no_verified_levels: "nick.noLevel", bad_token: "nick.taken", bad_password: "nick.pwShort", bad_login: "nick.badLogin", rate_limited: "nick.tooMany", bad_request: "nick.badLogin" }[error] ?? "nick.network";
+  return { bad_nickname: "nick.chars", nickname_blocked: "nick.blocked", nickname_taken: "nick.taken", no_verified_levels: "nick.noLevel", bad_token: "nick.taken", bad_password: "nick.pwShort", weak_password: "nick.pwWeak", bad_login: "nick.badLogin", rate_limited: "nick.tooMany", bad_request: "nick.badLogin" }[error] ?? "nick.network";
 }

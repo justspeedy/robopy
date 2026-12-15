@@ -27,6 +27,7 @@ function makeDb() {
       };
       return o;
     },
+    batch: async (stmts) => { for (const s of stmts) await s.run(); return []; },
     raw: sql,
   };
 }
@@ -215,8 +216,8 @@ test("password length: 10 to 128 chars, required for new players", async () => {
   const e = env();
   for (const password of ["short", "x".repeat(9), "x".repeat(129), 12345678901, null]) assert.equal((await post(e, { nickname: "Alice", solved: one, password })).body.error, "bad_password", String(password));
   assert.equal((await post(e, { nickname: "Alice", solved: one, password: undefined })).body.error, "bad_password");
-  assert.equal((await post(e, { nickname: "Alice", solved: one, password: "x".repeat(10) })).status, 200);
-  assert.equal((await post(e, { nickname: "Bobby", solved: one, password: "x".repeat(128) }, { ip: "2.2.2.2" })).status, 200);
+  assert.equal((await post(e, { nickname: "Alice", solved: one, password: "qzkvjwmbxe" })).status, 200);
+  assert.equal((await post(e, { nickname: "Bobby", solved: one, password: "ab".repeat(64) }, { ip: "2.2.2.2" })).status, 200);
 });
 
 test("login: right password gives a session token, wrong and unknown give the same error", async () => {
@@ -326,4 +327,80 @@ test("passwords are never logged", async () => {
   } finally { Object.assign(console, orig); }
   assert.equal(seen.join("\n").includes("password!"), false);
   assert.equal(seen.join("\n").includes(PW), false);
+});
+
+// ---- security review round: weak passwords, lockout, session expiry, logout, iterations, body cap ----
+import { weakPassword, ITERATIONS } from "../server/src/password.js";
+
+test("weak passwords are refused at sign-up, passphrases are fine", async () => {
+  for (const p of ["1234567890", "qwertyuiop", "basketball", "fussball2015", "Dinosaurier123!", "aaaaaaaaaaaa", "0000000000000", "Password1234"]) assert.equal(weakPassword(p), true, p);
+  for (const p of ["correct horse battery", "purple-giraffe-lamp", "Zebra7kitchenRocket"]) assert.equal(weakPassword(p), false, p);
+  const e = env();
+  assert.equal((await post(e, { nickname: "Alice", solved: one, password: "fussball2015" })).body.error, "weak_password");
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 0);
+  assert.equal((await post(e, { nickname: "Alice", solved: one, password: "correct horse battery" })).status, 200);
+});
+
+test("progressive lockout: 20 failures in 24 h block the nickname for 1 hour", async () => {
+  const e = env();
+  await post(e, { nickname: "Alice", solved: one });
+  const day = 40_000_000_000 - (40_000_000_000 % 86_400_000); // start of a day window
+  let t = day + 1000;
+  // 4 failures per 10-minute window stay under the short limit: 5 windows = 20 failures
+  for (let w = 0; w < 5; w++) {
+    for (let i = 0; i < 4; i++) assert.equal((await login(e, "Alice", "wrong password!", { now: t + i, ip: `6.6.${w}.${i}` })).status, 403);
+    t += 11 * 60_000;
+  }
+  const blockedAt = t;
+  assert.equal((await login(e, "Alice", PW, { now: blockedAt, ip: "6.6.9.9" })).status, 429); // right password, still blocked
+  assert.equal((await login(e, "Alice", PW, { now: blockedAt + 40 * 60_000, ip: "6.6.9.9" })).status, 429);
+  assert.equal((await login(e, "Alice", PW, { now: blockedAt + 61 * 60_000, ip: "6.6.9.9" })).status, 200);
+});
+
+test("sessions expire after 90 days; logout ends one; purge removes expired ones", async () => {
+  const e = env();
+  const t = 50_000_000_000;
+  await post(e, { nickname: "Alice", solved: one }, { now: t });
+  const s1 = (await login(e, "Alice", PW, { now: t + 1000 })).body.token;
+  const s2 = (await login(e, "Alice", PW, { now: t + 2000, ip: "2.2.2.2" })).body.token;
+  assert.equal((await post(e, { nickname: "Alice", token: s1, solved: one }, { now: t + 89 * 86_400_000 })).status, 200);
+  assert.equal((await post(e, { nickname: "Alice", token: s1, solved: one }, { now: t + 91 * 86_400_000 })).status, 403);
+  assert.deepEqual((await api(e, "POST", "/api/logout", { token: s2 }, { now: t + 3000 })).body, { loggedOut: true });
+  assert.equal((await post(e, { nickname: "Alice", token: s2, solved: one }, { now: t + 4000 })).status, 403);
+  assert.equal((await api(e, "POST", "/api/logout", { token: "unknown" }, { now: t + 5000 })).status, 200);
+  assert.equal((await api(e, "POST", "/api/logout", {}, { now: t + 6000 })).status, 400);
+  await purge(e.DB, t + 91 * 86_400_000);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM sessions").get().n, 0);
+});
+
+test("password_iter is stored per row; old counts still log in and are upgraded", async () => {
+  const e = env();
+  await post(e, { nickname: "Alice", solved: one });
+  assert.equal(e.DB.raw.prepare("SELECT password_iter FROM scores").get().password_iter, ITERATIONS);
+  const salt = "ab".repeat(16);
+  e.DB.raw.prepare("UPDATE scores SET password_salt = ?, password_hash = ?, password_iter = 1000").run(salt, await pbkdf2(PW, salt, 1000));
+  assert.equal((await login(e, "Alice", "wrong password!")).status, 403);
+  assert.equal((await login(e, "Alice", PW)).status, 200);
+  const row = e.DB.raw.prepare("SELECT * FROM scores").get();
+  assert.equal(row.password_iter, ITERATIONS);
+  assert.equal(row.password_hash, await pbkdf2(PW, row.password_salt, ITERATIONS));
+  assert.equal((await login(e, "Alice", PW)).status, 200);
+});
+
+test("body cap also holds for chunked requests without Content-Length", async () => {
+  const e = env();
+  const big = new TextEncoder().encode(JSON.stringify({ nickname: "Alice", solved: {}, pad: "x".repeat(70_000) }));
+  const stream = new ReadableStream({ start(c) { c.enqueue(big.slice(0, 40_000)); c.enqueue(big.slice(40_000)); c.close(); } });
+  const req = new Request("https://api.test/api/score", { method: "POST", headers: { "CF-Connecting-IP": "1.1.1.1", "Content-Type": "application/json" }, body: stream, duplex: "half" });
+  assert.equal((await worker.fetch(req, e, {}, 1)).status, 413);
+  const small = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"nickname":"Alice","solved":{}}')); c.close(); } });
+  const ok = await worker.fetch(new Request("https://api.test/api/score", { method: "POST", headers: { "CF-Connecting-IP": "1.1.1.1", "Content-Type": "application/json" }, body: small, duplex: "half" }), e, {}, 2);
+  assert.notEqual(ok.status, 413);
+});
+
+test("availability check is limited per client", async () => {
+  const e = env();
+  const now = 60_000_000_000;
+  for (let i = 0; i < 20; i++) assert.equal((await api(e, "GET", "/api/nickname?name=Bobby", undefined, { now: now + i })).status, 200);
+  assert.equal((await api(e, "GET", "/api/nickname?name=Bobby", undefined, { now: now + 30 })).status, 429);
 });

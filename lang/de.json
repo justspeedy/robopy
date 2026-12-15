@@ -183,7 +183,8 @@
     "delete": "Meinen Eintrag löschen",
     "deleteAsk": "Deinen Eintrag in der Rangliste löschen? Dein Pet und deine XP auf diesem Gerät bleiben.",
     "deleted": "Dein Eintrag wurde gelöscht.",
-    "deleteFail": "Der Eintrag konnte gerade nicht gelöscht werden. Versuch es später nochmal."
+    "deleteFail": "Der Eintrag konnte gerade nicht gelöscht werden. Versuch es später nochmal.",
+    "logout": "Abmelden"
   },
   "nick": {
     "title": "Wähle einen Spitznamen",
@@ -212,6 +213,7 @@
     "login": "Anmelden",
     "badLogin": "Spitzname oder Passwort ist falsch.",
     "tooMany": "Zu viele Versuche. Bitte warte ein paar Minuten.",
-    "free": "Dieser Name ist frei."
+    "free": "Dieser Name ist frei.",
+    "pwWeak": "Zu üblich, leicht zu erraten. Nimm lieber ein paar zufällige Wörter."
   }
 }

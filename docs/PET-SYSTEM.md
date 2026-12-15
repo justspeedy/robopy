@@ -76,7 +76,7 @@ Request:
 {
   "nickname": "Speedy",
   "password": "only when creating the account (10 to 128 characters)",
-  "token": "not on creation, required afterwards (creation token or login session token)",
+  "token": "not on creation, required afterwards (session token)",
   "solved": { "01": { "actions": ["move", "move", "turn_left"], "hints": 1 } }
 }
 ```
@@ -84,8 +84,8 @@ Request:
 - `actions`: only command names, at most 500 per level, only commands the level allows.
 - The Worker re-simulates every list with the same `src/engine.js` against the level JSON. Only verified wins count.
 - XP is computed on the server from verified levels and the `hints` value (0 to 3, clamped). The client XP is never sent or trusted. `hints` cannot be verified (a cheater can claim 0 hints), which is accepted.
-- New nickname: needs a `password` (10 to 128 characters, no composition rules, else 400 `bad_password`). The Worker hashes it with PBKDF2-SHA256 (WebCrypto, 100000 iterations, 16 random salt bytes per player) and stores `password_hash` + `password_salt`. It returns a fresh random token **once**; only its SHA-256 hash is stored.
-- Existing nickname: the token (creation token or a login session token) must match, otherwise 403. XP is merged across devices: best XP per level, total never lower (`solved` column, JSON `{levelId: xp}`).
+- New nickname: needs a `password` (10 to 128 characters, else 400 `bad_password`). Passwords that are too common are refused with 400 `weak_password`: a bundled list of about 10,000 common passwords (SecLists 10k + German kid words, `server/src/common-passwords.js`, ~70 KB), also when digits or symbols are added at the end (`fussball2015!`), plus all-digit and one-repeated-character passwords. Passphrases such as three random words pass. The Worker hashes it with PBKDF2-SHA256 (WebCrypto, 100000 iterations, 16 random salt bytes per player) and stores `password_hash`, `password_salt` and `password_iter`. The iteration count is stored per row: raise `ITERATIONS` in `server/src/password.js` later and old rows still log in, and are re-hashed at their next login. It returns a fresh random token **once**; only its SHA-256 hash is stored.
+- Existing nickname: a session token must match (the creation token is a session too, valid 90 days), otherwise 403. XP is merged across devices: best XP per level, total never lower (`solved` column, JSON `{levelId: xp}`).
 - Old entries made before accounts have no password: they cannot log in, but their token may set one once by sending `password`.
 
 Responses:
@@ -103,19 +103,23 @@ Responses:
 
 ### POST /api/login
 
-Body `{ "nickname", "password" }`. Returns 200 `{ nickname, token, xp, level, stage, rank, position, solved }` with a **fresh session token** for this device (only its SHA-256 is stored; at most 5 sessions per player, the oldest falls out). The client then sets `xp = max(local, server)`, merges the solved levels and syncs its own solved levels back.
+Body `{ "nickname", "password" }`. Returns 200 `{ nickname, token, xp, level, stage, rank, position, solved }` with a **fresh session token** for this device (only its SHA-256 is stored; at most 5 sessions per player, the oldest falls out; a session is valid for 90 days from login, then the player logs in again). The client then sets `xp = max(local, server)`, merges the solved levels and syncs its own solved levels back.
 
 - Wrong password, unknown nickname and old entries without password all give the same answer: 403 `{ "error": "bad_login" }` after the same PBKDF2 work (no user enumeration by answer or timing). The hash is compared in constant time.
-- Limits: 5 failed tries per nickname per 10 minutes and 20 failed tries per client per 10 minutes (then 429 even with the right password until the window ends), plus 10 requests per minute per client. Successful logins do not count as failures. Known tradeoff: someone can lock a nickname's login for 10 minutes by guessing wrongly on purpose; the game keeps working with the session token already on the device.
+- Limits: 5 failed tries per nickname per 10 minutes, 20 failed tries per client per 10 minutes, and 20 failed tries per nickname per 24 hours which blocks that nickname's login for 1 hour (repeats while guessing goes on). While limited: 429, even with the right password. Plus 10 requests per minute per client. A failed login costs one batched D1 write for the three counters (plus the block marker when it triggers). Successful logins do not count as failures. Known tradeoff: someone can lock a nickname's login for 10 minutes by guessing wrongly on purpose; the game keeps working with the session token already on the device.
 - Passwords are never logged and never sent anywhere except this endpoint and the create call.
+
+### POST /api/logout
+
+Body `{ "token" }`. Deletes that session. Always 200 `{ "loggedOut": true }` (unknown tokens too, so it reveals nothing). The game has a "Log out" button in the ranking; the token is also dropped locally. A session that expired (or was ended) shows up as 403 `bad_token` on sync; the client then forgets it and the player logs in again.
 
 ### GET /api/nickname?name=Speedy
 
-Returns `{ "available": true }` or `{ "available": false, "reason": "nickname_taken" | "bad_nickname" | "nickname_blocked" }`. The game asks when the player leaves the nickname field, before the password. 30 requests per minute per client.
+Returns `{ "available": true }` or `{ "available": false, "reason": "nickname_taken" | "bad_nickname" | "nickname_blocked" }`. The game asks when the player leaves the nickname field, before the password. Honest note: this does reveal whether a name exists, also for names that are not in the top 50 of the public leaderboard. Sign-up (409 `nickname_taken`) reveals exactly the same, so the endpoint adds no new leak; it is limited to 20 requests per 10 minutes per client so the name list cannot be enumerated quickly. The names are pseudonyms, letters only, no personal data.
 
 ### DELETE /api/score
 
-Body `{ "nickname", "token" }` (creation or session token). Deletes the player's own entry and all sessions for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry". The nickname is free again afterwards.
+Body `{ "nickname", "token" }` (session token). Deletes the player's own entry and all sessions for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry". The nickname is free again afterwards.
 
 ### GET /api/leaderboard?limit=20
 
@@ -136,7 +140,7 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 - Server re-simulation of every action list (see above), server-side XP.
 - Passwords: PBKDF2-SHA256, 100000 iterations, per-player salt, constant-time compare, login lockout (see POST /api/login).
 - Per-player secret token (256-bit random), only its hash is stored, compared in constant time.
-- Rate limit in D1: 10 write requests per minute and 5 new nicknames per day per client (IPv6 grouped by /64 prefix, hashed); 30 POSTs per hour per nickname. Malformed requests are refused before any database access, and a blocked caller costs a read, not a write. Body limit 64 KB checked from `Content-Length` before reading, JSON content type required.
+- Rate limit in D1: 10 write requests per minute and 5 new nicknames per day per client (IPv6 grouped by /64 prefix, hashed); 30 POSTs per hour per nickname. Malformed requests are refused before any database access, and a blocked caller costs a read, not a write. Body limit 64 KB: checked from `Content-Length` when sent, and enforced by a capped reader that stops at the limit (also for chunked requests without the header), JSON content type required.
 - Retention: a daily cron trigger deletes entries that were not updated for 12 months and expired rate-limit rows.
 - Level list on the server is generated from `levels/index.json`; a test fails if they differ.
 
@@ -158,4 +162,8 @@ wrangler d1 execute robopy --remote --command "DELETE FROM scores WHERE nickname
 
 ## 9. Deploy: D1 migration
 
-Existing database (made before accounts): run `server/migrations/001_accounts.sql` once with `wrangler d1 execute robopy --remote --file=server/migrations/001_accounts.sql` (adds `password_hash`, `password_salt`, `solved` and the `sessions` table). New database: `server/schema.sql` already contains everything.
+Existing database (made before accounts): run once, in this order, `wrangler d1 execute robopy --remote --file=server/migrations/001_accounts.sql` (adds `password_hash`, `password_salt`, `solved`, the `sessions` table) and `--file=server/migrations/002_security.sql` (adds `password_iter`). New database: `server/schema.sql` already contains everything.
+
+## 10. Token storage
+
+The session token lives in `localStorage` (`robopy.progress`). That is a deliberate tradeoff: the game stays logged in after closing the tab. The page has no user-controlled HTML (nicknames are rendered with `textContent`, no third-party scripts), so the main way to lose a token is a shared browser. Mitigations: tokens expire after 90 days, "Log out" ends the session on the server, the password is never stored.

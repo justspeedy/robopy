@@ -3,7 +3,7 @@
 import { STAGES, petLevel, stageFor, xpForLevel } from "./pet.js";
 import { petSvg, rankSvg, STAGES as ART } from "./pet-art.js";
 import { nicknameError } from "./nickname.js";
-import { checkName, createAccount, deleteEntry, enabled, getBoard, login, nickErrorKey, submitScore } from "./leaderboard.js";
+import { checkName, createAccount, deleteEntry, enabled, getBoard, login, logout, nickErrorKey, submitScore } from "./leaderboard.js";
 
 const stageNo = (id) => Math.max(1, ART.findIndex((s) => s.id === id) + 1);
 const el = (tag, cls, text) => {
@@ -163,6 +163,12 @@ export function initPet(ctx) {
     if (!enabled() || !progress.nickname || !progress.token || !progress.solvedActions) return;
     const r = await submitScore(progress.nickname, progress.token, progress.solvedActions);
     progress.syncPending = !r.ok && r.error !== "bad_token";
+    // session expired or ended elsewhere: drop it so the player can log in again from the ranking
+    if (r.error === "bad_token") {
+      delete progress.nickname;
+      delete progress.token;
+      nickAsked = false;
+    }
     ctx.save();
   }
 
@@ -323,7 +329,7 @@ export function initPet(ctx) {
       const r = mode === "new" ? await createAccount(nick, pass, progress.solvedActions ?? {}) : await login(nick, pass);
       join.disabled = false;
       pw.value = ""; // the password lives only in this field, never in storage
-      if (!r.ok) return fail(nickErrorKey(r.error), ["bad_password", "bad_login", "bad_request", "rate_limited"].includes(r.error) ? pw : input);
+      if (!r.ok) return fail(nickErrorKey(r.error), ["bad_password", "weak_password", "bad_login", "bad_request", "rate_limited"].includes(r.error) ? pw : input);
       if (mode === "new") {
         progress.nickname = r.nickname ?? nick;
         progress.token = r.token;
@@ -476,7 +482,19 @@ export function initPet(ctx) {
           }
           wrap.append(msg);
         };
-        row.append(del);
+        const out = el("button", "b", tr("lb.logout"));
+        out.type = "button";
+        out.onclick = async () => {
+          out.disabled = true;
+          await logout(progress.token); // best effort: the token is dropped here either way
+          delete progress.nickname;
+          delete progress.token;
+          delete progress.syncPending;
+          ctx.save();
+          nickAsked = true;
+          d.close();
+        };
+        row.append(out, del);
       }
       wrap.append(row);
       return wrap;

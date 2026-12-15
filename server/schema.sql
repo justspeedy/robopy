@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS scores (
   updated_at INTEGER NOT NULL,
   password_hash TEXT,   -- PBKDF2-SHA256, NULL only for old rows made before accounts
   password_salt TEXT,
+  password_iter INTEGER, -- PBKDF2 iterations of this row (lets us raise the cost later)
   solved TEXT           -- JSON {levelId: xp}, merged from every device
 );
 

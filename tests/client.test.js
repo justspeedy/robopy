@@ -58,3 +58,13 @@ test("the dialog texts exist in German and English", async () => {
   assert.match(en.noRecovery, /no password recovery/i);
   assert.match(de.noRecovery, /keine Passwort-Wiederherstellung/);
 });
+
+test("logout call and weak password message", async () => {
+  let seen;
+  const spy = async (url, opts) => { seen = { url, opts }; return { ok: true, status: 200, json: async () => ({ loggedOut: true }) }; };
+  const { logout } = await import("../src/leaderboard.js");
+  assert.equal((await logout("tok", spy)).loggedOut, true);
+  assert.match(seen.url, /\/api\/logout$/);
+  assert.deepEqual(JSON.parse(seen.opts.body), { token: "tok" });
+  assert.equal(nickErrorKey("weak_password"), "nick.pwWeak");
+});
