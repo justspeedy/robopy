@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SDOJEdTDFczFh0GVAjfhytMmmQFmI2vlJ+XVUEQHh9M=' 'wasm-unsafe-eval' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://robopy-api.freeguardvpn-overlap710.workers.dev https://cdn.jsdelivr.net https://esm.sh; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>RoboPy</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="pet.css">
+  <link rel="stylesheet" href="apple.css">
   <script type="importmap">
   {
     "imports": {
@@ -88,6 +90,18 @@
       <ol id="hint-list"></ol>
     </section>
   </main>
+
+  <dialog id="reset-dlg" class="sheet" aria-labelledby="reset-dlg-title" aria-describedby="reset-dlg-text">
+    <div class="sheet-in">
+      <span class="sheet-ico" aria-hidden="true">↺</span>
+      <h2 id="reset-dlg-title" data-i18n="resetConfirm.title"></h2>
+      <p id="reset-dlg-text" data-i18n="resetConfirm.text"></p>
+      <div class="sheet-btns">
+        <button type="button" class="b" data-cancel data-i18n="resetConfirm.cancel"></button>
+        <button type="button" class="b danger" data-ok data-i18n="resetConfirm.ok"></button>
+      </div>
+    </div>
+  </dialog>
 
   <script type="module" src="src/main.js"></script>
 </body>

@@ -1,5 +1,7 @@
 // Runs the player's code in Pyodide. Commands drive a live JS robot (so sensors like wall_ahead() can answer) and are recorded; JS replays them.
 import { createRobot, MAX_ACTIONS } from "./engine.js";
+// SRI for the pinned pyodide.js (v0.27.7); bump together with CDN.
+const PYODIDE_SRI = "sha384-90so5tCKvl0xs9agU29IMKlAVzhfzFX7QO//YxQkRhJG58bBZrFN+2ZTRB026X5X";
 const CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 const MAX_TRACE_EVENTS = 50000;
 
@@ -53,10 +55,11 @@ def run_robot(code, names_json, sensors_json, max_actions, max_events, step, sen
 
 let run = null;
 
-function loadScript(src) {
+function loadScript(src, integrity) {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = src;
+    if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; }
     s.onload = resolve;
     s.onerror = () => reject(new Error(`cannot load ${src}`));
     document.head.append(s);
@@ -65,7 +68,7 @@ function loadScript(src) {
 
 export async function loadPython() {
   if (run) return;
-  await loadScript(`${CDN}pyodide.js`);
+  await loadScript(`${CDN}pyodide.js`, PYODIDE_SRI);
   const pyodide = await globalThis.loadPyodide({ indexURL: CDN });
   pyodide.runPython(PY);
   run = pyodide.globals.get("run_robot");

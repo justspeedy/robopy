@@ -105,7 +105,7 @@ const art = {
 
 export function petSvg(stage, { mood = 'idle', label, standalone = false } = {}) {
   const s = STAGES[stage - 1];
-  const name = label || s.en;
+  const name = String(label || s.en).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]);
   const style = standalone ? `<style>${STANDALONE_CSS}</style>` : '';
   return `<svg ${standalone ? 'xmlns="http://www.w3.org/2000/svg" ' : ''}class="pet pet-s${stage}${mood === 'happy' ? ' is-happy' : ''}" viewBox="0 0 200 200" role="img" aria-label="${name}">${style}` +
     `<ellipse class="pet-shadow" cx="100" cy="186" rx="${stage === 1 ? 52 : 56}" ry="7" fill="${C.ink}" opacity=".14"/>` +

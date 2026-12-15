@@ -453,5 +453,11 @@
     "done": "Dein Eintrag wurde aus der Rangliste gelöscht. Dein Pip und deine XP bleiben auf diesem Gerät. Du kannst jederzeit wieder mitmachen.",
     "ok": "OK",
     "fail": "Gerade nicht möglich. Versuch es später nochmal."
+  },
+  "resetConfirm": {
+    "title": "Bist du sicher?",
+    "text": "Dein Code geht zurück auf den Anfang des Levels und der Roboter startet neu.",
+    "cancel": "Abbrechen",
+    "ok": "Ja, zurücksetzen"
   }
 }

@@ -1,0 +1,79 @@
+/* Apple-style layer: loaded last, only overrides surfaces/motion. Game, pet art and logic untouched. */
+:root {
+  --hair: rgba(27, 27, 58, .16);
+  --soft: 0 1px 2px rgba(27,27,58,.08), 0 8px 24px -8px rgba(27,27,58,.18);
+  --soft-lift: 0 2px 4px rgba(27,27,58,.08), 0 16px 32px -10px rgba(27,27,58,.24);
+  --glass: rgba(255, 252, 245, .72);
+  --r: 24px;
+  --spring: cubic-bezier(.2, .9, .3, 1.15);
+}
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+main { padding-top: 0; }
+
+/* translucent top bar: content scrolls underneath */
+header { position: sticky; top: 0; z-index: 20; margin: 0 0 1rem; padding: .7rem 0; isolation: isolate; }
+header::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--hair); box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+}
+h1 { letter-spacing: -.025em; }
+.goal h2, .pdlg h2 { letter-spacing: -.02em; line-height: 1.12; }
+.logo-tile { border-radius: 14px; box-shadow: var(--soft); }
+
+/* surfaces: hairline instead of heavy outline, layered soft shadow, larger radius */
+.goal, .board, #editor, #status, .hint, .pet-card {
+  border-width: 1.5px; border-color: var(--hair); box-shadow: var(--soft); border-radius: var(--r);
+}
+.hint { border-style: solid; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+#status.win { border-color: var(--win); } #status.err, #status.wall { border-color: var(--err); }
+#editor:focus-within { outline: 3px solid color-mix(in srgb, var(--brand) 70%, transparent); outline-offset: 3px; }
+.goal .lvl { border-width: 0; box-shadow: inset 0 0 0 1px rgba(27,27,58,.18); }
+
+/* controls: respond on pointer-down, spring back on release */
+.pill, .b { border-width: 1.5px; border-color: var(--hair); box-shadow: var(--soft); transition: transform .5s var(--spring), box-shadow .3s ease-out, background-color .2s; will-change: transform; }
+.pill:hover, .b:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--soft-lift); }
+.pill:active, .b:active:not(:disabled), .b.pressed { transform: scale(.96); box-shadow: var(--soft); transition-duration: .08s; }
+.b.run { border-color: transparent; }
+.b.next { border-color: transparent; }
+.b.danger { background: var(--err); color: #fff; border-color: transparent; }
+:focus-visible { outline-width: 3px; }
+
+/* ---------- Reset confirmation sheet ---------- */
+dialog.sheet {
+  border: 1px solid rgba(255,255,255,.6); border-radius: 28px; padding: 0; color: var(--ink);
+  width: min(420px, calc(100vw - 1.6rem)); font: inherit;
+  background: rgba(255, 252, 245, .78); -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 0 0 1px var(--hair), 0 30px 60px -12px rgba(27,27,58,.4);
+  margin: auto; overflow: visible; opacity: 0;
+}
+dialog.sheet[open] { display: block; }
+dialog.sheet::backdrop { background: rgba(27, 27, 58, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: scrimIn .3s ease-out both; }
+dialog.sheet.is-closing::backdrop { animation: scrimOut .22s ease-in both; }
+@keyframes scrimIn { from { opacity: 0; } } @keyframes scrimOut { to { opacity: 0; } }
+.sheet-in { padding: 1.6rem 1.4rem 1.2rem; text-align: center; }
+.sheet-ico { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto .8rem; border-radius: 50%; background: #FFE3E0; color: var(--err); font-size: 1.6rem; line-height: 1; }
+.sheet h2 { margin: 0; font-size: 1.45rem; font-weight: 700; }
+.sheet p { margin: .45rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+.sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.3rem; }
+.sheet-btns .b { width: 100%; justify-content: center; }
+@media (max-width: 480px) {
+  dialog.sheet { margin: auto auto .8rem; }
+  .sheet-btns { grid-template-columns: 1fr; } .sheet-btns .b.danger { order: -1; }
+}
+
+/* fallbacks */
+@media (prefers-reduced-transparency: reduce) {
+  header::before, .hint { background: #FFFCF5; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.sheet { background: #FFFCF5; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.sheet::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(27,27,58,.6); }
+}
+@media (prefers-contrast: more) {
+  .goal, .board, #editor, #status, .hint, .pet-card, .pill, .b { border-color: var(--ink); border-width: 2px; }
+  dialog.sheet { border: 2px solid var(--ink); background: #fff; }
+  .sheet p { color: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill, .b { transition: background-color .15s, box-shadow .15s; }
+  .pill:active, .b:active:not(:disabled), .b.pressed { transform: none; filter: brightness(.94); }
+}
