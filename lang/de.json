@@ -121,13 +121,15 @@
       "baby": "Baby-Pip",
       "kid": "Junger Pip",
       "teen": "Teenie-Pip",
-      "legend": "Legendärer Pip"
+      "legend": "Legendärer Pip",
+      "master": "Meister-Pip"
     },
     "rank": {
       "bronze": "Bronze",
       "silver": "Silber",
       "gold": "Gold",
-      "diamond": "Diamant"
+      "diamond": "Diamant",
+      "master": "Meister"
     },
     "noRank": "Noch kein Rang",
     "lv": "Lv {n}",
@@ -157,6 +159,10 @@
       "legend": [
         "Legendärer Pip!",
         "Krone auf, Flügel raus. Rang: Diamant."
+      ],
+      "master": [
+        "Meister-Pip!",
+        "Goldene Flügel und ein Umhang voller Sterne. Rang: Meister."
       ]
     }
   },

@@ -8,6 +8,7 @@ export const STAGES = [
   { id: "kid", level: 4, rank: "silver" },
   { id: "teen", level: 5, rank: "gold" },
   { id: "legend", level: 7, rank: "diamond" },
+  { id: "master", level: 11, rank: "master" },
 ];
 
 export const MAX_PENALTY_RUNS = 5; // failed runs beyond this cost nothing more (max -10 XP)

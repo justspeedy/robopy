@@ -1,4 +1,4 @@
-// RoboPy pet "Pip": 5 evolution stages as inline SVG strings. Flat vector, 200x200 viewBox.
+// RoboPy pet "Pip": 6 evolution stages as inline SVG strings. Flat vector, 200x200 viewBox.
 // Usage: el.innerHTML = petSvg(3, { mood: 'idle' | 'happy', label: 'Kid Pip' })
 // Animation hooks (see pet.css): .pet-hop (hop), .pet-body (bob), .eyes (blink), .eyes-happy, .wing-flap, .aura-ring, .twinkle
 export const C = { ink: '#1B1B3A', mint: '#2FD9B5', sun: '#FFC93C', brand: '#5B3DF5', cream: '#FFF8EC', pink: '#FF9DB5' };
@@ -8,6 +8,7 @@ export const STAGES = [
   { n: 3, id: 'kid',    minLevel: 4,  en: 'Kid Pip',     de: 'Junger Pip' },
   { n: 4, id: 'teen',   minLevel: 5,  en: 'Teen Pip',    de: 'Teenie-Pip' },
   { n: 5, id: 'legend', minLevel: 7, en: 'Legend Pip',  de: 'Legendärer Pip' },
+  { n: 6, id: 'master', minLevel: 11, en: 'Master Pip',  de: 'Meister-Pip' },
 ];
 const ST = `stroke="${C.ink}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
 const NO = 'stroke="none"';
@@ -23,8 +24,8 @@ const star = (cx, cy, R, r, fill, sw = 3) => {
   return `<polygon points="${p.join(' ')}" fill="${fill}" stroke-width="${sw}"/>`;
 };
 const sparkle = (x, y, s = 1, delay = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="twinkle" style="animation-delay:${delay}s" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="${C.sun}" stroke-width="3"/></g>`;
-const wing = (d, lines, size) => `<g class="wing wing-l"><g class="wing-flap"><path d="${d}" fill="${C.brand}"/><path d="${lines}" fill="none" stroke-width="3" opacity=".55"/></g></g>` +
-  `<g class="wing wing-r" transform="translate(200 0) scale(-1 1)"><g class="wing-flap"><path d="${d}" fill="${C.brand}"/><path d="${lines}" fill="none" stroke-width="3" opacity=".55"/></g></g>`;
+const wing = (d, lines, size, fill = C.brand) => `<g class="wing wing-l"><g class="wing-flap"><path d="${d}" fill="${fill}"/><path d="${lines}" fill="none" stroke-width="3" opacity=".55"/></g></g>` +
+  `<g class="wing wing-r" transform="translate(200 0) scale(-1 1)"><g class="wing-flap"><path d="${d}" fill="${fill}"/><path d="${lines}" fill="none" stroke-width="3" opacity=".55"/></g></g>`;
 
 const art = {
   1: () => `
@@ -80,6 +81,26 @@ const art = {
     <path d="M72 72 L90 77 M128 72 L110 77" fill="none" stroke-width="4"/>
     <path d="M88 102 Q100 118 112 102 Z" fill="${C.ink}" stroke-width="4"/>
     ${sparkle(22, 150, 1.1, 0)}${sparkle(178, 54, .9, .6)}${sparkle(170, 164, .8, 1.2)}${sparkle(34, 40, .7, 1.8)}`,
+  6: () => `
+    <circle cx="100" cy="100" r="92" fill="#DDD5FF" opacity=".75" ${NO}/>
+    <circle class="aura-ring" cx="100" cy="100" r="92" fill="none" stroke="${C.sun}" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round"/>
+    <circle class="aura-ring rev" cx="100" cy="100" r="80" fill="none" stroke="${C.brand}" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round"/>
+    ${wing('M70 122 C16 128 -2 84 8 28 C28 40 42 50 54 64 C56 44 62 28 72 16 C76 42 80 66 84 90 Z', 'M70 108 L20 52 M72 110 L58 62', 1, C.sun)}
+    <path d="M64 112 C40 144 36 168 44 184 Q100 193 156 184 C164 168 160 144 136 112 Z" fill="${C.brand}"/>
+    <g ${NO} fill="${C.sun}"><circle cx="58" cy="160" r="3.5"/><circle cx="148" cy="150" r="3.5"/><circle cx="52" cy="178" r="2.5"/><circle cx="154" cy="174" r="3"/></g>
+    ${tube('M142 168 C192 180 202 122 174 100', 13)}<polygon points="162,98 192,86 182,116" fill="${C.sun}" stroke-width="4"/>
+    ${el(80, 182, 18, 9, C.mint)}${el(120, 182, 18, 9, C.mint)}
+    ${el(55, 140, 10, 16, C.mint, 'transform="rotate(20 55 140)"')}${el(145, 140, 10, 16, C.mint, 'transform="rotate(-20 145 140)"')}
+    ${el(100, 140, 46, 44, C.mint)}${el(100, 154, 28, 26, C.cream, NO)}${star(100, 154, 15, 7, C.brand)}
+    <path d="M70 62 C54 52 52 30 62 18 C64 38 76 48 86 52 Z" fill="${C.sun}"/><path d="M130 62 C146 52 148 30 138 18 C136 38 124 48 114 52 Z" fill="${C.sun}"/>
+    ${el(100, 84, 46, 38, C.mint)}${shine(76, 70, 8, 13, 35)}
+    <path d="M86 56 L100 46 L114 56 L100 68 Z" fill="${C.sun}" stroke-width="4"/><circle cx="100" cy="57" r="4" fill="${C.brand}" stroke-width="2.5"/>
+    <ellipse cx="100" cy="14" rx="28" ry="7" fill="none" stroke="${C.ink}" stroke-width="12"/><ellipse class="halo" cx="100" cy="14" rx="28" ry="7" fill="none" stroke="${C.sun}" stroke-width="5"/>
+    ${cheeks(64, 136, 100)}${eyes([82, 118], 88, 7)}
+    <path d="M72 76 L90 79 M128 76 L110 79" fill="none" stroke-width="4"/>
+    <path d="M89 103 Q100 113 111 103" fill="none" stroke-width="4"/>
+    <g class="buddy"><rect x="8" y="148" width="30" height="26" rx="9" fill="${C.brand}" stroke-width="4"/><rect x="14" y="154" width="18" height="12" rx="5" fill="#fff" stroke="none"/><circle cx="20" cy="160" r="2.2" fill="${C.ink}" stroke="none"/><circle cx="27" cy="160" r="2.2" fill="${C.ink}" stroke="none"/><path d="M23 148 V141" fill="none" stroke-width="3"/><circle cx="23" cy="139" r="3.5" fill="${C.sun}" stroke-width="2.5"/></g>
+    ${sparkle(178, 40, .9, .4)}${sparkle(176, 170, .8, 1.1)}${sparkle(30, 100, .7, 1.7)}`,
 };
 
 export function petSvg(stage, { mood = 'idle', label, standalone = false } = {}) {
@@ -97,6 +118,7 @@ export const RANKS = [
   { id: 'silver',  minLevel: 4, en: 'Silver',  de: 'Silber',  fill: '#D5DAE8' },
   { id: 'gold',    minLevel: 5, en: 'Gold',    de: 'Gold',   fill: '#FFC93C' },
   { id: 'diamond', minLevel: 7, en: 'Diamond', de: 'Diamant', fill: '#8FE3FF' },
+  { id: 'master',  minLevel: 11, en: 'Master',  de: 'Meister', fill: '#C9B8FF' },
 ];
 // rank follows the pet level (same thresholds as the stages, egg = no badge)
 export const rankFor = level => [...RANKS].reverse().find(r => level >= r.minLevel) || null;
@@ -109,6 +131,7 @@ export function rankSvg(id, { size = 64 } = {}) {
     silver: `<polygon points="32,6 55,19 55,45 32,58 9,45 9,19" fill="${r.fill}" ${S}/>${chev(2)}`,
     gold: `<path d="M32 5 L55 13 V34 C55 46 44 55 32 60 C20 55 9 46 9 34 V13 Z" fill="${r.fill}" ${S}/>${chev(3)}`,
     diamond: `<polygon points="18,10 46,10 58,26 32,58 6,26" fill="${r.fill}" ${S}/><path d="M6 26 H58 M18 10 L24 26 L32 58 L40 26 L46 10 M24 26 L32 10 L40 26" fill="none" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    master: `<polygon points="32.0,3.0 40.4,11.7 52.5,11.5 52.3,23.6 61.0,32.0 52.3,40.4 52.5,52.5 40.4,52.3 32.0,61.0 23.6,52.3 11.5,52.5 11.7,40.4 3.0,32.0 11.7,23.6 11.5,11.5 23.6,11.7" fill="${r.fill}" ${S}/><path d="M19 41 L21 26 L27 33 L32 23 L37 33 L43 26 L45 41 Z" fill="${C.sun}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`,
   }[id];
   return `<svg xmlns="http://www.w3.org/2000/svg" class="rank rank-${id}" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${r.en}">${shape}</svg>`;
 }
@@ -121,6 +144,9 @@ export const STANDALONE_CSS = `
 .wing-flap{transform-box:fill-box;transform-origin:85% 85%;animation:pet-flap 2.4s ease-in-out infinite}
 .aura-ring{transform-box:fill-box;transform-origin:center;animation:pet-spin 30s linear infinite}
 .twinkle{transform-box:fill-box;transform-origin:center;animation:pet-twinkle 2.4s ease-in-out infinite}
+.aura-ring.rev{animation-direction:reverse;animation-duration:22s}
+.buddy{transform-box:fill-box;transform-origin:50% 100%;animation:pet-bob 2.6s ease-in-out .4s infinite}
+.halo{transform-box:fill-box;transform-origin:center;animation:pet-twinkle 3.6s ease-in-out infinite}
 @keyframes pet-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) scale(1.015,.985)}}
 @keyframes pet-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes pet-flap{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
