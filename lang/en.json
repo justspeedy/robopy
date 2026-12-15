@@ -453,5 +453,11 @@
     "done": "Your entry was deleted from the leaderboard. Your pet and XP stay on this device. You can join again any time.",
     "ok": "OK",
     "fail": "Could not delete right now. Try again later."
+  },
+  "resetConfirm": {
+    "title": "Are you sure?",
+    "text": "Your code goes back to the start of this level and the robot starts over.",
+    "cancel": "Cancel",
+    "ok": "Yes, reset"
   }
 }

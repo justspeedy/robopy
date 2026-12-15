@@ -9,6 +9,7 @@ import { friendlyError } from "./errors.js";
 import { LANGS, t, loadLang } from "./i18n.js";
 import { loadPython, runCode } from "./pyrunner.js";
 import { initPet } from "./petui.js";
+import { initSheet } from "./sheet.js";
 import { xpForSolve, baseXp } from "./pet.js";
 
 const CELL = 96; // logical px of one board cell
@@ -599,10 +600,15 @@ async function main() {
   await openLevel(Math.min(progress.current ?? 0, state.ids.length - 1));
 
   $("run").onclick = run;
-  $("reset").onclick = () => {
-    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
-    resetBoard();
-  };
+  // Reset asks first (sheet); only a confirmation runs the original reset.
+  initSheet({
+    dialog: $("reset-dlg"),
+    trigger: $("reset"),
+    onConfirm: () => {
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
+      resetBoard();
+    },
+  });
   $("hint").onclick = () => {
     state.hints = Math.min(3, state.hints + 1);
     progress.hints = { ...progress.hints, [state.level.id]: state.hints };
