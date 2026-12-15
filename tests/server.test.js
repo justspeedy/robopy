@@ -32,8 +32,9 @@ function makeDb() {
 
 const env = () => ({ DB: makeDb(), SALT: "test-salt", ALLOWED_ORIGINS: "https://robopy.pages.dev" });
 let t0 = 1_800_000_000_000;
-async function post(e, body, { ip = "1.1.1.1", now = (t0 += 1000), raw } = {}) {
-  const req = new Request("https://api.test/api/score", { method: "POST", headers: { "CF-Connecting-IP": ip, Origin: "https://robopy.pages.dev" }, body: raw ?? JSON.stringify(body) });
+async function post(e, body, { ip = "1.1.1.1", now = (t0 += 1000), raw, headers = {} } = {}) {
+  const text = raw ?? JSON.stringify(body);
+  const req = new Request("https://api.test/api/score", { method: "POST", headers: { "CF-Connecting-IP": ip, Origin: "https://robopy.pages.dev", "Content-Type": "application/json", "Content-Length": String(text.length), ...headers }, body: text });
   const res = await worker.fetch(req, e, {}, now);
   return { status: res.status, body: await res.json(), headers: res.headers };
 }
@@ -92,7 +93,7 @@ test("nobody can overwrite another nickname; nickname is unique case-insensitive
 });
 
 async function del(e, body, now = (t0 += 1000), ip = "9.9.9.9") {
-  const res = await worker.fetch(new Request("https://api.test/api/score", { method: "DELETE", headers: { "CF-Connecting-IP": ip }, body: JSON.stringify(body) }), e, {}, now);
+  const res = await worker.fetch(new Request("https://api.test/api/score", { method: "DELETE", headers: { "CF-Connecting-IP": ip, "Content-Type": "application/json", "Content-Length": String(JSON.stringify(body).length) }, body: JSON.stringify(body) }), e, {}, now);
   return { status: res.status, body: await res.json() };
 }
 
@@ -126,7 +127,10 @@ test("cheats and bad input are rejected", async () => {
   assert.equal((await post(e, { nickname: "sh1t", solved: sols })).body.error, "nickname_blocked");
   assert.equal((await post(e, { nickname: "a b", solved: sols })).body.error, "bad_nickname");
   assert.equal((await post(e, null, { raw: "{nope" })).body.error, "bad_request");
-  assert.equal((await post(e, null, { raw: " ".repeat(70_000) })).status, 413);
+  assert.equal((await post(e, null, { raw: " ".repeat(70_000), headers: { "Content-Length": "70000" } })).status, 413);
+  // the announced size is checked before the body is read; a missing size is refused too
+  assert.equal((await post(e, { nickname: "Cheater", solved: {} }, { headers: { "Content-Length": "999999" } })).status, 413);
+  assert.equal((await post(e, null, { raw: "{}", headers: { "Content-Type": "text/plain" } })).status, 415);
   assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 0);
 });
 

@@ -52,6 +52,10 @@ async function position(db, xp, updatedAt) {
 
 // Reads the JSON body. Returns the parsed value, or a ready error Response.
 async function readJson(req, env) {
+  if (!(req.headers.get("Content-Type") ?? "").startsWith("application/json")) return reply(req, env, 415, { error: "bad_request" });
+  // check the announced size before reading anything into memory
+  const length = Number(req.headers.get("Content-Length"));
+  if (!(length >= 0) || length > MAX_BODY) return reply(req, env, 413, { error: "too_large" });
   const text = await req.text();
   if (text.length > MAX_BODY) return reply(req, env, 413, { error: "too_large" });
   try {
