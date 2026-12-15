@@ -389,7 +389,7 @@ async function headShake() {
 async function celebrate(reward) {
   const token = state.token;
   const winStatus = () => {
-    const s = reward && pet.statusFor(reward.gain, reward.oldXp, reward.newXp);
+    const s = reward && pet.statusFor(reward.gain, reward.oldXp, reward.newXp, reward.failed);
     s ? setStatus(s.key, s.params, "win") : setStatus("status.win", {}, "win");
   };
   if (reduced.matches) {
@@ -458,6 +458,14 @@ function resetBoard() {
   startIdle();
 }
 
+// A Run that ends without a win counts against the first-solve XP (stored, so a reload keeps it).
+function countFailed() {
+  const id = state.level.id;
+  if (progress.xpAwarded?.[id]) return;
+  progress.attempts = { ...progress.attempts, [id]: Math.min(1000, (progress.attempts?.[id] ?? 0) + 1) };
+  saveProgress();
+}
+
 async function run() {
   if (state.running) return;
   resetBoard();
@@ -482,6 +490,7 @@ async function run() {
   $("run").disabled = false;
   mark(null);
   $("line-info").textContent = "";
+  if (result.status !== "win" || error) countFailed();
   if (result.status === "wall") return setStatus("status.wall", {}, "wall");
   if (error) {
     const f = friendlyError(error, state.level.commands);
@@ -495,12 +504,17 @@ async function run() {
     let reward = null;
     if (!progress.xpAwarded?.[id]) {
       // first solve only: replays give 0 XP. Keep the winning actions so the server can re-play them.
-      const gain = xpForSolve(state.hints);
+      const failed = progress.attempts?.[id] ?? 0;
+      const gain = xpForSolve(state.hints, failed);
       const oldXp = progress.xp ?? 0;
       progress.xp = oldXp + gain;
       progress.xpAwarded = { ...progress.xpAwarded, [id]: gain };
-      progress.solvedActions = { ...progress.solvedActions, [id]: { actions: actions.map((a) => a.cmd), hints: state.hints } };
-      reward = { gain, oldXp, newXp: progress.xp };
+      progress.solvedActions = { ...progress.solvedActions, [id]: { actions: actions.map((a) => a.cmd), hints: state.hints, attempts: failed } };
+      reward = { gain, oldXp, newXp: progress.xp, failed };
+    }
+    if (progress.attempts?.[id] !== undefined) {
+      const { [id]: _gone, ...rest } = progress.attempts;
+      progress.attempts = rest; // solved: the counter is done
     }
     saveProgress();
     if (reward) pet.sync();

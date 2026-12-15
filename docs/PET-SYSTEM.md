@@ -5,7 +5,7 @@ Status: draft for implementation. One source of truth for the client, the server
 ## 1. XP rules
 
 - A level gives XP **only the first time it is solved**. Replays give 0 XP.
-- XP for the first solve = `max(5, 30 - 10 * hints)`, where `hints` = hints opened for that level at the moment of the first solve (0 to 3).
+- XP for the first solve = `max(5, 30 - 10 * hints - 2 * min(failedRuns, 5))`, in `xpForSolve(hints, failedRuns = 0)` (`src/pet.js`, shared by client and server). `hints` = hints opened for that level at the first solve (0 to 3). `failedRuns` = Runs of that level that ended without reaching the goal (wall bump, stopped short, Python error) before the first win. A first-try win has 0 failed runs and keeps full XP. The attempt penalty is at most 10 XP (5 failed runs or more); the floor stays 5.
 - Total XP = sum over solved levels. XP never decreases. The leaderboard sorts by total XP.
 
 | Hints used | XP for the level |
@@ -15,14 +15,16 @@ Status: draft for implementation. One source of truth for the client, the server
 | 2 | 10 |
 | 3 | 5 (floor, so even a level solved with all hints still counts) |
 
-Max XP: 180 with the current 6 levels, 450 with 15 levels (all without hints).
+With failed runs subtract 2 per failed run (max 10): 0 hints gives 30 / 28 / 26 / 24 / 22 / 20 for 0 to 5+ failed runs; 1 hint gives 20 down to 10; 2 hints give 10 down to 5 (floor); 3 hints always 5.
+
+Max XP: 180 with the current 6 levels, 450 with 15 levels (all first try, no hints). A level that always takes 5 or more tries (no hints) gives 20, so the worst no-hint case is two thirds of the max (120 / 300).
 
 ## 2. Pet levels, stages and rank badges
 
 **Pet level.** XP needed to go from level `n` to `n+1` = `30 + 15 * (n - 1)`. Every level-up costs more than the one before. The pet starts at level 1 with 0 XP.
 Total XP needed to reach level `L` = `15 * (L - 1) * (L + 2) / 2` (always a whole number). No hard cap: the formula just keeps going, the UI shows "Lv N".
 
-| Pet level | XP to next level | Total XP to reach it | Clean levels (30 XP each) |
+| Pet level | XP to next level | Total XP to reach it | Clean levels (30 XP each; at 20 XP per level multiply by 1.5) |
 |---|---|---|---|
 | 1 | 30 | 0 | 0 |
 | 2 | 45 | 30 | 1 |
@@ -50,7 +52,7 @@ Total XP needed to reach level `L` = `15 * (L - 1) * (L + 2) / 2` (always a whol
 | teen | 5 | 210 | gold | 7 clean levels |
 | legend | 7 | 405 | diamond | 13.5 of 15 clean levels, so about all of them (max is 450 XP) |
 
-Check: a player with 15 levels and hint penalties of at most 45 XP in total (for example four levels with one hint) still reaches legend; with 3 hints on a few levels it gets hard, which is the point.
+Check: a player with 15 levels and hint and attempt penalties of at most 45 XP in total (for example four levels with one hint) still reaches legend; with 3 hints on a few levels it gets hard, which is the point.
 
 Events: **level-up** fires when the pet level rises after a win; **evolution** fires when the stage changes (always together with a level-up). Both play inside `celebrate()` (with reduced motion: text only).
 
@@ -83,7 +85,7 @@ Request:
 
 - `actions`: only command names, at most 500 per level, only commands the level allows.
 - The Worker re-simulates every list with the same `src/engine.js` against the level JSON. Only verified wins count.
-- XP is computed on the server from verified levels and the `hints` value (0 to 3, clamped). The client XP is never sent or trusted. `hints` cannot be verified (a cheater can claim 0 hints), which is accepted.
+- XP is computed on the server from verified levels the `hints` value (0 to 3) and the `attempts` value (integer 0 to 1000, missing = 0 for older clients; counted at most 5 in the formula). The client XP is never sent or trusted. `hints` and `attempts` cannot be verified (a cheater can claim 0), which is accepted. The client counts failed runs per level in `localStorage` (`progress.attempts`, survives a reload, removed once the level is solved) and sends it as `attempts` inside each `solved` entry, e.g. `{ "actions": [...], "hints": 1, "attempts": 2 }`. XP already awarded never changes: the merge keeps the best XP per level.
 - New nickname: needs a `password` (10 to 128 characters, else 400 `bad_password`). Passwords that are too common are refused with 400 `weak_password`: a bundled list of about 10,000 common passwords (SecLists 10k + German kid words, `server/src/common-passwords.js`, ~70 KB), also when digits or symbols are added at the end (`fussball2015!`), plus all-digit and one-repeated-character passwords. Passphrases such as three random words pass. The Worker hashes it with PBKDF2-SHA256 (WebCrypto, 100000 iterations, 16 random salt bytes per player) and stores `password_hash`, `password_salt` and `password_iter`. The iteration count is stored per row: raise `ITERATIONS` in `server/src/password.js` later and old rows still log in, and are re-hashed at their next login. It returns a fresh random token **once**; only its SHA-256 hash is stored.
 - Existing nickname: a session token must match (the creation token is a session too, valid 90 days), otherwise 403. XP is merged across devices: best XP per level, total never lower (`solved` column, JSON `{levelId: xp}`).
 - Old entries made before accounts have no password: they cannot log in, but their token may set one once by sending `password`.

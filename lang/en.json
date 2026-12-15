@@ -39,12 +39,13 @@
   },
   "line": "Running line {n}",
   "status": {
-    "ready": "Write your code and press Run.",
+    "ready": "Write your code and press Run. First try = full XP.",
     "running": "Running...",
     "win": "You made it! The robot is on the goal.",
     "short": "The robot stopped before the goal. Change your code and try again.",
     "wall": "Ouch, the robot ran into a wall. Check your commands.",
     "winGain": "You made it! Pip gained {n} XP. {left} XP to level {next}.",
+    "winGainPen": "You made it! Pip gained {n} XP ({p} less for {f} failed runs). {left} XP to level {next}.",
     "winLevel": "You made it! Level up! Pip is now level {n}.",
     "winEvo": "You made it! {title} {text}"
   },
