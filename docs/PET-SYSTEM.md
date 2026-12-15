@@ -51,6 +51,7 @@ Total XP needed to reach level `L` = `15 * (L - 1) * (L + 2) / 2` (always a whol
 | kid | 4 | 135 | silver | all 6 current levels clean (180 XP) |
 | teen | 5 | 210 | gold | 7 clean levels |
 | legend | 7 | 405 | diamond | 13.5 of 15 clean levels, so about all of them (max is 450 XP) |
+| master | 11 | 975 | master | long-term goal: reachable with the 30-level game (see level XP tiers); art by the Web Designer, `src/pet-art.js` |
 
 Check: a player with 15 levels and hint and attempt penalties of at most 45 XP in total (for example four levels with one hint) still reaches legend; with 3 hints on a few levels it gets hard, which is the point.
 

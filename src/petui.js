@@ -49,6 +49,7 @@ export function initPet(ctx) {
       card.querySelector(".pet-art").innerHTML = petSvg(stageNo(st.id), { label: name });
       shownStage = st.id;
     } else card.querySelector(".pet-art svg")?.setAttribute("aria-label", name);
+    card.classList.toggle("is-master", st.id === "master");
     card.querySelector("#pet-name").textContent = name;
     card.querySelector(".lvpill").textContent = tr("pet.lv", { n: L });
     const chip = card.querySelector(".rank-chip");
@@ -135,7 +136,7 @@ export function initPet(ctx) {
       evo.addEventListener("close", () => ctx.focusAfter()?.focus());
     }
     const toNo = stageNo(toId);
-    evo.className = "pdlg evo";
+    evo.className = toId === "master" ? "pdlg evo master" : "pdlg evo";
     evo.querySelector(".evo-old").innerHTML = petSvg(toNo - 1, { label: "" }).replace('class="pet', 'class="pet wobble');
     evo.querySelector(".evo-new").innerHTML = petSvg(toNo, { mood: "happy", label: tr(`pet.stage.${toId}`) });
     evo.querySelector("#evo-t").textContent = tr(`pet.evo.${toId}.0`);
@@ -154,11 +155,14 @@ export function initPet(ctx) {
     evo.querySelector("#evo-ok").focus();
     if (ctx.reduced.matches) return;
     const f = fire({ canvas: evo.querySelector(".evo-confetti") });
-    const colors = ["#2FD9B5", "#FFC93C", "#5B3DF5"];
+    const master = toId === "master";
+    const colors = master ? ["#2FD9B5", "#FFC93C", "#5B3DF5", "#DDD5FF"] : ["#2FD9B5", "#FFC93C", "#5B3DF5"];
+    const n = master ? 80 : 70;
     setTimeout(() => {
-      f({ particleCount: 70, angle: 60, spread: 70, origin: { x: 0, y: 0.8 }, colors });
-      f({ particleCount: 70, angle: 120, spread: 70, origin: { x: 1, y: 0.8 }, colors });
+      f({ particleCount: n, angle: 60, spread: 70, origin: { x: 0, y: 0.8 }, colors });
+      f({ particleCount: n, angle: 120, spread: 70, origin: { x: 1, y: 0.8 }, colors });
       if (toId === "legend") setTimeout(() => f({ particleCount: 160, spread: 120, origin: { y: 0.5 }, colors, scalar: 1.2 }), 500);
+      if (master) setTimeout(() => f({ particleCount: 220, spread: 130, origin: { y: 0.5 }, colors, scalar: 1.2 }), 500);
     }, 1050);
   }
 
@@ -438,7 +442,7 @@ export function initPet(ctx) {
         row.cells[3].className = "lvcell";
         const rc = row.insertCell();
         const rk = el("span", "rk");
-        if (e.rank && ["bronze", "silver", "gold", "diamond"].includes(e.rank)) {
+        if (e.rank && ["bronze", "silver", "gold", "diamond", "master"].includes(e.rank)) {
           rk.insertAdjacentHTML("beforeend", rankSvg(e.rank, { size: 28 }));
           rk.append(el("span", "rk-t", tr(`pet.rank.${e.rank}`)));
         } else rk.append(el("span", "rk-t", "–"));

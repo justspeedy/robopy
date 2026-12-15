@@ -121,13 +121,15 @@
       "baby": "Baby Pip",
       "kid": "Kid Pip",
       "teen": "Teen Pip",
-      "legend": "Legend Pip"
+      "legend": "Legend Pip",
+      "master": "Master Pip"
     },
     "rank": {
       "bronze": "Bronze",
       "silver": "Silver",
       "gold": "Gold",
-      "diamond": "Diamond"
+      "diamond": "Diamond",
+      "master": "Master"
     },
     "noRank": "No rank yet",
     "lv": "Lv {n}",
@@ -157,6 +159,10 @@
       "legend": [
         "Legend Pip!",
         "Crown on, wings out. Rank: Diamond."
+      ],
+      "master": [
+        "Master Pip!",
+        "Golden wings and a cape full of stars. Rank: Master."
       ]
     }
   },
