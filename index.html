@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SDOJEdTDFczFh0GVAjfhytMmmQFmI2vlJ+XVUEQHh9M=' 'wasm-unsafe-eval' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://robopy-api.freeguardvpn-overlap710.workers.dev https://cdn.jsdelivr.net https://esm.sh; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0E0E1F">
+  <script src="src/theme.js"></script>
   <title>RoboPy</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="pet.css">
   <link rel="stylesheet" href="apple.css">
+  <link rel="stylesheet" href="dark.css">
   <script type="importmap">
   {
     "imports": {
@@ -42,7 +46,8 @@
       </div>
       <div class="hbtns">
         <button id="rank" class="pill rank-btn" type="button" hidden><svg class="trophy" viewBox="0 0 24 24" aria-hidden="true" fill="#FFC93C" stroke="#1B1B3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H3c0 4 1.5 5.5 4 6M17 5h4c0 4-1.5 5.5-4 6" fill="none"/><path d="M12 14v4M8 21h8M9 18h6v3H9z"/></svg><span class="txt"></span></button>
-        <button id="lang" class="pill" type="button"></button>
+        <button id="theme" class="pill icon-btn" type="button" aria-pressed="true"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+        <select id="lang" class="pill" aria-label="Language"></select>
       </div>
     </header>
 

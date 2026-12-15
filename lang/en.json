@@ -22,7 +22,8 @@
     "hint": "Hint ({n}/3)",
     "hintDone": "No more hints",
     "next": "Next level",
-    "lang": "Deutsch"
+    "lang": "Deutsch",
+    "langLabel": "Language"
   },
   "canvas": {
     "label": "Robot at column {x}, row {y}, looking {dir}. Goal at column {gx}, row {gy}."
@@ -459,5 +460,9 @@
     "text": "Your code goes back to the start of this level and the robot starts over.",
     "cancel": "Cancel",
     "ok": "Yes, reset"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
   }
 }

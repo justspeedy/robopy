@@ -6,7 +6,7 @@ import { Decoration, keymap } from "@codemirror/view";
 import { StateEffect, StateField, Prec } from "@codemirror/state";
 import { DIRS, parseLevel, simulate } from "./engine.js";
 import { friendlyError } from "./errors.js";
-import { LANGS, t, loadLang } from "./i18n.js";
+import { LANGS, LANG_NAMES, FALLBACK, t, loadLang, mergeLang } from "./i18n.js";
 import { loadPython, runCode } from "./pyrunner.js";
 import { initPet } from "./petui.js";
 import { initSheet } from "./sheet.js";
@@ -18,7 +18,7 @@ const S = CELL / 88; // the mockup was drawn at about 88px per cell
 const STEP_MS = 450;
 const STORE = "robopy.progress";
 const FWD = [[1, 0], [0, -1], [-1, 0], [0, 1]]; // same order as engine DIRS
-const COLORS = { ink: "#1B1B3A", brand: "#5B3DF5", sun: "#FFC93C", mint: "#2FD9B5", win: "#0B6B57", err: "#B3261E" };
+const COLORS = { ink: "#1B1B3A", brand: "#5B3DF5", sun: "#5CC8FF", mint: "#2FD9B5", win: "#0B6B57", err: "#B3261E" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -84,11 +84,31 @@ function applyTexts() {
   $("run").textContent = tr("btn.run");
   $("reset").textContent = tr("btn.reset");
   $("next").textContent = tr("btn.next");
-  $("lang").textContent = tr("btn.lang");
+  $("lang").value = state.lang;
+  $("lang").setAttribute("aria-label", tr("btn.langLabel"));
+  setThemeUi();
   $("editor-label").textContent = tr("editor.label");
   if (state.status) $("status-text").textContent = tr(state.status.key, state.status.params);
   updateHintUi();
   describeBoard();
+}
+
+// ---- theme (dark default, choice kept in localStorage; src/theme.js sets it before first paint) ----
+function setThemeUi() {
+  const dark = document.documentElement.dataset.theme !== "light";
+  const b = $("theme");
+  b.setAttribute("aria-label", tr(dark ? "theme.toLight" : "theme.toDark"));
+  b.title = tr(dark ? "theme.toLight" : "theme.toDark");
+  b.setAttribute("aria-pressed", String(dark));
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("robopy.theme", next); } catch { /* private mode: the choice just lasts this visit */ }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0E0E1F" : "#FFF8EC");
+  setThemeUi();
+  buildStatic();
+  render();
 }
 
 function updateHintUi() {
@@ -135,6 +155,10 @@ function rr(ctx, x, y, w, h, r) {
   ctx.roundRect(x, y, w, h, r);
 }
 
+const isDark = () => document.documentElement.dataset.theme !== "light";
+// Dark theme: block colors are inverted (light walls, dark floor); outlines turn light so shapes stay readable on dark tiles.
+const edge = () => (isDark() ? "#F2F0FF" : COLORS.ink);
+
 function buildStatic() {
   const { map } = state;
   const [W, H] = boardSize();
@@ -155,9 +179,9 @@ function buildStatic() {
       rr(ctx, px, py, CELL, CELL, 12);
       ctx.clip();
       if (map.walls[y][x]) { // diagonal stripes: walls are not only a color
-        ctx.fillStyle = "#2A2D5A";
+        ctx.fillStyle = isDark() ? "#DCE6FF" : "#2A2D5A";
         ctx.fillRect(px, py, CELL, CELL);
-        ctx.strokeStyle = "#3A3E78";
+        ctx.strokeStyle = isDark() ? "#B4C4F2" : "#3A3E78";
         ctx.lineWidth = 4;
         ctx.beginPath();
         for (let i = -CELL; i < CELL * 2; i += 14) {
@@ -166,7 +190,7 @@ function buildStatic() {
         }
         ctx.stroke();
       } else {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
+        ctx.fillStyle = isDark() ? ((x + y) % 2 === 0 ? "#2A2D5A" : "#23264F") : (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
         ctx.fillRect(px, py, CELL, CELL);
       }
       ctx.restore();
@@ -206,10 +230,10 @@ function drawItems(ctx) {
     const [cx, cy] = center(it.x, it.y);
     ctx.beginPath();
     ctx.arc(cx, cy, CELL * 0.2, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFC93C";
+    ctx.fillStyle = COLORS.sun;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = COLORS.ink;
+    ctx.strokeStyle = edge();
     ctx.stroke();
   }
 }
@@ -227,12 +251,12 @@ function drawRobot(ctx) {
   ctx.translate(pose.x, pose.y - pose.hop - pose.bob + (1 - pose.squash) * h);
   ctx.scale(1, pose.squash);
   ctx.lineWidth = 3;
-  ctx.strokeStyle = COLORS.ink;
+  ctx.strokeStyle = edge();
   // antenna stays upright; the body below rotates
   ctx.save();
   ctx.translate(0, -h);
   ctx.rotate(pose.ant);
-  ctx.fillStyle = COLORS.ink;
+  ctx.fillStyle = edge();
   ctx.fillRect(-2, -12 * S, 4, 12 * S);
   ctx.beginPath();
   ctx.arc(0, -15 * S, 6 * S, 0, Math.PI * 2);
@@ -252,6 +276,13 @@ function drawRobot(ctx) {
   ctx.fillStyle = "#fff";
   ctx.fill();
   ctx.stroke();
+  ctx.fillStyle = "#000"; // black eyes
+  for (const ex of [-fw * 0.2, fw * 0.2]) {
+    ctx.beginPath();
+    ctx.ellipse(ex, 0, fw * 0.075, fh * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = edge();
   ctx.beginPath(); // the arrow shows the facing direction
   ctx.moveTo(h - 5 * S, -9 * S);
   ctx.lineTo(h + 9 * S, 0);
@@ -569,9 +600,13 @@ async function openLevel(index, fade = false) {
 }
 
 async function main() {
-  const prefer = progress.lang ?? (navigator.language?.startsWith("de") ? "de" : "en");
-  state.lang = LANGS.includes(prefer) ? prefer : "en";
-  await Promise.all(LANGS.map(async (l) => (state.dicts[l] = await loadLang(l))));
+  const fromBrowser = LANGS.find((l) => navigator.language?.toLowerCase().startsWith(l));
+  const prefer = progress.lang ?? fromBrowser ?? FALLBACK;
+  state.lang = LANGS.includes(prefer) ? prefer : FALLBACK;
+  const base = await loadLang(FALLBACK);
+  await Promise.all(LANGS.map(async (l) => (state.dicts[l] = l === FALLBACK ? base : mergeLang(base, await loadLang(l).catch(() => null)))));
+  const sel = $("lang");
+  sel.replaceChildren(...LANGS.map((l) => Object.assign(document.createElement("option"), { value: l, textContent: LANG_NAMES[l] })));
   document.querySelectorAll("#loading [data-i18n]").forEach((el) => (el.textContent = tr(el.dataset.i18n)));
   try {
     await loadPython();
@@ -616,8 +651,9 @@ async function main() {
     updateHintUi();
   };
   $("next").onclick = () => openLevel(state.index + 1, true);
-  $("lang").onclick = () => {
-    state.lang = LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length];
+  $("theme").onclick = toggleTheme;
+  $("lang").onchange = (e) => {
+    state.lang = LANGS.includes(e.target.value) ? e.target.value : FALLBACK;
     progress.lang = state.lang;
     saveProgress();
     applyTexts();
