@@ -191,7 +191,7 @@
     "body": "Pip braucht einen Namen für die Rangliste. Alle können ihn sehen.",
     "label": "Spitzname",
     "hint": "3 bis 16 Buchstaben (A bis Z), keine Zahlen oder Zeichen. Bitte nicht deinen echten Namen.",
-    "privacy": "Alle können deinen Spitznamen, dein Level und deine XP sehen. Wir speichern keine E-Mail und keinen Namen. Dein Passwort wird nur als gesalzener Hash gespeichert, nie als Text. Es gibt keine Passwort-Wiederherstellung. Du kannst deinen Eintrag jederzeit mit \"Meinen Eintrag löschen\" entfernen. Einträge ohne Änderung seit 12 Monaten werden automatisch gelöscht.",
+    "privacy": "Alle können deinen Spitznamen, dein Level und deine XP sehen. Wir speichern keine E-Mail und keinen Namen. Dein Passwort wird nur als gesalzener Hash gespeichert, nie als Text. Es gibt keine Passwort-Wiederherstellung. Du kannst deinen Eintrag jederzeit mit \"Meinen Eintrag löschen\" auf dem Hauptbildschirm entfernen, angemeldet oder nicht (mit Spitzname und Passwort). Einträge ohne Änderung seit 12 Monaten werden automatisch gelöscht.",
     "join": "Mitmachen",
     "later": "Jetzt nicht",
     "short": "Zu kurz. Nimm mindestens 3 Zeichen.",
@@ -215,5 +215,19 @@
     "tooMany": "Zu viele Versuche. Bitte warte ein paar Minuten.",
     "free": "Dieser Name ist frei.",
     "pwWeak": "Zu üblich, leicht zu erraten. Nimm lieber ein paar zufällige Wörter."
+  },
+  "acc": {
+    "delete": "Meinen Eintrag löschen",
+    "title": "Meinen Eintrag löschen",
+    "body": "Damit werden dein Spitzname, deine XP und dein Level für immer aus der Rangliste entfernt. Dein Pip und deine XP auf diesem Gerät bleiben, und du kannst jederzeit wieder mitmachen.",
+    "bodyIn": "Damit wird {nick} für immer aus der Rangliste entfernt. Dein Pip und deine XP auf diesem Gerät bleiben, und du kannst jederzeit wieder mitmachen.",
+    "needPw": "Du bist auf diesem Gerät nicht angemeldet. Gib Spitzname und Passwort ein, um deinen Eintrag zu löschen.",
+    "expired": "Deine Anmeldung ist abgelaufen. Bitte gib dein Passwort ein.",
+    "confirm": "Endgültig löschen",
+    "cancel": "Abbrechen",
+    "doneTitle": "Eintrag gelöscht",
+    "done": "Dein Eintrag wurde aus der Rangliste gelöscht. Dein Pip und deine XP bleiben auf diesem Gerät. Du kannst jederzeit wieder mitmachen.",
+    "ok": "OK",
+    "fail": "Gerade nicht möglich. Versuch es später nochmal."
   }
 }

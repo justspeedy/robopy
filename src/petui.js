@@ -3,7 +3,7 @@
 import { STAGES, petLevel, stageFor, xpForLevel } from "./pet.js";
 import { petSvg, rankSvg, STAGES as ART } from "./pet-art.js";
 import { nicknameError } from "./nickname.js";
-import { checkName, createAccount, deleteEntry, enabled, getBoard, login, logout, nickErrorKey, submitScore } from "./leaderboard.js";
+import { checkName, createAccount, deleteEntry, deleteWithPassword, enabled, getBoard, login, logout, nickErrorKey, submitScore } from "./leaderboard.js";
 
 const stageNo = (id) => Math.max(1, ART.findIndex((s) => s.id === id) + 1);
 const el = (tag, cls, text) => {
@@ -35,6 +35,9 @@ export function initPet(ctx) {
 
   // (Re)writes all texts and numbers. Rebuilds the artwork only when the stage changed.
   function render() {
+    const pd = document.getElementById("pet-del");
+    pd.hidden = !enabled();
+    pd.textContent = tr("acc.delete");
     const total = xp();
     const L = petLevel(total);
     const st = stageFor(total);
@@ -466,21 +469,9 @@ export function initPet(ctx) {
       } else {
         const del = el("button", "b", tr("lb.delete"));
         del.type = "button";
-        del.onclick = async () => {
-          if (!confirm(tr("lb.deleteAsk"))) return;
-          const r = await deleteEntry(progress.nickname, progress.token);
-          const msg = el("p", "lb-note", tr(r.ok ? "lb.deleted" : "lb.deleteFail"));
-          msg.setAttribute("role", "status");
-          if (r.ok) {
-            delete progress.nickname;
-            delete progress.token;
-            delete progress.syncPending;
-            ctx.save();
-            nickAsked = true;
-            d.close();
-            return;
-          }
-          wrap.append(msg);
+        del.onclick = () => {
+          d.close();
+          deleteDialog();
         };
         const out = el("button", "b", tr("lb.logout"));
         out.type = "button";
@@ -503,6 +494,100 @@ export function initPet(ctx) {
     load();
   }
 
+  // Delete my entry, reachable from the main screen at any time. With a valid session one confirmation is enough,
+  // otherwise (logged out, expired, other device) nickname + password are asked. Pet and XP on this device stay.
+  function deleteDialog() {
+    if (!enabled()) return;
+    const { d, inner, h } = dialog("deldlg", tr("acc.title"));
+    const body = el("p", "", tr("acc.body"));
+    const form = el("form", "field");
+    const label = el("label", "", tr("nick.label"));
+    label.htmlFor = "del-nick";
+    const nick = el("input");
+    Object.assign(nick, { id: "del-nick", maxLength: 16, autocomplete: "username", value: progress.nickname ?? "" });
+    nick.setAttribute("autocapitalize", "off");
+    nick.spellcheck = false;
+    const pwLabel = el("label", "", tr("nick.pwLabel"));
+    pwLabel.htmlFor = "del-pw";
+    pwLabel.style.marginTop = ".6rem";
+    const pw = el("input");
+    Object.assign(pw, { id: "del-pw", type: "password", maxLength: 128, autocomplete: "current-password" });
+    const err = el("p", "err");
+    err.id = "del-e";
+    err.setAttribute("role", "alert");
+    const row = el("div", "row-btns");
+    const go = el("button", "b danger", tr("acc.confirm"));
+    go.type = "submit";
+    const cancel = el("button", "b", tr("acc.cancel"));
+    cancel.type = "button";
+    cancel.onclick = () => d.close();
+    row.append(go, cancel);
+    let viaToken = !!(progress.nickname && progress.token);
+    const showFields = (on) => {
+      for (const n of [label, nick, pwLabel, pw]) n.hidden = !on;
+    };
+    const fail = (key, field) => {
+      err.textContent = tr(key);
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "del-e");
+    };
+    // a signed-in player only confirms; the nickname is shown in the text
+    if (viaToken) {
+      body.textContent = tr("acc.bodyIn").replace("{nick}", progress.nickname);
+      showFields(false);
+    } else form.prepend(el("p", "fhint", tr("acc.needPw")));
+    form.append(label, nick, pwLabel, pw, err, row);
+    inner.append(body, form);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      err.textContent = "";
+      nick.removeAttribute("aria-invalid");
+      pw.removeAttribute("aria-invalid");
+      const who = viaToken ? progress.nickname : nick.value.trim();
+      if (!viaToken) {
+        if (nicknameError(who) === "bad_nickname") return fail("nick.chars", nick);
+        if (!pw.value) return fail("nick.badLogin", pw);
+      }
+      go.disabled = true;
+      const r = viaToken ? await deleteEntry(who, progress.token) : await deleteWithPassword(who, pw.value);
+      go.disabled = false;
+      pw.value = ""; // never kept
+      if (!r.ok && viaToken && r.error === "bad_token") {
+        // session ended or expired: ask for the password instead
+        viaToken = false;
+        showFields(true);
+        nick.value = who;
+        body.textContent = tr("acc.body");
+        err.textContent = tr("acc.expired");
+        pw.focus();
+        return;
+      }
+      if (!r.ok) {
+        const pwErr = ["bad_login", "bad_request", "rate_limited"].includes(r.error);
+        return fail(r.error === "bad_login" || r.error === "bad_request" ? "nick.badLogin" : r.error === "rate_limited" ? "nick.tooMany" : "acc.fail", pwErr ? pw : nick);
+      }
+      // gone for good: forget the account on this device when it was the same one, keep pet and XP
+      if ((progress.nickname ?? "").toLowerCase() === who.toLowerCase()) {
+        delete progress.nickname;
+        delete progress.token;
+        delete progress.syncPending;
+        ctx.save();
+      }
+      nickAsked = true;
+      inner.replaceChildren();
+      const x = el("h2", "", tr("acc.doneTitle"));
+      const ok = el("p", "", tr("acc.done"));
+      ok.setAttribute("role", "status");
+      const close = el("button", "b run", tr("acc.ok"));
+      close.type = "button";
+      close.onclick = () => d.close();
+      inner.append(x, ok, close);
+      close.focus();
+    };
+    d.showModal();
+    (viaToken ? go : nick).focus();
+  }
+
   function openRanking() {
     if (!enabled()) return;
     if (!progress.nickname && !nickAsked && Object.keys(progress.solvedActions ?? {}).length) {
@@ -514,6 +599,7 @@ export function initPet(ctx) {
   const rb = document.getElementById("rank");
   rb.hidden = !enabled();
   rb.onclick = openRanking;
+  document.getElementById("pet-del").onclick = deleteDialog;
   render();
   if (progress.syncPending) sync();
   return { render, reward, statusFor, sync };

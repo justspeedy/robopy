@@ -119,7 +119,7 @@ Returns `{ "available": true }` or `{ "available": false, "reason": "nickname_ta
 
 ### DELETE /api/score
 
-Body `{ "nickname", "token" }` (session token). Deletes the player's own entry and all sessions for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry". The nickname is free again afterwards.
+Body `{ "nickname", "token" }` (session token) **or** `{ "nickname", "password" }` for a player with no valid session on the device. The password variant runs exactly the login checks (10 requests per minute per client, failure counters, 24 h block, same PBKDF2 work for unknown names, same 403 `bad_login`, 429 when limited), so it is no cheaper to guess passwords here than at login. Deletes the player's own entry and all sessions for good (200 `{ "deleted": true }`). Wrong or missing token: 403. The game offers this as "Delete my entry" on the main screen (link under the pet card), at any time: with a valid session one confirmation, otherwise nickname + password (also if the session expired or the player is logged out). Afterwards the local nickname and token are cleared, pet and XP stay on the device, and the player can sign up again. The nickname is free again afterwards.
 
 ### GET /api/leaderboard?limit=20
 
@@ -146,7 +146,7 @@ Cached for 30 seconds. No tokens, hashes or IPs are ever returned.
 
 ## 7. Privacy
 
-No email, no name. Stored per player: nickname, password hash + salt (never the password), XP, stage, solved levels, token hashes, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" in the game), that there is **no password recovery**, and that entries inactive for 12 months are deleted automatically.
+No email, no name. Stored per player: nickname, password hash + salt (never the password), XP, stage, solved levels, token hashes, timestamps. IPs are never stored in plain: only `SHA-256(salt + ip)` in short-lived rate limit rows (deleted after 2 days). The UI shows a short note in DE and EN before the first submit: players choose a nickname that is shown publicly, should not use their real name,, can delete their entry themselves at any time ("Delete my entry" on the main screen, with a session or with nickname + password), that there is **no password recovery**, and that entries inactive for 12 months are deleted automatically.
 
 ## 8. Nickname protection and recovery
 
