@@ -116,7 +116,7 @@ export function initPet(ctx) {
     }
     if (L1 > L0) return { key: "status.winLevel", params: { n: L1 } };
     const params = { n: gain, left: xpForLevel(L1 + 1) - newXp, next: L1 + 1, p: attemptPenalty(failed), f: failed };
-    return { key: params.p ? "status.winGainPen" : "status.winGain", params };
+    return { key: params.p ? (failed === 1 ? "status.winGainPen1" : "status.winGainPen") : "status.winGain", params };
   }
 
   // ---- evolution dialog ----

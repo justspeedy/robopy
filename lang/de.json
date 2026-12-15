@@ -46,6 +46,7 @@
     "wall": "Autsch, der Roboter ist gegen eine Wand gelaufen. Prüfe deine Befehle.",
     "winGain": "Geschafft! Pip hat {n} XP bekommen. Noch {left} XP bis Level {next}.",
     "winGainPen": "Geschafft! Pip hat {n} XP bekommen ({p} weniger wegen {f} Fehlversuchen). Noch {left} XP bis Level {next}.",
+    "winGainPen1": "Geschafft! Pip hat {n} XP bekommen ({p} weniger wegen {f} Fehlversuch). Noch {left} XP bis Level {next}.",
     "winLevel": "Geschafft! Level geschafft! Pip ist jetzt Level {n}.",
     "winEvo": "Geschafft! {title} {text}"
   },
@@ -84,6 +85,60 @@
         "Suche Stücke, die mehrmals vorkommen, und gib jedem einen Namen.",
         "Beispiel: def square():\n    for i in range(4):\n        move()\n        turn_left()\nBefehle können Schleifen enthalten und lassen sich kombinieren.",
         "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # und so weiter"
+      ]
+    },
+    "13": {
+      "title": "Variablen",
+      "goal": "Eine Variable ist ein Name, der einen Wert festhält, zum Beispiel n = 3. Benutze den Namen überall, wo du die Zahl brauchst, und ändere sie nur an einer Stelle. Komm zur Flagge.",
+      "hints": [
+        "Welche Zahl kommt im Weg mehrfach vor?",
+        "Beispiel: size = 2\nfor i in range(size):\n    move()\nDie Zahl steht an einer Stelle, die Schleife liest sie über den Namen.",
+        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "14": {
+      "title": "Rechnen",
+      "goal": "Mit Variablen kannst du rechnen: + - * und Klammern funktionieren wie in Mathe. Lass die Weglängen aus einer einzigen Zahl folgen. Komm zur Flagge.",
+      "hints": [
+        "Schau dir die Längen der drei Teile an. Wie hängen sie zusammen?",
+        "Beispiel: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nDie Zahl in range kann eine Rechnung sein.",
+        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "15": {
+      "title": "Hochzählen",
+      "goal": "Eine Variable kann sich während des Programms ändern, zum Beispiel n = n + 1. Geh Schritt für Schritt vor und lass den Weg wachsen. Komm zur Flagge.",
+      "hints": [
+        "Schreib die Länge jedes geraden Stücks der Reihe nach auf. Was fällt dir auf?",
+        "Beispiel: n = 2\nmove()\nn = n + 1\nDie rechte Seite wird zuerst berechnet, dann wird das Ergebnis wieder in n gespeichert.",
+        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+      ]
+    },
+    "16": {
+      "title": "Solange",
+      "goal": "while wiederholt, solange die Bedingung stimmt: while not wall_ahead(): ... Der Roboter hat einen Sensor, wall_ahead(), der sagt, ob direkt vor ihm eine Wand ist. Komm zur Flagge, ohne zu zählen.",
+      "hints": [
+        "Du musst nicht wissen, wie lang die Straße ist. Lass den Sensor entscheiden.",
+        "Beispiel: while not wall_ahead():\n    turn_left()\nDie Zeilen darin laufen immer wieder, solange die Bedingung stimmt. (Achtung: dieses Beispiel hört nie auf!)",
+        "while ___ ___():\n    ___"
+      ]
+    },
+    "17": {
+      "title": "Bis zur Wand",
+      "goal": "Bis zur Wand laufen, abbiegen und das Ganze wiederholen. Eine while-Schleife kann in einer for-Schleife stehen. Komm zur Flagge.",
+      "hints": [
+        "Ein Stück der Straße ist: bis zur Wand laufen, dann abbiegen. Wie oft kommt es vor?",
+        "Beispiel: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nDie innere Schleife endet an einer Wand, die äußere wiederholt das ganze Stück.",
+        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "18": {
+      "title": "Spirale",
+      "goal": "at_goal() verrät dir, ob der Roboter schon auf der Flagge steht. Sensoren kannst du in jeder while-Schleife nutzen. Die Straße ist lang, und du sollst die Schritte nicht zählen. Erreiche die Flagge.",
+      "hints": [
+        "Überlege, wann die ganze Aufgabe erledigt ist und was bis dahin wiederholt wird.",
+        "Beispiel: while not at_goal():\n    move()\nDie äußere Schleife fragt etwas anderes als die innere.",
+        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
       ]
     },
     "01": {
