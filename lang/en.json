@@ -46,6 +46,7 @@
     "wall": "Ouch, the robot ran into a wall. Check your commands.",
     "winGain": "You made it! Pip gained {n} XP. {left} XP to level {next}.",
     "winGainPen": "You made it! Pip gained {n} XP ({p} less for {f} failed runs). {left} XP to level {next}.",
+    "winGainPen1": "You made it! Pip gained {n} XP ({p} less for {f} failed run). {left} XP to level {next}.",
     "winLevel": "You made it! Level up! Pip is now level {n}.",
     "winEvo": "You made it! {title} {text}"
   },
@@ -84,6 +85,60 @@
         "Look for pieces that come back several times, then give each one a name.",
         "Example: def square():\n    for i in range(4):\n        move()\n        turn_left()\nCommands can contain loops and can be combined.",
         "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # and so on"
+      ]
+    },
+    "13": {
+      "title": "Variables",
+      "goal": "A variable is a name that holds a value, like n = 3. Use the name wherever you need that number, and change it in one place only. Get to the flag.",
+      "hints": [
+        "Which number shows up more than once in the path?",
+        "Example: size = 2\nfor i in range(size):\n    move()\nThe number sits in one place, the loop reads it from the name.",
+        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "14": {
+      "title": "Calculating",
+      "goal": "You can calculate with variables: + - * and brackets work like in maths. Let the path lengths follow from one number. Get to the flag.",
+      "hints": [
+        "Look at the lengths of the three parts. How do they relate to each other?",
+        "Example: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nThe loop counts can be calculations.",
+        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "15": {
+      "title": "Counting up",
+      "goal": "A variable can change while the program runs, for example n = n + 1. Take it one step at a time, and let the path grow. Get to the flag.",
+      "hints": [
+        "Write down the length of each straight piece, in order. What do you notice?",
+        "Example: n = 2\nmove()\nn = n + 1\nThe right side is calculated first, then the result is stored in n again.",
+        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+      ]
+    },
+    "16": {
+      "title": "While",
+      "goal": "while repeats as long as its condition is true: while not wall_ahead(): ... The robot has a sensor, wall_ahead(), which says whether a wall is right in front of it. Get to the flag without counting.",
+      "hints": [
+        "You do not need to know how long the road is. Let the sensor decide.",
+        "Example: while not wall_ahead():\n    turn_left()\nThe lines inside run again and again, as long as the condition is true. (Careful with this one: it never ends!)",
+        "while ___ ___():\n    ___"
+      ]
+    },
+    "17": {
+      "title": "Until the wall",
+      "goal": "Walk to the wall, turn, and do it again. A while loop can sit inside a for loop. Get to the flag.",
+      "hints": [
+        "One piece of the road is: walk until a wall, then turn. How often does it come?",
+        "Example: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nThe inner loop ends at a wall, the outer one repeats the whole piece.",
+        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "18": {
+      "title": "Spiral",
+      "goal": "at_goal() tells you whether the robot already stands on the flag. Sensors can be used in any while loop. The road is long, and you should not count the steps. Reach the flag.",
+      "hints": [
+        "Think about when the whole job is finished, and what repeats until then.",
+        "Example: while not at_goal():\n    move()\nThe outer loop asks a different question than the inner one.",
+        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
       ]
     },
     "01": {

@@ -27,6 +27,7 @@ test("every reference solution is real Python that wins and matches solutionActi
   const de = read("lang/de.json");
   const en = read("lang/en.json");
   for (const level of levels) {
+    if (level.sensors) { for (const lang of [de, en]) for (const h of lang.levels[level.id].hints) assert.ok(!h.includes(level.solution)); continue; } // sensors need the full runner, see the test at the end
     const r = spawnSync(python, ["-I", "-c", PY], { input: level.solution, encoding: "utf8" });
     assert.equal(r.status, 0, `level ${level.id}: ${r.stderr}`);
     const cmds = r.stdout.trim().split(" ");
