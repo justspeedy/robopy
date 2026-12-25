@@ -1,0 +1,25 @@
+{
+  "id": "16",
+  "map": [
+    "S......G"
+  ],
+  "startDir": "east",
+  "commands": [
+    "move",
+    "turn_left"
+  ],
+  "sensors": [
+    "wall_ahead"
+  ],
+  "starterCode": "# write your code here\n",
+  "solution": "while not wall_ahead():\n    move()\n",
+  "solutionActions": [
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move"
+  ]
+}

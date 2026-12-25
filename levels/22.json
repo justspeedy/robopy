@@ -1,0 +1,37 @@
+{
+  "id": "22",
+  "map": [
+    "......",
+    ".####.",
+    ".#S...",
+    ".#####",
+    "G#####"
+  ],
+  "startDir": "east",
+  "commands": [
+    "move",
+    "turn_left"
+  ],
+  "starterCode": "# write your code here\n",
+  "solution": "for n in [3, 2, 5, 4]:\n    for i in range(n):\n        move()\n    turn_left()\n",
+  "solutionActions": [
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left"
+  ]
+}

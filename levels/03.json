@@ -10,7 +10,7 @@
     "move",
     "turn_left"
   ],
-  "starterCode": "move()\n",
+  "starterCode": "# write your code here\n",
   "solution": "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()",
   "solutionActions": [
     "move",

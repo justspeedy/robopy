@@ -140,3 +140,13 @@ table.lb td.num, table.lb th.num { text-align: right; font-variant-numeric: tabu
 .linkbtn { background: none; border: 0; padding: .25rem .1rem; font: inherit; font-size: .88rem; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 32px; }
 .linkbtn:hover, .linkbtn:focus-visible { color: var(--ink); }
 .pdlg .b.danger { background: var(--err); color: #fff; border-color: var(--ink); }
+
+/* ---------- master form (pet level 11+) ---------- */
+.pet .aura-ring.rev { animation-direction: reverse; animation-duration: 22s; }
+.pet .buddy { transform-box: fill-box; transform-origin: 50% 100%; animation: pet-bob 2.6s ease-in-out .4s infinite; }
+.pet .halo { transform-box: fill-box; transform-origin: center; animation: pet-twinkle 3.6s ease-in-out infinite; }
+.pet-card.is-master .pet-art { background: radial-gradient(circle at 50% 55%, #DDD5FF 0 62%, transparent 63%); }
+.pet-card.is-master .xp > i, .xp.master > i { background: repeating-linear-gradient(45deg, var(--sun) 0 8px, #FFDE7A 8px 16px); }
+.evo.master .glow { background: radial-gradient(circle, #fff 0 25%, #B9A6FF 26% 45%, #DDD5FF 46% 100%); }
+.evo.master .ring { border-color: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .pet .buddy, .pet .halo, .pet .aura-ring.rev { animation: none !important; } }

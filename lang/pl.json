@@ -1,0 +1,468 @@
+{
+  "app": {
+    "title": "RoboPy",
+    "subtitle": "Steruj robotem za pomocą prawdziwego Pythona."
+  },
+  "loading": {
+    "title": "Rozgrzewam Pythona...",
+    "body": "Za pierwszym razem to potrwa kilka sekund. Tymczasem: robot rozumie polecenia takie jak move(). Każde polecenie piszesz w osobnym wierszu, a robot wykonuje je od góry do dołu.",
+    "error": "Nie udało się wczytać Pythona. Sprawdź połączenie z internetem i odśwież stronę."
+  },
+  "level": {
+    "label": "Poziom {n} z {total}",
+    "goal": "Cel"
+  },
+  "editor": {
+    "label": "Twój kod",
+    "shortcut": "Naciśnij Ctrl+Enter, żeby uruchomić. Naciśnij Tab, żeby wyjść z edytora."
+  },
+  "btn": {
+    "run": "Start",
+    "reset": "Od nowa",
+    "hint": "Podpowiedź ({n}/3)",
+    "hintDone": "Koniec podpowiedzi",
+    "next": "Następny poziom",
+    "lang": "Polski",
+    "langLabel": "Język"
+  },
+  "canvas": {
+    "label": "Robot w kolumnie {x}, w rzędzie {y}, patrzy na {dir}. Cel w kolumnie {gx}, w rzędzie {gy}."
+  },
+  "dir": {
+    "east": "wschód",
+    "north": "północ",
+    "west": "zachód",
+    "south": "południe"
+  },
+  "hints": {
+    "title": "Podpowiedzi",
+    "n": "Podpowiedź {n}"
+  },
+  "line": "Wykonuję wiersz {n}",
+  "status": {
+    "ready": "Napisz kod i naciśnij Start. Za pierwszym razem dostaniesz pełne XP.",
+    "running": "Działam...",
+    "win": "Udało się! Robot jest na mecie.",
+    "short": "Robot zatrzymał się przed metą. Popraw kod i spróbuj jeszcze raz.",
+    "wall": "Au, robot uderzył w ścianę. Sprawdź swoje polecenia.",
+    "winGain": "Udało się! Pip zdobył {n} XP. Do poziomu {next} brakuje {left} XP.",
+    "winGainPen": "Udało się! Pip zdobył {n} XP ({p} mniej za nieudane próby: {f}). Do poziomu {next} brakuje {left} XP.",
+    "winGainPen1": "Udało się! Pip zdobył {n} XP ({p} mniej za {f} nieudaną próbę). Do poziomu {next} brakuje {left} XP.",
+    "winLevel": "Udało się! Nowy poziom! Pip ma teraz poziom {n}.",
+    "winEvo": "Udało się! {title} {text}"
+  },
+  "err": {
+    "nameGuess": "Wiersz {line}: nie ma polecenia {name}. Chodziło ci o {guess}?",
+    "name": "Wiersz {line}: nie ma polecenia {name}. Robot zna tylko polecenia wypisane w celu.",
+    "syntax": "Wiersz {line}: Python nie potrafi przeczytać tego wiersza. Sprawdź pisownię i nawiasy ().",
+    "indent": "Wiersz {line}: ten wiersz zaczyna się od spacji, których nie powinno tu być. Zacznij każde polecenie przy lewej krawędzi.",
+    "loop": "Twój kod działa za długo, może powtarza się w nieskończoność. Zatrzymaj go i sprawdź.",
+    "args": "Wiersz {line}: {name}() nie potrzebuje żadnej wartości w nawiasach. Napisz {name}().",
+    "generic": "Wiersz {line}: coś poszło nie tak ({type}: {msg})."
+  },
+  "levels": {
+    "10": {
+      "title": "Własne polecenie",
+      "goal": "Za pomocą def nadajesz grupie wierszy własną nazwę, a potem używasz jej jak move(). Piszesz raz, a wywołujesz, kiedy chcesz. Robot nadal umie skręcać tylko w lewo. Dojdź do flagi.",
+      "hints": [
+        "Najpierw naucz robota czegoś nowego, potem tego użyj.",
+        "Przykład: def hop():\n    move()\n    move()\nhop()\nDef tylko opisuje polecenie. Nic się nie dzieje, dopóki go nie wywołasz. Wiersze z wcięciem do niego należą.",
+        "def ___():\n    ___\n    ___\n\n___()  # wywołaj swoje polecenie\n___()"
+      ]
+    },
+    "11": {
+      "title": "Schody",
+      "goal": "Polecenie może zawierać pętle, a pętle mogą wywoływać twoje polecenia. Sprawdź, jak wygląda jeden stopień schodów, i naucz tego robota.",
+      "hints": [
+        "Opisz jeden stopień jako polecenie, a potem powtórz to polecenie.",
+        "Przykład: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nPętla wywołuje polecenie, więc jego wiersze wykonują się dwa razy.",
+        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # reszta"
+      ]
+    },
+    "12": {
+      "title": "Wijąca się droga",
+      "goal": "Długie drogi są łatwe, gdy zbudujesz je z własnych poleceń. Zaplanuj, jakich poleceń potrzebujesz, zanim napiszesz trasę. Dojdź do flagi.",
+      "hints": [
+        "Poszukaj kawałków, które wracają kilka razy, i daj każdemu z nich nazwę.",
+        "Przykład: def square():\n    for i in range(4):\n        move()\n        turn_left()\nPolecenia mogą zawierać pętle i można je łączyć.",
+        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # i tak dalej"
+      ]
+    },
+    "13": {
+      "title": "Zmienne",
+      "goal": "Zmienna to nazwa, która przechowuje wartość, na przykład n = 3. Używaj tej nazwy wszędzie tam, gdzie potrzebujesz tej liczby, a zmieniaj ją tylko w jednym miejscu. Dojdź do flagi.",
+      "hints": [
+        "Jaka liczba pojawia się w trasie więcej niż raz?",
+        "Przykład: size = 2\nfor i in range(size):\n    move()\nLiczba stoi w jednym miejscu, a pętla odczytuje ją z nazwy.",
+        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "14": {
+      "title": "Liczenie",
+      "goal": "Na zmiennych możesz liczyć: + - * i nawiasy działają jak w matematyce. Niech długości odcinków wynikają z jednej liczby. Dojdź do flagi.",
+      "hints": [
+        "Spójrz na długości trzech odcinków. Jak są ze sobą powiązane?",
+        "Przykład: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nLiczba powtórzeń pętli może być wynikiem działania.",
+        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "15": {
+      "title": "Liczenie w górę",
+      "goal": "Zmienna może się zmieniać w trakcie działania programu, na przykład n = n + 1. Idź krok po kroku i pozwól trasie rosnąć. Dojdź do flagi.",
+      "hints": [
+        "Zapisz po kolei długość każdego prostego odcinka. Co zauważasz?",
+        "Przykład: n = 2\nmove()\nn = n + 1\nNajpierw liczy się prawa strona, a potem wynik trafia z powrotem do n.",
+        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+      ]
+    },
+    "16": {
+      "title": "While",
+      "goal": "while powtarza, dopóki jego warunek jest prawdziwy: while not wall_ahead(): ... Robot ma czujnik wall_ahead(), który mówi, czy tuż przed nim jest ściana. Dojdź do flagi bez liczenia.",
+      "hints": [
+        "Nie musisz wiedzieć, jak długa jest droga. Niech zdecyduje czujnik.",
+        "Przykład: while not wall_ahead():\n    turn_left()\nWiersze w środku wykonują się raz za razem, dopóki warunek jest prawdziwy. (Uważaj na ten przykład: on nigdy się nie kończy!)",
+        "while ___ ___():\n    ___"
+      ]
+    },
+    "17": {
+      "title": "Aż do ściany",
+      "goal": "Idź do ściany, skręć i zrób to jeszcze raz. Pętla while może siedzieć wewnątrz pętli for. Dojdź do flagi.",
+      "hints": [
+        "Jeden kawałek drogi to: idź aż do ściany, potem skręć. Ile razy się powtarza?",
+        "Przykład: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nPętla wewnętrzna kończy się przy ścianie, a zewnętrzna powtarza cały kawałek.",
+        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "18": {
+      "title": "Spirala",
+      "goal": "at_goal() mówi, czy robot już stoi na fladze. Czujników możesz używać w każdej pętli while. Droga jest długa i nie powinno się liczyć kroków. Dojdź do flagi.",
+      "hints": [
+        "Zastanów się, kiedy cała praca jest skończona i co powtarza się do tego czasu.",
+        "Przykład: while not at_goal():\n    move()\nPętla zewnętrzna zadaje inne pytanie niż wewnętrzna.",
+        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "19": {
+      "title": "Decyduj",
+      "goal": "if sprawdza warunek i decyduje: if wall_ahead(): ... else: ... Wykonuje się jeden z dwóch bloków, nigdy oba. Droga zawija się sama w sobie. Dojdź do flagi bez liczenia.",
+      "hints": [
+        "Na każdym kroku robot musi coś zdecydować. Jakie ma dwie możliwości?",
+        "Przykład: if wall_ahead():\n    turn_left()\nelse:\n    move()\nBlok else wykonuje się, gdy warunek jest fałszywy. Wstaw to do pętli, która to powtarza.",
+        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+      ]
+    },
+    "20": {
+      "title": "Labirynt",
+      "goal": "Klasyczny sposób na wyjście z labiryntu: trzymaj rękę przy lewej ścianie. Robot umie skręcać tylko w lewo, więc pomyśl, jak rozgląda się w lewo i co robi, gdy jest ściana. Znajdź flagę.",
+      "hints": [
+        "Najpierw powiedz regułę słowami: co robot robi przed każdym krokiem i co, gdy droga jest zablokowana?",
+        "Przykład: while wall_ahead():\n    turn_left()\nPętla kręci się, aż droga przed robotem będzie wolna. Zastanów się, w którą stronę robot ma się obrócić, gdy jest zablokowany.",
+        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+      ]
+    },
+    "21": {
+      "title": "Labirynt z monetami",
+      "goal": "items_left() liczy monety, które jeszcze leżą na planszy. Flaga liczy się dopiero, gdy zbierzesz wszystkie monety. Zbierz je wszystkie, a potem stań na fladze.",
+      "hints": [
+        "Są dwa zadania, jedno po drugim. Która pętla należy do którego?",
+        "Przykład: while items_left() > 0:\n    move()\nWarunek może porównywać liczby za pomocą > < == i tak dalej.",
+        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+      ]
+    },
+    "22": {
+      "title": "Lista długości",
+      "goal": "Lista przechowuje kilka wartości w nawiasach kwadratowych, na przykład [5, 2, 7]. for n in list: bierze je jedną po drugiej. Użyj tego, żeby przejść drogę bez powtarzania się.",
+      "hints": [
+        "Zapisz po kolei długość każdego prostego odcinka drogi.",
+        "Przykład: for n in [1, 4]:\n    for i in range(n):\n        move()\nn jest najpierw równe 1, potem 4. Za każdym razem pętla wewnętrzna robi n kroków.",
+        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "23": {
+      "title": "Dwie listy",
+      "goal": "Listy mogą ze sobą współpracować: to samo miejsce w dwóch listach tworzy parę. lst[0] to pierwsza wartość, lst[1] druga, a len(lst) mówi, ile ich jest. Zaplanuj drogę jako dane, a potem ją przejdź.",
+      "hints": [
+        "Zrób tabelkę: dla każdego kawałka, jak daleko i ile skrętów w lewo potem?",
+        "Przykład: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk liczy 0, 1, ... i wybiera parę.",
+        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+      ]
+    },
+    "24": {
+      "title": "Zbuduj trasę",
+      "goal": "Lista może rosnąć: route.append(x) dodaje x na końcu. Zbuduj listę długości odcinków za pomocą kodu zamiast wpisywać ją ręcznie, a potem ją przejdź. Zbierz wszystkie monety i dojdź do flagi.",
+      "hints": [
+        "Spójrz na długości kawałków. Czy jest wzór, który mogłaby wytworzyć pętla?",
+        "Przykład: a = []\nfor i in range(3):\n    a.append(i + 1)\nTeraz a to [1, 2, 3]. Potem możesz jej używać jak każdej listy.",
+        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "25": {
+      "title": "Polowanie na błąd: o jeden za mało",
+      "goal": "Ten kod prawie działa, ale robot nie dochodzi do flagi. Uruchom go, zobacz, gdzie robot kończy, i napraw błąd.",
+      "hints": [
+        "Uruchom kod i zobacz, gdzie robot się zatrzymuje. Porównaj to z miejscem, do którego ma dojść.",
+        "Przykład: for i in range(3):\n    move()\nTo robi dokładnie 3 kroki. Liczba w range() mówi, ile razy działa pętla.",
+        "Porównaj każdą liczbę w kodzie z długością odpowiedniego kawałka drogi."
+      ]
+    },
+    "26": {
+      "title": "Polowanie na błąd: wcięcia",
+      "goal": "Robot wchodzi na ścianę. Python używa wcięć, żeby zdecydować, które wiersze należą do pętli. Znajdź wiersz, który stoi w złym miejscu.",
+      "hints": [
+        "Uruchom kod i zobacz, kiedy robot się myli. Którego skrętu brakuje?",
+        "Przykład: for i in range(2):\n    move()\nturn_left()\nTutaj turn_left() wykonuje się raz, po pętli. Dodaj wcięcie, a wykona się dwa razy.",
+        "Zdecyduj, które wiersze mają powtarzać się z zewnętrzną pętlą, i wcięciem oznacz dokładnie te."
+      ]
+    },
+    "27": {
+      "title": "Polowanie na błąd: warunek",
+      "goal": "Robot prawie się nie rusza. Pętla while działa, dopóki jej warunek jest prawdziwy. Sprawdź, czy warunek mówi to, co chcesz.",
+      "hints": [
+        "Co wall_ahead() odpowiada na początku? Czy pętla w ogóle się wykonuje?",
+        "Przykład: while wall_ahead():\n    turn_left()\nTo działa tylko wtedy, gdy przed robotem jest ściana. Jakie słowa odwracają warunek?",
+        "Pętla ma działać, dopóki droga jest wolna, a nie dopóki jest zablokowana."
+      ]
+    },
+    "28": {
+      "title": "Wyzwanie: spirala",
+      "goal": "Tu nie ma nowego narzędzia, tylko to, co już umiesz. Droga skręca spiralą na zewnątrz. Znajdź wzór w długościach i zapisz go jak najkrócej.",
+      "hints": [
+        "Zapisz długości kawałków. Które się powtarzają?",
+        "Przykład: for n in range(1, 4):\n    print(n)\nTo liczy n = 1, 2, 3. Ostatnia liczba nie wchodzi.",
+        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+      ]
+    },
+    "29": {
+      "title": "Wyzwanie: labirynt z monetami",
+      "goal": "Nowy labirynt z monetami. Zbierz każdą monetę, a potem stań na fladze. Sam wybierasz narzędzia.",
+      "hints": [
+        "Które z twoich wcześniejszych rozwiązań miało te same dwa zadania?",
+        "Rozbij regułę na jeden mały krok, który umiesz nazwać, i powtarzaj ten krok.",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "30": {
+      "title": "Mistrzowski labirynt",
+      "goal": "Ten największy. Duży labirynt z monetami i jedną flagą. Zbierz wszystko i skończ na fladze.",
+      "hints": [
+        "Wszystko, czego potrzebujesz, jest w poziomach przed tym.",
+        "Najpierw sprawdź pomysł na małym kawałku: co robot ma zrobić w jednym pojedynczym kroku?",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "01": {
+      "title": "Pierwsze kroki",
+      "goal": "Zaprowadź robota do flagi. move() robi jeden krok, turn_left() obraca go w lewo. Kolejność ma znaczenie!",
+      "hints": [
+        "Robot patrzy na wschód. Policz pola, zanim droga skręci.",
+        "Przykład: żeby zrobić 2 kroki i skręcić, piszesz jedno polecenie w wierszu: move(), move(), turn_left().",
+        "move()  # ile razy?\nturn_left()\nmove()  # ile razy?"
+      ]
+    },
+    "02": {
+      "title": "Skręt w prawo",
+      "goal": "Flaga jest tam w dole, ale robot umie skręcać tylko w lewo. Znajdź sposób.",
+      "hints": [
+        "Najpierw dojdź do końca rzędu. Potem pomyśl: w którą stronę robot musi patrzeć i ile razy musi skręcić w lewo, żeby tam trafić?",
+        "Przykład: dwa turn_left() z rzędu sprawiają, że robot patrzy w przeciwną stronę.",
+        "move()  # ile razy?\nturn_left()  # ile razy z rzędu?\nmove()  # ile razy?"
+      ]
+    },
+    "03": {
+      "title": "Za rogiem",
+      "goal": "Tym razem dwa skręty. Idź ścieżką do flagi i pomyśl, w którą stronę robot patrzy po każdym skręcie.",
+      "hints": [
+        "Po każdym skręcie zapytaj siebie: w którą stronę robot patrzy teraz? turn_left() to zawsze ćwierć obrotu w lewo.",
+        "Przykład: gdy patrzysz na wschód, jedno turn_left() obraca robota na północ, drugie na zachód.",
+        "move()  # ile razy?\nturn_left()\nmove()  # ile razy?\nturn_left()\nmove()  # ile razy?"
+      ]
+    },
+    "04": {
+      "title": "Powtórz to!",
+      "goal": "Pisanie move() w kółko jest nudne. Pętla for powtarza wiersze z wcięciem pod nią: napisz for i in range(N): i wstaw pod nią wiersze do powtórzenia. Dojdź do flagi za pomocą pętli.",
+      "hints": [
+        "Policz kroki do flagi. Którego polecenia potrzebujesz raz za razem?",
+        "Przykład: for i in range(2):\n    turn_left()\npowtarza turn_left() dwa razy. Liczba w range() mówi, ile razy.",
+        "for i in range(___):\n    ___"
+      ]
+    },
+    "05": {
+      "title": "Pętla ze skrętem",
+      "goal": "Pętla może powtarzać kilka wierszy: każdy wiersz z wcięciem o 4 spacje do niej należy. Obejdź róg i dojdź do flagi.",
+      "hints": [
+        "Znajdź część trasy, która się powtarza. Zapisz tę część tylko raz.",
+        "Przykład: for i in range(4):\n    move()\n    turn_left()\npowtarza oba wiersze z wcięciem 4 razy razem.",
+        "for i in range(___):\n    ___\n    ___\n    ___"
+      ]
+    },
+    "06": {
+      "title": "Pętla i coś jeszcze",
+      "goal": "Wiersze po pętli wykonują się, gdy pętla się skończy. Obejdź cały blok i dojdź do flagi obok startu.",
+      "hints": [
+        "Podziel trasę na część, która się powtarza, i resztę, która przychodzi po niej.",
+        "Przykład: for i in range(2):\n    move()\nturn_left()\nmove()\nOstatnie dwa wiersze nie mają wcięcia, więc wykonują się raz, po pętli.",
+        "for i in range(___):\n    ___\n    ___  # powtarzana część\n___  # po pętli (bez wcięcia)"
+      ]
+    },
+    "07": {
+      "title": "Pętla w pętli",
+      "goal": "Pętla może siedzieć wewnątrz innej pętli. Pętla wewnętrzna wykonuje się w całości za każdym obrotem zewnętrznej. Przejdź wokół pierścienia do flagi.",
+      "hints": [
+        "Zapytaj siebie, co się powtarza i co powtarza się w środku tego.",
+        "Przykład: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nPętla wewnętrzna robi 3 ruchy, a zewnętrzna uruchamia ją dwa razy.",
+        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # po pętli wewnętrznej"
+      ]
+    },
+    "08": {
+      "title": "Wąż",
+      "goal": "Robot umie skręcać tylko w lewo. Skręt w prawo to trzy skręty w lewo, a pętla może zrobić to za ciebie. Przeprowadź robota przez węża do flagi.",
+      "hints": [
+        "Rozbij trasę na proste odcinki i skręty. Które kawałki wyglądają tak samo?",
+        "Przykład: for i in range(3):\n    turn_left()\nTo obraca robota o trzy ćwiartki w lewo, czyli tak samo jak jeden skręt w prawo.",
+        "___ ruchów\npotem pętla z ___ skrętami\n___ ruchów\npotem znowu ta sama pętla\n___ ruchów"
+      ]
+    },
+    "09": {
+      "title": "Zygzak",
+      "goal": "Czasem wzór zawiera własną pętlę. Znajdź powtarzający się krok schodów i wejdź nim do flagi.",
+      "hints": [
+        "Znajdź najmniejszy kawałek, który się powtarza, a potem policz, ile razy.",
+        "Przykład: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nTen kawałek zawiera pętlę, która robi skręt w prawo.",
+        "for ___ in range(___):\n    ___  # krok\n    ___  # skręt\n    ___  # krok\n    for ___ in range(___):\n        ___\n___  # ostatni krok"
+      ]
+    }
+  },
+  "pet": {
+    "name": "Pip",
+    "stage": {
+      "egg": "Jajko",
+      "baby": "Maleńki Pip",
+      "kid": "Mały Pip",
+      "teen": "Nastoletni Pip",
+      "legend": "Legendarny Pip",
+      "master": "Mistrz Pip"
+    },
+    "rank": {
+      "bronze": "Brąz",
+      "silver": "Srebro",
+      "gold": "Złoto",
+      "diamond": "Diament",
+      "master": "Mistrz"
+    },
+    "noRank": "Jeszcze bez rangi",
+    "lv": "Poz. {n}",
+    "barLabel": "XP do następnego poziomu",
+    "xpLine": "{into} / {need} XP do poz. {next}",
+    "formAt": "{name} na poz. {lv}",
+    "maxForm": "ostatnia forma",
+    "gain": "+{n} XP",
+    "levelToast": "Poziom {n}!",
+    "sayGain": "Pip zdobył {n} XP. Do poziomu {next} brakuje {left} XP.",
+    "sayLevel": "Nowy poziom! Pip ma teraz poziom {n}.",
+    "awesome": "Super!",
+    "newRank": "Nowa ranga: {rank}",
+    "evo": {
+      "baby": [
+        "Twoje jajko się wykluło!",
+        "Przywitaj Maleńkiego Pipa. Pierwsza ranga: Brąz."
+      ],
+      "kid": [
+        "Pip urósł!",
+        "Mały Pip jest ciekawy wszystkiego. Ranga: Srebro."
+      ],
+      "teen": [
+        "Pip jest już nastolatkiem!",
+        "Wielkie skrzydła, jeszcze większe plany. Ranga: Złoto."
+      ],
+      "legend": [
+        "Legendarny Pip!",
+        "Korona na głowie, skrzydła rozwinięte. Ranga: Diament."
+      ],
+      "master": [
+        "Mistrz Pip!",
+        "Złote skrzydła i peleryna pełna gwiazd. Ranga: Mistrz."
+      ]
+    }
+  },
+  "lb": {
+    "button": "Ranking",
+    "title": "Tablica wyników",
+    "sub": "Top 20 według łącznego XP",
+    "close": "Zamknij",
+    "caption": "Top 20 graczy według łącznego XP",
+    "regionLabel": "Top 20 graczy",
+    "colPet": "Pupil",
+    "colPlayer": "Gracz",
+    "colLevel": "Poziom",
+    "colRank": "Ranga",
+    "colXp": "XP",
+    "you": "Ty",
+    "youLine": "Ty: {pos}{nick}",
+    "loading": "Wczytuję top 20...",
+    "error": "Nie mogę połączyć się z tablicą wyników.",
+    "errorSafe": "Twój pupil i twoje XP są bezpieczne na tym urządzeniu.",
+    "retry": "Spróbuj jeszcze raz",
+    "empty": "Nikogo tu jeszcze nie ma. Bądź pierwszą osobą!",
+    "note": "Pseudonimy są publiczne.",
+    "join": "Dołącz do tablicy wyników",
+    "delete": "Usuń mój wpis",
+    "deleteAsk": "Usunąć twój wpis z tablicy wyników? Twój pupil i XP na tym urządzeniu zostają.",
+    "deleted": "Twój wpis został usunięty.",
+    "deleteFail": "Teraz nie udało się usunąć wpisu. Spróbuj później.",
+    "logout": "Wyloguj"
+  },
+  "nick": {
+    "title": "Wybierz pseudonim",
+    "body": "Pip potrzebuje nazwy na tablicy wyników. Każdy ją zobaczy.",
+    "label": "Pseudonim",
+    "hint": "Od 3 do 16 liter (A do Z), bez cyfr i znaków specjalnych. Nie używaj swojego prawdziwego imienia.",
+    "privacy": "Każdy widzi twój pseudonim, twój poziom i twoje XP. Nie przechowujemy e-maila ani imienia. Twoje hasło jest zapisane tylko jako posolony skrót, nigdy jako tekst. Nie ma odzyskiwania hasła. Swój wpis możesz usunąć w każdej chwili przyciskiem \"Usuń mój wpis\" na ekranie głównym, zalogowany lub nie (pseudonim i hasło). Wpisy, które nie były aktualizowane przez 12 miesięcy, są usuwane automatycznie.",
+    "join": "Dołącz do tablicy wyników",
+    "later": "Nie teraz",
+    "short": "Za krótki. Użyj co najmniej 3 znaków.",
+    "chars": "Tylko litery od A do Z (bez cyfr, _ ani -).",
+    "taken": "Ta nazwa jest już zajęta. Wybierz inną.",
+    "blocked": "Wybierz inną nazwę.",
+    "noLevel": "Najpierw rozwiąż jeden poziom, wtedy możesz dołączyć.",
+    "network": "Brak połączenia. Spróbuj później.",
+    "pwLabel": "Hasło",
+    "pwHint": "Co najmniej 10 znaków. Kilka losowych słów sprawdza się dobrze.",
+    "pwShort": "Za krótkie. Użyj co najmniej 10 znaków.",
+    "pwOk": "OK. Im dłuższe, tym lepsze.",
+    "pwGood": "Dobre, ładnie i długie.",
+    "noRecovery": "Ważne: nie ma odzyskiwania hasła. Jeśli je zgubisz, musisz zacząć od nowa z nowym pseudonimem.",
+    "haveAccount": "Mam już konto",
+    "newAccount": "Utwórz nowe konto",
+    "loginTitle": "Zaloguj się",
+    "loginBody": "Kontynuuj z pseudonimem i hasłem. Twoje XP i poziomy wrócą.",
+    "login": "Zaloguj się",
+    "badLogin": "Pseudonim lub hasło jest nieprawidłowe.",
+    "tooMany": "Za dużo prób. Poczekaj kilka minut.",
+    "free": "Ta nazwa jest wolna.",
+    "pwWeak": "Zbyt popularne, łatwe do odgadnięcia. Spróbuj zamiast tego kilku losowych słów."
+  },
+  "acc": {
+    "delete": "Usuń mój wpis",
+    "title": "Usuń mój wpis",
+    "body": "To na stałe usunie twój pseudonim, XP i poziom z tablicy wyników. Twój pupil i XP na tym urządzeniu zostają, a ty możesz dołączyć ponownie, kiedy chcesz.",
+    "bodyIn": "To na stałe usunie {nick} z tablicy wyników. Twój pupil i XP na tym urządzeniu zostają, a ty możesz dołączyć ponownie, kiedy chcesz.",
+    "needPw": "Nie jesteś zalogowany na tym urządzeniu. Wpisz pseudonim i hasło, żeby usunąć swój wpis.",
+    "expired": "Twoje logowanie wygasło. Wpisz hasło.",
+    "confirm": "Usuń na stałe",
+    "cancel": "Anuluj",
+    "doneTitle": "Wpis usunięty",
+    "done": "Twój wpis został usunięty z tablicy wyników. Twój pupil i XP zostają na tym urządzeniu. Możesz dołączyć ponownie, kiedy chcesz.",
+    "ok": "OK",
+    "fail": "Teraz nie udało się usunąć. Spróbuj później."
+  },
+  "resetConfirm": {
+    "title": "Na pewno?",
+    "text": "Twój kod wraca do początku tego poziomu, a robot zaczyna od nowa.",
+    "cancel": "Anuluj",
+    "ok": "Tak, od nowa"
+  },
+  "theme": {
+    "toLight": "Przełącz na jasny motyw",
+    "toDark": "Przełącz na ciemny motyw"
+  }
+}

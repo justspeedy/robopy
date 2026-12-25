@@ -21,9 +21,9 @@ test("pet level thresholds match the spec table and every level-up costs more", 
 });
 
 test("stages and ranks switch at pet levels; 6 clean levels reach kid, 450 XP reaches legend", () => {
-  assert.deepEqual([0, 29, 30, 134, 135, 209, 210, 404, 405, 5000].map(stageId),
-    ["egg", "egg", "baby", "baby", "kid", "kid", "teen", "teen", "legend", "legend"]);
-  assert.deepEqual([0, 30, 135, 210, 405].map(rankFor), [null, "bronze", "silver", "gold", "diamond"]);
+  assert.deepEqual([0, 29, 30, 134, 135, 209, 210, 404, 405, 974, 975, 5000].map(stageId),
+    ["egg", "egg", "baby", "baby", "kid", "kid", "teen", "teen", "legend", "legend", "master", "master"]);
+  assert.deepEqual([0, 30, 135, 210, 405, 975].map(rankFor), [null, "bronze", "silver", "gold", "diamond", "master"]);
   assert.equal(stageId(6 * xpForSolve(0)), "kid");
   assert.equal(stageId(15 * xpForSolve(0)), "legend");
 });

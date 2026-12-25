@@ -1,0 +1,47 @@
+{
+  "id": "24",
+  "map": [
+    "C.....C",
+    ".#####.",
+    ".#####.",
+    ".#####.",
+    ".###SC.",
+    ".######",
+    ".######",
+    ".######",
+    "G######"
+  ],
+  "startDir": "east",
+  "commands": [
+    "move",
+    "turn_left"
+  ],
+  "starterCode": "# write your code here\n",
+  "solution": "route = []\nfor i in range(1, 5):\n    route.append(i * 2)\nfor n in route:\n    for j in range(n):\n        move()\n    turn_left()\n",
+  "solutionActions": [
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left"
+  ]
+}

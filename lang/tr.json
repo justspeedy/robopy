@@ -1,0 +1,468 @@
+{
+  "app": {
+    "title": "RoboPy",
+    "subtitle": "Robotu gerçek Python ile yönet."
+  },
+  "loading": {
+    "title": "Python ısınıyor...",
+    "body": "İlk seferde bu birkaç saniye sürer. Bu arada: robot move() gibi komutları anlar. Her komut kendi satırına yazılır ve robot onları yukarıdan aşağıya yapar.",
+    "error": "Python yüklenemedi. İnternet bağlantını kontrol et ve sayfayı yenile."
+  },
+  "level": {
+    "label": "Seviye {n} / {total}",
+    "goal": "Hedef"
+  },
+  "editor": {
+    "label": "Kodun",
+    "shortcut": "Çalıştırmak için Ctrl+Enter'a bas. Editörden çıkmak için Tab'a bas."
+  },
+  "btn": {
+    "run": "Çalıştır",
+    "reset": "Sıfırla",
+    "hint": "İpucu ({n}/3)",
+    "hintDone": "İpucu kalmadı",
+    "next": "Sonraki seviye",
+    "lang": "Türkçe",
+    "langLabel": "Dil"
+  },
+  "canvas": {
+    "label": "Robot {x}. sütunda, {y}. satırda ve {dir} yönüne bakıyor. Hedef {gx}. sütunda, {gy}. satırda."
+  },
+  "dir": {
+    "east": "doğu",
+    "north": "kuzey",
+    "west": "batı",
+    "south": "güney"
+  },
+  "hints": {
+    "title": "İpuçları",
+    "n": "İpucu {n}"
+  },
+  "line": "{n}. satır çalışıyor",
+  "status": {
+    "ready": "Kodunu yaz ve Çalıştır'a bas. İlk denemede tam XP.",
+    "running": "Çalışıyor...",
+    "win": "Başardın! Robot hedefte.",
+    "short": "Robot hedefe varmadan durdu. Kodunu değiştir ve tekrar dene.",
+    "wall": "Ay, robot duvara çarptı. Komutlarını kontrol et.",
+    "winGain": "Başardın! Pip {n} XP kazandı. {next}. seviyeye {left} XP kaldı.",
+    "winGainPen": "Başardın! Pip {n} XP kazandı ({f} başarısız deneme yüzünden {p} eksik). {next}. seviyeye {left} XP kaldı.",
+    "winGainPen1": "Başardın! Pip {n} XP kazandı ({f} başarısız deneme yüzünden {p} eksik). {next}. seviyeye {left} XP kaldı.",
+    "winLevel": "Başardın! Seviye atladın! Pip artık {n}. seviyede.",
+    "winEvo": "Başardın! {title} {text}"
+  },
+  "err": {
+    "nameGuess": "{line}. satır: {name} diye bir komut yok. {guess} mı demek istedin?",
+    "name": "{line}. satır: {name} diye bir komut yok. Robot sadece hedefte yazan komutları bilir.",
+    "syntax": "{line}. satır: Python bu satırı okuyamıyor. Yazımı ve parantezleri () kontrol et.",
+    "indent": "{line}. satır: bu satır olmaması gereken boşluklarla başlıyor. Her komutu sol kenardan başlat.",
+    "loop": "Kodun çok uzun çalışıyor, belki sonsuza kadar tekrar ediyor. Durdur ve kontrol et.",
+    "args": "{line}. satır: {name}() parantezlerin arasına değer istemez. {name}() yaz.",
+    "generic": "{line}. satır: bir şeyler ters gitti ({type}: {msg})."
+  },
+  "levels": {
+    "10": {
+      "title": "Kendi komutun",
+      "goal": "def ile bir grup satıra kendi seçtiğin bir ad verirsin, sonra onu move() gibi kullanırsın. Bir kere yaz, ne zaman istersen çağır. Robot hâlâ sadece sola dönebilir. Bayrağa ulaş.",
+      "hints": [
+        "Önce robota yeni bir şey öğret, sonra onu kullan.",
+        "Örnek: def hop():\n    move()\n    move()\nhop()\ndef sadece komutu tarif eder. Sen onu çağırana kadar hiçbir şey olmaz. İçeriden başlayan satırlar ona aittir.",
+        "def ___():\n    ___\n    ___\n\n___()  # komutunu çağır\n___()"
+      ]
+    },
+    "11": {
+      "title": "Merdiven",
+      "goal": "Bir komutun içinde döngüler olabilir, döngüler de senin komutlarını çağırabilir. Merdivenin bir basamağının nasıl göründüğünü bul ve robota öğret.",
+      "hints": [
+        "Bir basamağı bir komut olarak tarif et, sonra o komutu tekrarla.",
+        "Örnek: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nDöngü komutu çağırır, yani komutun satırları iki kez çalışır.",
+        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # geri kalanı"
+      ]
+    },
+    "12": {
+      "title": "Yılan yolu",
+      "goal": "Uzun yolları kendi komutlarından kurarsan çok kolay olur. Yolu yazmadan önce hangi komutlara ihtiyacın olduğunu planla. Bayrağa ulaş.",
+      "hints": [
+        "Birkaç kez geri gelen parçaları bul, sonra her birine bir ad ver.",
+        "Örnek: def square():\n    for i in range(4):\n        move()\n        turn_left()\nKomutların içinde döngüler olabilir ve komutlar birleştirilebilir.",
+        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # ve böyle devam"
+      ]
+    },
+    "13": {
+      "title": "Değişkenler",
+      "goal": "Değişken, bir değeri tutan bir isimdir, örneğin n = 3. O sayıya ihtiyacın olan her yerde ismi kullan ve değiştirmek istersen sadece tek yerde değiştir. Bayrağa ulaş.",
+      "hints": [
+        "Yolda hangi sayı birden fazla kez karşına çıkıyor?",
+        "Örnek: size = 2\nfor i in range(size):\n    move()\nSayı tek bir yerde duruyor, döngü onu isminden okuyor.",
+        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "14": {
+      "title": "Hesaplama",
+      "goal": "Değişkenlerle hesap yapabilirsin: + - * ve parantezler matematikteki gibi çalışır. Yolun uzunlukları tek bir sayıdan çıksın. Bayrağa ulaş.",
+      "hints": [
+        "Üç parçanın uzunluklarına bak. Birbirleriyle nasıl bağlantılı?",
+        "Örnek: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nDöngü sayıları birer hesap olabilir.",
+        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "15": {
+      "title": "Yukarı sayma",
+      "goal": "Bir değişken program çalışırken değişebilir, örneğin n = n + 1. Adım adım ilerle ve yol büyüsün. Bayrağa ulaş.",
+      "hints": [
+        "Her düz parçanın uzunluğunu sırayla yaz. Ne fark ediyorsun?",
+        "Örnek: n = 2\nmove()\nn = n + 1\nÖnce sağ taraf hesaplanır, sonra sonuç tekrar n içine kaydedilir.",
+        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+      ]
+    },
+    "16": {
+      "title": "While",
+      "goal": "while, koşulu doğru olduğu sürece tekrar eder: while not wall_ahead(): ... Robotun bir sensörü var, wall_ahead(). Hemen önünde duvar olup olmadığını söyler. Saymadan bayrağa ulaş.",
+      "hints": [
+        "Yolun ne kadar uzun olduğunu bilmene gerek yok. Kararı sensör versin.",
+        "Örnek: while not wall_ahead():\n    turn_left()\nİçerideki satırlar, koşul doğru olduğu sürece tekrar tekrar çalışır. (Bu örneğe dikkat: hiç bitmez!)",
+        "while ___ ___():\n    ___"
+      ]
+    },
+    "17": {
+      "title": "Duvara kadar",
+      "goal": "Duvara kadar yürü, dön ve tekrar yap. Bir while döngüsü bir for döngüsünün içinde olabilir. Bayrağa ulaş.",
+      "hints": [
+        "Yolun bir parçası şu: duvara kadar yürü, sonra dön. Bu kaç kez geliyor?",
+        "Örnek: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nİçteki döngü duvarda biter, dıştaki bütün parçayı tekrarlar.",
+        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "18": {
+      "title": "Spiral",
+      "goal": "at_goal() robotun zaten bayrağın üstünde olup olmadığını söyler. Sensörler her while döngüsünde kullanılabilir. Yol uzun, adımları saymamalısın. Bayrağa ulaş.",
+      "hints": [
+        "İşin tamamının ne zaman bittiğini ve o zamana kadar neyin tekrar ettiğini düşün.",
+        "Örnek: while not at_goal():\n    move()\nDıştaki döngü, içtekinden farklı bir soru sorar.",
+        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "19": {
+      "title": "Karar ver",
+      "goal": "if bir koşulu kontrol eder ve karar verir: if wall_ahead(): ... else: ... İki bloktan biri çalışır, asla ikisi birden değil. Yol kendi içine dolanıyor. Saymadan bayrağa ulaş.",
+      "hints": [
+        "Robot her adımda bir şeye karar vermek zorunda. İki seçeneği nedir?",
+        "Örnek: if wall_ahead():\n    turn_left()\nelse:\n    move()\nelse bloğu koşul yanlış olduğunda çalışır. Bunu tekrar eden bir döngünün içine koy.",
+        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+      ]
+    },
+    "20": {
+      "title": "Labirent",
+      "goal": "Labirentten çıkmanın klasik bir yolu: bir elini sol duvarda tut. Robot sadece sola dönebilir, o yüzden nasıl sola baktığını ve duvar olduğunda ne yaptığını düşün. Bayrağı bul.",
+      "hints": [
+        "Önce kuralı kelimelerle söyle: robot her adımdan önce ne yapıyor ve yol kapalıysa ne yapıyor?",
+        "Örnek: while wall_ahead():\n    turn_left()\nDöngü, önü boşalana kadar dönmeye devam eder. Robot kapalı olduğunda hangi yöne dönmeli, düşün.",
+        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+      ]
+    },
+    "21": {
+      "title": "Para labirenti",
+      "goal": "items_left() hâlâ yerde duran paraları sayar. Bayrak sadece tüm paralar toplandığında sayılır. Hepsini topla, sonra bayrağın üstüne dur.",
+      "hints": [
+        "İki iş var, biri diğerinden sonra. Hangi döngü hangisine ait?",
+        "Örnek: while items_left() > 0:\n    move()\nBir koşul sayıları > < == gibi işaretlerle karşılaştırabilir.",
+        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+      ]
+    },
+    "22": {
+      "title": "Uzunluk listesi",
+      "goal": "Bir liste, köşeli parantezlerin içinde birkaç değer tutar, örneğin [5, 2, 7]. for n in list: onları tek tek alır. Kendini tekrar etmeden yolu yürümek için kullan.",
+      "hints": [
+        "Yolun her düz parçasının uzunluğunu sırayla yaz.",
+        "Örnek: for n in [1, 4]:\n    for i in range(n):\n        move()\nn önce 1, sonra 4 olur. İçteki döngü her seferinde n adım yürür.",
+        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "23": {
+      "title": "İki liste",
+      "goal": "Listeler birlikte çalışabilir: iki listede aynı sıradaki değerler birbirine aittir. lst[0] ilk değer, lst[1] ikinci değer, len(lst) ise kaç tane olduğunu söyler. Yolu önce veri olarak planla, sonra yürü.",
+      "hints": [
+        "Bir tablo yap: her parça için ne kadar ilerleyecek ve sonra kaç kez sola dönecek?",
+        "Örnek: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk 0, 1, ... diye sayar ve çifti seçer.",
+        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+      ]
+    },
+    "24": {
+      "title": "Rota kur",
+      "goal": "Bir liste büyüyebilir: route.append(x) sonuna x ekler. Yol uzunluklarının listesini elle yazmak yerine kodla oluştur ve onu yürü. Her parayı topla ve bayrağa ulaş.",
+      "hints": [
+        "Parçaların uzunluklarına bak. Bir döngünün üretebileceği bir desen var mı?",
+        "Örnek: a = []\nfor i in range(3):\n    a.append(i + 1)\nŞimdi a, [1, 2, 3] oldu. Sonra onu her liste gibi kullanabilirsin.",
+        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "25": {
+      "title": "Hata avı: bir eksik",
+      "goal": "Bu kod neredeyse çalışıyor ama robot bayrağa ulaşmıyor. Çalıştır, robotun nerede bittiğine bak ve hatayı düzelt.",
+      "hints": [
+        "Çalıştır ve robotun nerede durduğuna bak. Bunu gitmesi gereken yerle karşılaştır.",
+        "Örnek: for i in range(3):\n    move()\nBu tam 3 adım yürür. range() içindeki sayı döngünün kaç kez çalışacağıdır.",
+        "Koddaki her sayıyı yolun ilgili parçasının uzunluğuyla karşılaştır."
+      ]
+    },
+    "26": {
+      "title": "Hata avı: girinti",
+      "goal": "Robot duvara yürüyor. Python hangi satırların bir döngüye ait olduğuna girintiyle karar verir. Yanlış yerde duran satırı bul.",
+      "hints": [
+        "Çalıştır ve robotun ne zaman yanlış yaptığını gör. Hangi dönüş eksik?",
+        "Örnek: for i in range(2):\n    move()\nturn_left()\nBurada turn_left() döngüden sonra bir kez çalışır. Girintile, iki kez çalışsın.",
+        "Hangi satırların dıştaki döngüyle tekrar etmesi gerektiğine karar ver ve sadece onları girintile."
+      ]
+    },
+    "27": {
+      "title": "Hata avı: koşul",
+      "goal": "Robot neredeyse hiç hareket etmiyor. Bir while döngüsü koşulu doğru olduğu sürece çalışır. Koşulun söylemek istediğini söyleyip söylemediğine bak.",
+      "hints": [
+        "wall_ahead() en başta ne cevap veriyor? Döngü hiç çalışıyor mu?",
+        "Örnek: while wall_ahead():\n    turn_left()\nBu sadece önünde duvar varken çalışır. Koşulu hangi kelimeler tersine çevirir?",
+        "Döngü yol kapalıyken değil, yol açıkken çalışmalı."
+      ]
+    },
+    "28": {
+      "title": "Meydan okuma: spiral",
+      "goal": "Burada yeni bir araç yok, sadece zaten bildiklerin var. Yol dışa doğru spiral çiziyor. Uzunluklardaki deseni bul ve olabildiğince kısa yaz.",
+      "hints": [
+        "Parçaların uzunluklarını yaz. Hangileri tekrar ediyor?",
+        "Örnek: for n in range(1, 4):\n    print(n)\nBu n = 1, 2, 3 diye sayar. Son sayı dahil değildir.",
+        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+      ]
+    },
+    "29": {
+      "title": "Meydan okuma: para labirenti",
+      "goal": "Paralı yeni bir labirent. Her parayı topla, sonra bayrağın üstüne dur. Araçları sen seç.",
+      "hints": [
+        "Önceki çözümlerinden hangisinde aynı iki iş vardı?",
+        "Kuralı adını koyabileceğin küçük bir adıma böl, sonra o adımı tekrarla.",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "30": {
+      "title": "Usta labirenti",
+      "goal": "Büyük olan. Paralı ve tek bayraklı kocaman bir labirent. Hepsini topla ve bayrakta bitir.",
+      "hints": [
+        "İhtiyacın olan her şey bu seviyeden önceki seviyelerde var.",
+        "Fikrini önce küçük bir parçada dene: robot tek bir adımda ne yapmalı?",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "01": {
+      "title": "İlk adımlar",
+      "goal": "Robotu bayrağa ulaştır. move() bir adım yürür, turn_left() robotu sola çevirir. Sıra önemli!",
+      "hints": [
+        "Robot doğuya bakıyor. Yol dönene kadar kareleri say.",
+        "Örnek: 2 adım yürüyüp dönmek için her satıra bir komut yazarsın: move(), move(), turn_left().",
+        "move()  # kaç kez?\nturn_left()\nmove()  # kaç kez?"
+      ]
+    },
+    "02": {
+      "title": "Sağa dönmek",
+      "goal": "Bayrak aşağıda ama robot sadece sola dönebilir. Bir yol bul.",
+      "hints": [
+        "Önce satırın sonuna kadar yürü. Sonra düşün: robot hangi yöne bakmalı ve oraya bakmak için kaç kez sola dönmeli?",
+        "Örnek: arka arkaya iki turn_left() robotu ters yöne baktırır.",
+        "move()  # kaç kez?\nturn_left()  # arka arkaya kaç tane?\nmove()  # kaç kez?"
+      ]
+    },
+    "03": {
+      "title": "Köşeyi dön",
+      "goal": "Bu sefer iki dönüş var. Yolu bayrağa kadar takip et ve her dönüşten sonra robotun nereye baktığını düşün.",
+      "hints": [
+        "Her dönüşten sonra kendine sor: robot şimdi nereye bakıyor? turn_left() her zaman sola çeyrek dönüştür.",
+        "Örnek: doğuya bakarken bir turn_left() robotu kuzeye, ikincisi batıya baktırır.",
+        "move()  # kaç kez?\nturn_left()\nmove()  # kaç kez?\nturn_left()\nmove()  # kaç kez?"
+      ]
+    },
+    "04": {
+      "title": "Tekrarla!",
+      "goal": "move() komutunu tekrar tekrar yazmak sıkıcı. Bir for döngüsü altındaki girintili satırları tekrar eder: for i in range(N): yaz ve tekrar edecek satırları altına koy. Bayrağa bir döngüyle ulaş.",
+      "hints": [
+        "Bayrağa kadar olan adımları say. Hangi komuta tekrar tekrar ihtiyacın var?",
+        "Örnek: for i in range(2):\n    turn_left()\nturn_left() komutunu iki kez tekrar eder. range() içindeki sayı kaç kez olduğunu belirler.",
+        "for i in range(___):\n    ___"
+      ]
+    },
+    "05": {
+      "title": "Dönüşlü döngü",
+      "goal": "Bir döngü birkaç satırı tekrar edebilir: 4 boşlukla girintili her satır ona aittir. Köşeyi dönerek bayrağa yürü.",
+      "hints": [
+        "Yolun tekrar eden kısmını bul. O kısmı sadece bir kez yaz.",
+        "Örnek: for i in range(4):\n    move()\n    turn_left()\ngirintili iki satırı birlikte 4 kez tekrar eder.",
+        "for i in range(___):\n    ___\n    ___\n    ___"
+      ]
+    },
+    "06": {
+      "title": "Döngü ve biraz daha",
+      "goal": "Döngüden sonraki satırlar döngü bittiğinde çalışır. Bloğun etrafında yürüyerek başlangıcın yanındaki bayrağa ulaş.",
+      "hints": [
+        "Yolu tekrar eden bir parçaya ve ondan sonra gelen bir geri kalana ayır.",
+        "Örnek: for i in range(2):\n    move()\nturn_left()\nmove()\nSon iki satır girintili değil, yani döngüden sonra bir kez çalışırlar.",
+        "for i in range(___):\n    ___\n    ___  # tekrar eden kısım\n___  # döngüden sonra (girinti yok)"
+      ]
+    },
+    "07": {
+      "title": "Döngü içinde döngü",
+      "goal": "Bir döngü başka bir döngünün içinde olabilir. Dıştaki her turda içteki döngü baştan sona çalışır. Halkayı takip ederek bayrağa ulaş.",
+      "hints": [
+        "Kendine sor: ne tekrar ediyor ve onun içinde ne tekrar ediyor?",
+        "Örnek: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nİçteki döngü 3 hareket yapar, dıştaki onu iki kez çalıştırır.",
+        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # içteki döngüden sonra"
+      ]
+    },
+    "08": {
+      "title": "Yılan",
+      "goal": "Robot sadece sola dönebilir. Bir sağa dönüş üç sola dönüştür ve bunu senin yerine bir döngü yapabilir. Robotu yılanın içinden geçirip bayrağa ulaştır.",
+      "hints": [
+        "Yolu düz parçalara ve dönüşlere ayır. Hangi parçalar birbirine benziyor?",
+        "Örnek: for i in range(3):\n    turn_left()\nBu robotu sola doğru dörtte üç tur çevirir, yani bir sağa dönüşle aynıdır.",
+        "___ hareket\nsonra ___ dönüşlü bir döngü\n___ hareket\nsonra aynı döngü tekrar\n___ hareket"
+      ]
+    },
+    "09": {
+      "title": "Zikzak",
+      "goal": "Bazen bir desenin kendi içinde bir döngü vardır. Merdivenin tekrar eden adımını bul ve bayrağa kadar tırman.",
+      "hints": [
+        "Tekrar eden en küçük parçayı bul, sonra kaç kez tekrar ettiğini say.",
+        "Örnek: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nParçanın içinde sağa dönüş yapan bir döngü var.",
+        "for ___ in range(___):\n    ___  # adım\n    ___  # dönüş\n    ___  # adım\n    for ___ in range(___):\n        ___\n___  # son adım"
+      ]
+    }
+  },
+  "pet": {
+    "name": "Pip",
+    "stage": {
+      "egg": "Yumurta",
+      "baby": "Bebek Pip",
+      "kid": "Çocuk Pip",
+      "teen": "Genç Pip",
+      "legend": "Efsane Pip",
+      "master": "Usta Pip"
+    },
+    "rank": {
+      "bronze": "Bronz",
+      "silver": "Gümüş",
+      "gold": "Altın",
+      "diamond": "Elmas",
+      "master": "Usta"
+    },
+    "noRank": "Henüz rütben yok",
+    "lv": "Sv {n}",
+    "barLabel": "Sonraki seviyeye XP",
+    "xpLine": "Sv {next} için {into} / {need} XP",
+    "formAt": "{name}, Sv {lv}",
+    "maxForm": "son form",
+    "gain": "+{n} XP",
+    "levelToast": "Seviye {n}!",
+    "sayGain": "Pip {n} XP kazandı. {next}. seviyeye {left} XP kaldı.",
+    "sayLevel": "Seviye atladın! Pip artık {n}. seviyede.",
+    "awesome": "Harika!",
+    "newRank": "Yeni rütbe: {rank}",
+    "evo": {
+      "baby": [
+        "Yumurtan çatladı!",
+        "Bebek Pip'e merhaba de. İlk rütben: Bronz."
+      ],
+      "kid": [
+        "Pip büyüdü!",
+        "Çocuk Pip her şeyi merak ediyor. Rütbe: Gümüş."
+      ],
+      "teen": [
+        "Pip artık bir genç!",
+        "Büyük kanatlar, daha büyük planlar. Rütbe: Altın."
+      ],
+      "legend": [
+        "Efsane Pip!",
+        "Taç takıldı, kanatlar açıldı. Rütbe: Elmas."
+      ],
+      "master": [
+        "Usta Pip!",
+        "Altın kanatlar ve yıldızlarla dolu bir pelerin. Rütbe: Usta."
+      ]
+    }
+  },
+  "lb": {
+    "button": "Sıralama",
+    "title": "Liderlik tablosu",
+    "sub": "Toplam XP'ye göre ilk 20",
+    "close": "Kapat",
+    "caption": "Toplam XP'ye göre ilk 20 oyuncu",
+    "regionLabel": "İlk 20 oyuncu",
+    "colPet": "Evcil",
+    "colPlayer": "Oyuncu",
+    "colLevel": "Seviye",
+    "colRank": "Rütbe",
+    "colXp": "XP",
+    "you": "Sen",
+    "youLine": "Sen: {pos}{nick}",
+    "loading": "İlk 20 yükleniyor...",
+    "error": "Liderlik tablosuna ulaşılamıyor.",
+    "errorSafe": "Evcil hayvanın ve XP'n bu cihazda güvende.",
+    "retry": "Tekrar dene",
+    "empty": "Henüz kimse yok. İlk sen ol!",
+    "note": "Takma adlar herkese açıktır.",
+    "join": "Liderlik tablosuna katıl",
+    "delete": "Kaydımı sil",
+    "deleteAsk": "Liderlik tablosundaki kaydın silinsin mi? Bu cihazdaki evcil hayvanın ve XP'n kalır.",
+    "deleted": "Kaydın silindi.",
+    "deleteFail": "Kayıt şu an silinemedi. Daha sonra tekrar dene.",
+    "logout": "Çıkış yap"
+  },
+  "nick": {
+    "title": "Bir takma ad seç",
+    "body": "Pip'in liderlik tablosunda bir isme ihtiyacı var. Herkes onu görebilir.",
+    "label": "Takma ad",
+    "hint": "3 ila 16 harf (A'dan Z'ye), rakam veya sembol yok. Lütfen gerçek adını kullanma.",
+    "privacy": "Herkes takma adını, seviyeni ve XP'ni görebilir. E-posta ve ad saklamıyoruz. Şifren sadece tuzlanmış bir özet (hash) olarak saklanır, asla metin olarak değil. Şifre kurtarma yoktur. Kaydını istediğin zaman ana ekrandaki \"Kaydımı sil\" ile silebilirsin, giriş yapmış olsan da olmasan da (takma ad ve şifre ile). 12 ay boyunca güncellenmeyen kayıtlar otomatik olarak silinir.",
+    "join": "Liderlik tablosuna katıl",
+    "later": "Şimdi değil",
+    "short": "Çok kısa. En az 3 karakter kullan.",
+    "chars": "Lütfen sadece A'dan Z'ye harfler kullan (rakam, _ veya - yok).",
+    "taken": "Bu ad zaten alınmış. Lütfen başka bir tane seç.",
+    "blocked": "Başka bir ad seç.",
+    "noLevel": "Önce bir seviye çöz, sonra katılabilirsin.",
+    "network": "Şu an bağlantı yok. Daha sonra tekrar dene.",
+    "pwLabel": "Şifre",
+    "pwHint": "En az 10 karakter. Rastgele birkaç kelime işe yarar.",
+    "pwShort": "Çok kısa. En az 10 karakter kullan.",
+    "pwOk": "Tamam. Daha uzunu daha iyi.",
+    "pwGood": "İyi, güzel ve uzun.",
+    "noRecovery": "Önemli: şifre kurtarma yoktur. Şifreni kaybedersen yeni bir takma adla baştan başlaman gerekir.",
+    "haveAccount": "Zaten bir hesabım var",
+    "newAccount": "Yeni hesap oluştur",
+    "loginTitle": "Giriş yap",
+    "loginBody": "Takma adın ve şifrenle devam et. XP'n ve seviyelerin geri gelir.",
+    "login": "Giriş yap",
+    "badLogin": "Takma ad veya şifre yanlış.",
+    "tooMany": "Çok fazla deneme. Lütfen birkaç dakika bekle.",
+    "free": "Bu ad boşta.",
+    "pwWeak": "Çok yaygın, tahmin etmesi kolay. Onun yerine rastgele birkaç kelime dene."
+  },
+  "acc": {
+    "delete": "Kaydımı sil",
+    "title": "Kaydımı sil",
+    "body": "Bu, takma adını, XP'ni ve seviyeni liderlik tablosundan kalıcı olarak kaldırır. Bu cihazdaki evcil hayvanın ve XP'n kalır ve istediğin zaman tekrar katılabilirsin.",
+    "bodyIn": "Bu, {nick} adını liderlik tablosundan kalıcı olarak kaldırır. Bu cihazdaki evcil hayvanın ve XP'n kalır ve istediğin zaman tekrar katılabilirsin.",
+    "needPw": "Bu cihazda giriş yapmadın. Kaydını silmek için takma adını ve şifreni gir.",
+    "expired": "Girişin sona erdi. Lütfen şifreni gir.",
+    "confirm": "Kalıcı olarak sil",
+    "cancel": "İptal",
+    "doneTitle": "Kayıt silindi",
+    "done": "Kaydın liderlik tablosundan silindi. Evcil hayvanın ve XP'n bu cihazda kalır. İstediğin zaman tekrar katılabilirsin.",
+    "ok": "Tamam",
+    "fail": "Şu an silinemedi. Daha sonra tekrar dene."
+  },
+  "resetConfirm": {
+    "title": "Emin misin?",
+    "text": "Kodun bu seviyenin başına döner ve robot baştan başlar.",
+    "cancel": "İptal",
+    "ok": "Evet, sıfırla"
+  },
+  "theme": {
+    "toLight": "Açık temaya geç",
+    "toDark": "Koyu temaya geç"
+  }
+}

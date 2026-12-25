@@ -1,0 +1,61 @@
+{
+  "id": "19",
+  "map": [
+    ".......",
+    ".#####.",
+    ".#G..#.",
+    ".###.#.",
+    ".....#.",
+    "######.",
+    "S......"
+  ],
+  "startDir": "east",
+  "commands": [
+    "move",
+    "turn_left"
+  ],
+  "sensors": [
+    "wall_ahead",
+    "at_goal"
+  ],
+  "starterCode": "# write your code here\n",
+  "solution": "while not at_goal():\n    if wall_ahead():\n        turn_left()\n    else:\n        move()\n",
+  "solutionActions": [
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move",
+    "turn_left",
+    "move",
+    "move"
+  ]
+}

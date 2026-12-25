@@ -22,7 +22,8 @@
     "hint": "Tipp ({n}/3)",
     "hintDone": "Keine Tipps mehr",
     "next": "Nächstes Level",
-    "lang": "English"
+    "lang": "English",
+    "langLabel": "Sprache"
   },
   "canvas": {
     "label": "Roboter in Spalte {x}, Zeile {y}, schaut nach {dir}. Ziel in Spalte {gx}, Zeile {gy}."
@@ -46,6 +47,7 @@
     "wall": "Autsch, der Roboter ist gegen eine Wand gelaufen. Prüfe deine Befehle.",
     "winGain": "Geschafft! Pip hat {n} XP bekommen. Noch {left} XP bis Level {next}.",
     "winGainPen": "Geschafft! Pip hat {n} XP bekommen ({p} weniger wegen {f} Fehlversuchen). Noch {left} XP bis Level {next}.",
+    "winGainPen1": "Geschafft! Pip hat {n} XP bekommen ({p} weniger wegen {f} Fehlversuch). Noch {left} XP bis Level {next}.",
     "winLevel": "Geschafft! Level geschafft! Pip ist jetzt Level {n}.",
     "winEvo": "Geschafft! {title} {text}"
   },
@@ -59,58 +61,274 @@
     "generic": "Zeile {line}: Etwas ist schiefgelaufen ({type}: {msg})."
   },
   "levels": {
+    "10": {
+      "title": "Dein eigener Befehl",
+      "goal": "Mit def gibst du einer Gruppe von Zeilen einen eigenen Namen und nutzt sie dann wie move(). Einmal schreiben, beliebig oft aufrufen. Der Roboter kann weiterhin nur links drehen. Komm zur Flagge.",
+      "hints": [
+        "Bring dem Roboter erst etwas Neues bei, dann benutze es.",
+        "Beispiel: def hop():\n    move()\n    move()\nhop()\nDas def beschreibt den Befehl nur. Erst der Aufruf führt ihn aus. Eingerückte Zeilen gehören dazu.",
+        "def ___():\n    ___\n    ___\n\n___()  # deinen Befehl aufrufen\n___()"
+      ]
+    },
+    "11": {
+      "title": "Treppen",
+      "goal": "Ein Befehl kann Schleifen enthalten, und Schleifen können deine Befehle aufrufen. Finde heraus, wie eine Stufe aussieht, und bring sie dem Roboter bei.",
+      "hints": [
+        "Beschreibe eine Stufe als Befehl und wiederhole dann den Befehl.",
+        "Beispiel: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nDie Schleife ruft den Befehl auf, seine Zeilen laufen also zweimal.",
+        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # der Rest"
+      ]
+    },
+    "12": {
+      "title": "Schlangenstraße",
+      "goal": "Lange Straßen sind leicht, wenn du sie aus eigenen Befehlen baust. Überlege dir erst, welche Befehle du brauchst, und schreibe dann den Weg. Erreiche die Flagge.",
+      "hints": [
+        "Suche Stücke, die mehrmals vorkommen, und gib jedem einen Namen.",
+        "Beispiel: def square():\n    for i in range(4):\n        move()\n        turn_left()\nBefehle können Schleifen enthalten und lassen sich kombinieren.",
+        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # und so weiter"
+      ]
+    },
+    "13": {
+      "title": "Variablen",
+      "goal": "Eine Variable ist ein Name, der einen Wert festhält, zum Beispiel n = 3. Benutze den Namen überall, wo du die Zahl brauchst, und ändere sie nur an einer Stelle. Komm zur Flagge.",
+      "hints": [
+        "Welche Zahl kommt im Weg mehrfach vor?",
+        "Beispiel: size = 2\nfor i in range(size):\n    move()\nDie Zahl steht an einer Stelle, die Schleife liest sie über den Namen.",
+        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "14": {
+      "title": "Rechnen",
+      "goal": "Mit Variablen kannst du rechnen: + - * und Klammern funktionieren wie in Mathe. Lass die Weglängen aus einer einzigen Zahl folgen. Komm zur Flagge.",
+      "hints": [
+        "Schau dir die Längen der drei Teile an. Wie hängen sie zusammen?",
+        "Beispiel: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nDie Zahl in range kann eine Rechnung sein.",
+        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "15": {
+      "title": "Hochzählen",
+      "goal": "Eine Variable kann sich während des Programms ändern, zum Beispiel n = n + 1. Geh Schritt für Schritt vor und lass den Weg wachsen. Komm zur Flagge.",
+      "hints": [
+        "Schreib die Länge jedes geraden Stücks der Reihe nach auf. Was fällt dir auf?",
+        "Beispiel: n = 2\nmove()\nn = n + 1\nDie rechte Seite wird zuerst berechnet, dann wird das Ergebnis wieder in n gespeichert.",
+        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+      ]
+    },
+    "16": {
+      "title": "Solange",
+      "goal": "while wiederholt, solange die Bedingung stimmt: while not wall_ahead(): ... Der Roboter hat einen Sensor, wall_ahead(), der sagt, ob direkt vor ihm eine Wand ist. Komm zur Flagge, ohne zu zählen.",
+      "hints": [
+        "Du musst nicht wissen, wie lang die Straße ist. Lass den Sensor entscheiden.",
+        "Beispiel: while not wall_ahead():\n    turn_left()\nDie Zeilen darin laufen immer wieder, solange die Bedingung stimmt. (Achtung: dieses Beispiel hört nie auf!)",
+        "while ___ ___():\n    ___"
+      ]
+    },
+    "17": {
+      "title": "Bis zur Wand",
+      "goal": "Bis zur Wand laufen, abbiegen und das Ganze wiederholen. Eine while-Schleife kann in einer for-Schleife stehen. Komm zur Flagge.",
+      "hints": [
+        "Ein Stück der Straße ist: bis zur Wand laufen, dann abbiegen. Wie oft kommt es vor?",
+        "Beispiel: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nDie innere Schleife endet an einer Wand, die äußere wiederholt das ganze Stück.",
+        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "18": {
+      "title": "Spirale",
+      "goal": "at_goal() verrät dir, ob der Roboter schon auf der Flagge steht. Sensoren kannst du in jeder while-Schleife nutzen. Die Straße ist lang, und du sollst die Schritte nicht zählen. Erreiche die Flagge.",
+      "hints": [
+        "Überlege, wann die ganze Aufgabe erledigt ist und was bis dahin wiederholt wird.",
+        "Beispiel: while not at_goal():\n    move()\nDie äußere Schleife fragt etwas anderes als die innere.",
+        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "19": {
+      "title": "Entscheide",
+      "goal": "if prüft eine Bedingung und entscheidet: if wall_ahead(): ... else: ... Einer der beiden Blöcke läuft, nie beide. Die Straße windet sich nach innen. Erreiche die Flagge, ohne zu zählen.",
+      "hints": [
+        "Bei jedem Schritt muss der Roboter etwas entscheiden. Welche zwei Möglichkeiten hat er?",
+        "Beispiel: if wall_ahead():\n    turn_left()\nelse:\n    move()\nDer else-Block läuft, wenn die Bedingung nicht stimmt. Steck das in eine Schleife, die es wiederholt.",
+        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+      ]
+    },
+    "20": {
+      "title": "Labyrinth",
+      "goal": "Ein klassischer Weg aus dem Labyrinth: Halte eine Hand an der linken Wand. Der Roboter kann nur links drehen, überlege also, wie er nach links schaut und was er bei einer Wand tut. Finde die Flagge.",
+      "hints": [
+        "Sag die Regel erst in Worten: Was macht der Roboter vor jedem Schritt, und was, wenn der Weg versperrt ist?",
+        "Beispiel: while wall_ahead():\n    turn_left()\nDie Schleife dreht, bis der Weg frei ist. Überlege, in welche Richtung der Roboter bei Versperrung drehen soll.",
+        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+      ]
+    },
+    "21": {
+      "title": "Münzlabyrinth",
+      "goal": "items_left() zählt die Münzen, die noch herumliegen. Die Flagge zählt nur, wenn alle Münzen eingesammelt sind. Sammle alle ein und stell dich dann auf die Flagge.",
+      "hints": [
+        "Es gibt zwei Aufgaben nacheinander. Welche Schleife gehört zu welcher?",
+        "Beispiel: while items_left() > 0:\n    move()\nEine Bedingung kann Zahlen vergleichen, mit > < == und so weiter.",
+        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+      ]
+    },
+    "22": {
+      "title": "Eine Liste von Längen",
+      "goal": "Eine Liste enthält mehrere Werte in eckigen Klammern, zum Beispiel [5, 2, 7]. for n in liste: nimmt sie nacheinander. Geh damit die Straße, ohne dich zu wiederholen.",
+      "hints": [
+        "Schreib die Länge jedes geraden Stücks der Straße der Reihe nach auf.",
+        "Beispiel: for n in [1, 4]:\n    for i in range(n):\n        move()\nn ist erst 1, dann 4. Die innere Schleife geht jedes Mal n Schritte.",
+        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "23": {
+      "title": "Zwei Listen",
+      "goal": "Listen können zusammenarbeiten: dieselbe Stelle in zwei Listen gehört zusammen. lst[0] ist der erste Wert, lst[1] der zweite, und len(lst) sagt, wie viele es sind. Plane die Straße als Daten und geh sie dann ab.",
+      "hints": [
+        "Mach eine Tabelle: Wie weit geht es je Stück, und wie oft links drehen danach?",
+        "Beispiel: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk zählt 0, 1, ... und wählt das Paar aus.",
+        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+      ]
+    },
+    "24": {
+      "title": "Route bauen",
+      "goal": "Eine Liste kann wachsen: route.append(x) hängt x hinten an. Baue die Liste der Weglängen mit Code, statt sie zu tippen, und geh sie ab. Sammle jede Münze ein und erreiche die Flagge.",
+      "hints": [
+        "Schau dir die Längen der Stücke an. Gibt es ein Muster, das eine Schleife erzeugen könnte?",
+        "Beispiel: a = []\nfor i in range(3):\n    a.append(i + 1)\nJetzt ist a gleich [1, 2, 3]. Dann kannst du sie wie jede Liste benutzen.",
+        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "25": {
+      "title": "Fehlersuche: um eins daneben",
+      "goal": "Dieser Code funktioniert fast, aber der Roboter erreicht die Flagge nicht. Führe ihn aus, beobachte, wo der Roboter landet, und behebe den Fehler.",
+      "hints": [
+        "Führe ihn aus und schau, wo der Roboter stehen bleibt. Vergleiche das mit dem Ziel.",
+        "Beispiel: for i in range(3):\n    move()\nDas geht genau 3 Schritte. Die Zahl in range() ist, wie oft die Schleife läuft.",
+        "Vergleiche jede Zahl im Code mit der Länge des passenden Stücks der Straße."
+      ]
+    },
+    "26": {
+      "title": "Fehlersuche: Einrückung",
+      "goal": "Der Roboter läuft gegen eine Wand. Python entscheidet über die Einrückung, welche Zeilen zu einer Schleife gehören. Finde die Zeile, die am falschen Platz steht.",
+      "hints": [
+        "Führe ihn aus und schau, wann der Roboter falsch läuft. Welche Drehung fehlt?",
+        "Beispiel: for i in range(2):\n    move()\nturn_left()\nHier läuft turn_left() einmal, nach der Schleife. Rückst du es ein, läuft es zweimal.",
+        "Entscheide, welche Zeilen mit der äußeren Schleife wiederholt werden sollen, und rücke genau diese ein."
+      ]
+    },
+    "27": {
+      "title": "Fehlersuche: die Bedingung",
+      "goal": "Der Roboter bewegt sich kaum. Eine while-Schleife läuft, solange ihre Bedingung stimmt. Prüfe, ob die Bedingung sagt, was du meinst.",
+      "hints": [
+        "Was antwortet wall_ahead() am Anfang? Läuft die Schleife überhaupt?",
+        "Beispiel: while wall_ahead():\n    turn_left()\nDas läuft nur, wenn eine Wand voraus ist. Mit welchem Wort drehst du die Bedingung um?",
+        "Die Schleife soll laufen, solange der Weg frei ist, nicht solange er versperrt ist."
+      ]
+    },
+    "28": {
+      "title": "Herausforderung: Spirale",
+      "goal": "Hier gibt es kein neues Werkzeug, nur das, was du schon kennst. Die Straße spiralt nach außen. Finde das Muster in den Längen und schreibe es so kurz wie möglich.",
+      "hints": [
+        "Schreib die Längen der Stücke auf. Welche kommen doppelt vor?",
+        "Beispiel: for n in range(1, 4):\n    print(n)\nDas zählt n = 1, 2, 3. Die letzte Zahl ist nicht dabei.",
+        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+      ]
+    },
+    "29": {
+      "title": "Herausforderung: Münzlabyrinth",
+      "goal": "Ein neues Labyrinth mit Münzen. Sammle jede Münze ein und stell dich dann auf die Flagge. Welche Werkzeuge du nimmst, entscheidest du.",
+      "hints": [
+        "Welche deiner früheren Lösungen hatte dieselben zwei Aufgaben?",
+        "Zerlege die Regel in einen kleinen Schritt, den du benennen kannst, und wiederhole ihn dann.",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "30": {
+      "title": "Meisterlabyrinth",
+      "goal": "Das große Finale. Ein großes Labyrinth mit Münzen und einer Flagge. Sammle alles ein und beende auf der Flagge.",
+      "hints": [
+        "Alles, was du brauchst, steckt in den Levels davor.",
+        "Probiere deine Idee erst an einem kleinen Stück: Was soll der Roboter bei einem einzigen Schritt tun?",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
     "01": {
       "title": "Erste Schritte",
       "goal": "Bring den Roboter zur Flagge. move() geht einen Schritt, turn_left() dreht ihn nach links. Die Reihenfolge zählt!",
       "hints": [
-        "Der Roboter schaut nach Osten. Wie viele Schritte sind es bis zur Wand vor der Flagge?",
-        "Gehe 4-mal mit move(), dann turn_left(), dann gehe weiter.",
-        "move()\nmove()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+        "Der Roboter schaut nach Osten. Zähle die Felder, bis der Weg abbiegt.",
+        "Beispiel: Für 2 Schritte und dann eine Drehung schreibst du einen Befehl pro Zeile: move(), move(), turn_left().",
+        "move()  # wie oft?\nturn_left()\nmove()  # wie oft?"
       ]
     },
     "02": {
       "title": "Rechts abbiegen",
-      "goal": "Die Flagge ist dort unten, aber der Roboter kann nur nach links drehen. Hmm... was, wenn er mehrmals nach links dreht?",
+      "goal": "Die Flagge ist dort unten, aber der Roboter kann nur nach links drehen. Finde einen Weg.",
       "hints": [
-        "Der Roboter schaut nach Osten. Gehe zuerst bis zum Ende der Reihe.",
-        "Es gibt kein turn_right(). Aber dreimal turn_left() hintereinander dreht den Roboter nach rechts.",
-        "move()\nmove()\nmove()\nturn_left()\nturn_left()\nturn_left()\nmove()\nmove()"
+        "Gehe zuerst bis zum Ende der Reihe. Überlege dann: Wohin muss der Roboter schauen, und wie oft muss er dafür nach links drehen?",
+        "Beispiel: Zweimal turn_left() hintereinander lässt den Roboter in die Gegenrichtung schauen.",
+        "move()  # wie oft?\nturn_left()  # wie oft hintereinander?\nmove()  # wie oft?"
       ]
     },
     "03": {
       "title": "Um die Ecke",
       "goal": "Diesmal zwei Kurven. Folge dem Weg zur Flagge und überlege, wohin der Roboter nach jeder Drehung schaut.",
       "hints": [
-        "Gehe nach Osten bis zum Ende, dann drehe. Wohin schickt turn_left() den Roboter: nach Norden oder Süden?",
-        "3 Schritte nach Osten, turn_left(), 2 Schritte nach Norden, turn_left(), 2 Schritte nach Westen.",
-        "move()\nmove()\nmove()\nturn_left()\nmove()\nmove()\nturn_left()\nmove()\nmove()"
+        "Frage dich nach jeder Drehung: Wohin schaut der Roboter jetzt? turn_left() ist immer eine Vierteldrehung nach links.",
+        "Beispiel: Schaut der Roboter nach Osten, dreht ihn ein turn_left() nach Norden, ein zweites nach Westen.",
+        "move()  # wie oft?\nturn_left()\nmove()  # wie oft?\nturn_left()\nmove()  # wie oft?"
       ]
     },
     "04": {
       "title": "Wiederhole es!",
-      "goal": "Immer wieder move() zu tippen ist langweilig. Eine for-Schleife wiederholt die eingerückten Zeilen darunter. Ändere die Zahl, damit der Roboter die Flagge erreicht.",
+      "goal": "Immer wieder move() zu tippen ist langweilig. Eine for-Schleife wiederholt die eingerückten Zeilen darunter: schreibe for i in range(N): und setze die Zeilen, die sich wiederholen sollen, darunter. Erreiche die Flagge mit einer Schleife.",
       "hints": [
-        "Zähle die Schritte vom Roboter bis zur Flagge.",
-        "range(5) heißt: mach es 5-mal. Ändere die 3 in der Schleife auf die richtige Zahl.",
-        "for i in range(5):\n    move()"
+        "Zähle die Schritte bis zur Flagge. Welchen Befehl brauchst du immer wieder?",
+        "Beispiel: for i in range(2):\n    turn_left()\nwiederholt turn_left() zweimal. Die Zahl in range() sagt, wie oft.",
+        "for i in range(___):\n    ___"
       ]
     },
     "05": {
       "title": "Schleife mit Drehung",
-      "goal": "Eine Schleife kann mehrere Zeilen wiederholen. Alle Zeilen, die mit 4 Leerzeichen beginnen, gehören zur Schleife. Geh den Weg um die Ecke zur Flagge.",
+      "goal": "Eine Schleife kann mehrere Zeilen wiederholen: jede Zeile mit 4 Leerzeichen davor gehört dazu. Geh um die Ecke zur Flagge.",
       "hints": [
-        "Der Weg ist: 2 Schritte, links drehen, 2 Schritte, links drehen, 2 Schritte. Welcher Teil wiederholt sich?",
-        "Wiederhole 3-mal: move(), move(), turn_left(). Füge die fehlende Zeile in die Schleife ein und ändere die Zahl.",
-        "for i in range(3):\n    move()\n    move()\n    turn_left()"
+        "Finde den Teil des Weges, der sich wiederholt. Schreibe nur diesen Teil einmal auf.",
+        "Beispiel: for i in range(4):\n    move()\n    turn_left()\nwiederholt beide eingerückten Zeilen zusammen 4-mal.",
+        "for i in range(___):\n    ___\n    ___\n    ___"
       ]
     },
     "06": {
       "title": "Schleife und dann weiter",
-      "goal": "Zeilen nach der Schleife laufen, wenn die Schleife fertig ist. Geh um den Block und bleibe an der Flagge neben dem Start stehen.",
+      "goal": "Zeilen nach der Schleife laufen, wenn die Schleife fertig ist. Geh um den Block zur Flagge neben dem Start.",
       "hints": [
-        "Geh um den Block: 3 Seiten mit je 3 Schritten und nach jeder Seite eine Linksdrehung.",
-        "Setze turn_left() in die Schleife (4 Leerzeichen). Nach der Schleife beginnst du wieder ganz links und gehst die letzten Schritte.",
-        "for i in range(3):\n    move()\n    move()\n    move()\n    turn_left()\nmove()\nmove()"
+        "Teile den Weg auf: ein Teil wiederholt sich, der Rest kommt danach.",
+        "Beispiel: for i in range(2):\n    move()\nturn_left()\nmove()\nDie letzten zwei Zeilen sind nicht eingerückt, also laufen sie einmal, nach der Schleife.",
+        "for i in range(___):\n    ___\n    ___  # der wiederholte Teil\n___  # nach der Schleife (ohne Einrückung)"
+      ]
+    },
+    "07": {
+      "title": "Schleife in der Schleife",
+      "goal": "Eine Schleife kann in einer anderen Schleife stehen. Die innere läuft jedes Mal komplett durch, wenn die äußere eine Runde dreht. Folge dem Ring bis zur Flagge.",
+      "hints": [
+        "Frag dich: Was wiederholt sich, und was wiederholt sich darin noch einmal?",
+        "Beispiel: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nDie innere Schleife macht 3 Schritte, die äußere führt sie zweimal aus.",
+        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # nach der inneren Schleife"
+      ]
+    },
+    "08": {
+      "title": "Schlange",
+      "goal": "Der Roboter kann nur links abbiegen. Rechts sind drei Linksdrehungen, und eine Schleife erledigt das für dich. Bring den Roboter durch die Schlange zur Flagge.",
+      "hints": [
+        "Teile den Weg in gerade Stücke und Kurven. Welche Stücke sehen gleich aus?",
+        "Beispiel: for i in range(3):\n    turn_left()\nDas dreht den Roboter dreimal nach links, also einmal nach rechts.",
+        "___ Schritte\ndann eine Schleife mit ___ Drehungen\n___ Schritte\ndann dieselbe Schleife nochmal\n___ Schritte"
+      ]
+    },
+    "09": {
+      "title": "Zickzack",
+      "goal": "Manchmal enthält ein Muster selbst eine Schleife. Finde den Schritt der Treppe, der sich wiederholt, und steige hinauf zur Flagge.",
+      "hints": [
+        "Suche das kleinste Stück, das sich wiederholt, und zähle, wie oft.",
+        "Beispiel: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nIm Stück steckt eine Schleife, die rechts abbiegt.",
+        "for ___ in range(___):\n    ___  # Schritt\n    ___  # Drehung\n    ___  # Schritt\n    for ___ in range(___):\n        ___\n___  # der letzte Schritt"
       ]
     }
   },
@@ -121,13 +339,15 @@
       "baby": "Baby-Pip",
       "kid": "Junger Pip",
       "teen": "Teenie-Pip",
-      "legend": "Legendärer Pip"
+      "legend": "Legendärer Pip",
+      "master": "Meister-Pip"
     },
     "rank": {
       "bronze": "Bronze",
       "silver": "Silber",
       "gold": "Gold",
-      "diamond": "Diamant"
+      "diamond": "Diamant",
+      "master": "Meister"
     },
     "noRank": "Noch kein Rang",
     "lv": "Lv {n}",
@@ -157,6 +377,10 @@
       "legend": [
         "Legendärer Pip!",
         "Krone auf, Flügel raus. Rang: Diamant."
+      ],
+      "master": [
+        "Meister-Pip!",
+        "Goldene Flügel und ein Umhang voller Sterne. Rang: Meister."
       ]
     }
   },
@@ -230,5 +454,15 @@
     "done": "Dein Eintrag wurde aus der Rangliste gelöscht. Dein Pip und deine XP bleiben auf diesem Gerät. Du kannst jederzeit wieder mitmachen.",
     "ok": "OK",
     "fail": "Gerade nicht möglich. Versuch es später nochmal."
+  },
+  "resetConfirm": {
+    "title": "Bist du sicher?",
+    "text": "Dein Code geht zurück auf den Anfang des Levels und der Roboter startet neu.",
+    "cancel": "Abbrechen",
+    "ok": "Ja, zurücksetzen"
+  },
+  "theme": {
+    "toLight": "Zum hellen Design wechseln",
+    "toDark": "Zum dunklen Design wechseln"
   }
 }

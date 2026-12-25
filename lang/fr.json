@@ -1,0 +1,468 @@
+{
+  "app": {
+    "title": "RoboPy",
+    "subtitle": "Pilote le robot avec du vrai Python."
+  },
+  "loading": {
+    "title": "Python se réveille...",
+    "body": "La première fois, ça prend quelques secondes. En attendant : le robot comprend des commandes comme move(). Chaque commande s'écrit sur sa propre ligne, et le robot les exécute de haut en bas.",
+    "error": "Impossible de charger Python. Vérifie ta connexion internet et recharge la page."
+  },
+  "level": {
+    "label": "Niveau {n} sur {total}",
+    "goal": "Objectif"
+  },
+  "editor": {
+    "label": "Ton code",
+    "shortcut": "Appuie sur Ctrl+Entrée pour lancer. Appuie sur Tab pour quitter l'éditeur."
+  },
+  "btn": {
+    "run": "Lancer",
+    "reset": "Réinitialiser",
+    "hint": "Indice ({n}/3)",
+    "hintDone": "Plus d'indices",
+    "next": "Niveau suivant",
+    "lang": "Français",
+    "langLabel": "Langue"
+  },
+  "canvas": {
+    "label": "Robot à la colonne {x}, ligne {y}, tourné vers {dir}. Objectif à la colonne {gx}, ligne {gy}."
+  },
+  "dir": {
+    "east": "l'est",
+    "north": "le nord",
+    "west": "l'ouest",
+    "south": "le sud"
+  },
+  "hints": {
+    "title": "Indices",
+    "n": "Indice {n}"
+  },
+  "line": "Exécution de la ligne {n}",
+  "status": {
+    "ready": "Écris ton code et appuie sur Lancer. Du premier coup = XP complets.",
+    "running": "En cours...",
+    "win": "Bravo, tu as réussi ! Le robot est sur l'objectif.",
+    "short": "Le robot s'est arrêté avant l'objectif. Change ton code et réessaie.",
+    "wall": "Aïe, le robot a foncé dans un mur. Vérifie tes commandes.",
+    "winGain": "Bravo, tu as réussi ! Pip a gagné {n} XP. Encore {left} XP pour le niveau {next}.",
+    "winGainPen": "Bravo, tu as réussi ! Pip a gagné {n} XP ({p} de moins pour {f} essais ratés). Encore {left} XP pour le niveau {next}.",
+    "winGainPen1": "Bravo, tu as réussi ! Pip a gagné {n} XP ({p} de moins pour {f} essai raté). Encore {left} XP pour le niveau {next}.",
+    "winLevel": "Bravo, tu as réussi ! Niveau supérieur ! Pip est maintenant au niveau {n}.",
+    "winEvo": "Bravo, tu as réussi ! {title} {text}"
+  },
+  "err": {
+    "nameGuess": "Ligne {line} : la commande {name} n'existe pas. Tu voulais écrire {guess} ?",
+    "name": "Ligne {line} : la commande {name} n'existe pas. Le robot ne connaît que les commandes indiquées dans l'objectif.",
+    "syntax": "Ligne {line} : Python ne peut pas lire cette ligne. Vérifie l'orthographe et les parenthèses ().",
+    "indent": "Ligne {line} : cette ligne commence par des espaces qu'elle ne devrait pas avoir. Commence chaque commande tout à gauche.",
+    "loop": "Ton code tourne depuis trop longtemps, il se répète peut-être sans fin. Arrête-le et vérifie.",
+    "args": "Ligne {line} : {name}() n'a pas besoin de valeur entre les parenthèses. Écris {name}().",
+    "generic": "Ligne {line} : quelque chose s'est mal passé ({type} : {msg})."
+  },
+  "levels": {
+    "10": {
+      "title": "Ta propre commande",
+      "goal": "Avec def, tu donnes un nom bien à toi à un groupe de lignes, puis tu l'utilises comme move(). Écris-la une fois et appelle-la quand tu veux. Le robot ne sait toujours que tourner à gauche. Va jusqu'au drapeau.",
+      "hints": [
+        "Apprends d'abord quelque chose de nouveau au robot, puis utilise-le.",
+        "Exemple : def hop():\n    move()\n    move()\nhop()\nUn def ne fait que décrire la commande. Rien ne se passe tant que tu ne l'appelles pas. Les lignes décalées en font partie.",
+        "def ___():\n    ___\n    ___\n\n___()  # appelle ta commande\n___()"
+      ]
+    },
+    "11": {
+      "title": "Escaliers",
+      "goal": "Une commande peut contenir des boucles, et les boucles peuvent appeler tes commandes. Trouve à quoi ressemble une marche de l'escalier et apprends-la au robot.",
+      "hints": [
+        "Décris une marche sous forme de commande, puis répète cette commande.",
+        "Exemple : def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nLa boucle appelle la commande, donc ses lignes s'exécutent deux fois.",
+        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # le reste"
+      ]
+    },
+    "12": {
+      "title": "Route en serpent",
+      "goal": "Les longues routes sont faciles quand on les construit avec ses propres commandes. Réfléchis aux commandes dont tu as besoin avant d'écrire le chemin. Atteins le drapeau.",
+      "hints": [
+        "Cherche les morceaux qui reviennent plusieurs fois, puis donne un nom à chacun.",
+        "Exemple : def square():\n    for i in range(4):\n        move()\n        turn_left()\nLes commandes peuvent contenir des boucles et se combiner.",
+        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # et ainsi de suite"
+      ]
+    },
+    "13": {
+      "title": "Variables",
+      "goal": "Une variable est un nom qui garde une valeur, comme n = 3. Utilise ce nom partout où tu as besoin de ce nombre, et change-le à un seul endroit. Va jusqu'au drapeau.",
+      "hints": [
+        "Quel nombre revient plus d'une fois dans le chemin ?",
+        "Exemple : size = 2\nfor i in range(size):\n    move()\nLe nombre est à un seul endroit, la boucle le lit grâce au nom.",
+        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "14": {
+      "title": "Calculer",
+      "goal": "Tu peux calculer avec des variables : + - * et les parenthèses fonctionnent comme en maths. Fais découler la longueur des chemins d'un seul nombre. Va jusqu'au drapeau.",
+      "hints": [
+        "Regarde la longueur des trois parties. Quel lien y a-t-il entre elles ?",
+        "Exemple : w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nLe nombre de tours de boucle peut être un calcul.",
+        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+      ]
+    },
+    "15": {
+      "title": "Compter en montant",
+      "goal": "Une variable peut changer pendant que le programme tourne, par exemple n = n + 1. Avance pas à pas et laisse le chemin s'allonger. Va jusqu'au drapeau.",
+      "hints": [
+        "Note la longueur de chaque morceau droit, dans l'ordre. Que remarques-tu ?",
+        "Exemple : n = 2\nmove()\nn = n + 1\nLe côté droit est calculé d'abord, puis le résultat est de nouveau rangé dans n.",
+        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+      ]
+    },
+    "16": {
+      "title": "While",
+      "goal": "while répète tant que sa condition est vraie : while not wall_ahead(): ... Le robot a un capteur, wall_ahead(), qui dit si un mur se trouve juste devant lui. Va jusqu'au drapeau sans compter.",
+      "hints": [
+        "Tu n'as pas besoin de savoir quelle est la longueur de la route. Laisse le capteur décider.",
+        "Exemple : while not wall_ahead():\n    turn_left()\nLes lignes à l'intérieur se répètent encore et encore, tant que la condition est vraie. (Attention, celle-ci ne s'arrête jamais !)",
+        "while ___ ___():\n    ___"
+      ]
+    },
+    "17": {
+      "title": "Jusqu'au mur",
+      "goal": "Avance jusqu'au mur, tourne, et recommence. Une boucle while peut se trouver dans une boucle for. Va jusqu'au drapeau.",
+      "hints": [
+        "Un morceau de la route, c'est : avancer jusqu'à un mur, puis tourner. Combien de fois revient-il ?",
+        "Exemple : for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nLa boucle intérieure s'arrête devant un mur, la boucle extérieure répète tout le morceau.",
+        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "18": {
+      "title": "Spirale",
+      "goal": "at_goal() te dit si le robot est déjà sur le drapeau. Les capteurs peuvent servir dans n'importe quelle boucle while. La route est longue, et tu ne dois pas compter les pas. Atteins le drapeau.",
+      "hints": [
+        "Réfléchis à quand tout le travail est terminé, et à ce qui se répète jusque-là.",
+        "Exemple : while not at_goal():\n    move()\nLa boucle extérieure pose une autre question que la boucle intérieure.",
+        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
+      ]
+    },
+    "19": {
+      "title": "Décider",
+      "goal": "if vérifie une condition et décide : if wall_ahead(): ... else: ... Un seul des deux blocs s'exécute, jamais les deux. La route s'enroule sur elle-même. Atteins le drapeau sans compter.",
+      "hints": [
+        "À chaque pas, le robot doit décider quelque chose. Quels sont ses deux choix ?",
+        "Exemple : if wall_ahead():\n    turn_left()\nelse:\n    move()\nLe bloc else s'exécute quand la condition est fausse. Mets tout ça dans une boucle qui le répète.",
+        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+      ]
+    },
+    "20": {
+      "title": "Labyrinthe",
+      "goal": "Une astuce classique pour sortir d'un labyrinthe : garder une main sur le mur de gauche. Le robot ne sait que tourner à gauche, alors réfléchis à comment il regarde à gauche et à ce qu'il fait quand il y a un mur. Trouve le drapeau.",
+      "hints": [
+        "Dis d'abord la règle avec des mots : que fait le robot avant chaque pas, et que fait-il si le chemin est bloqué ?",
+        "Exemple : while wall_ahead():\n    turn_left()\nLa boucle continue de tourner jusqu'à ce que le chemin devant soit libre. Réfléchis à la direction dans laquelle le robot doit tourner quand il est bloqué.",
+        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+      ]
+    },
+    "21": {
+      "title": "Labyrinthe de pièces",
+      "goal": "items_left() compte les pièces qui traînent encore. Le drapeau ne compte que quand toutes les pièces sont ramassées. Ramasse-les toutes, puis place-toi sur le drapeau.",
+      "hints": [
+        "Il y a deux tâches, l'une après l'autre. Quelle boucle va avec laquelle ?",
+        "Exemple : while items_left() > 0:\n    move()\nUne condition peut comparer des nombres avec > < == et ainsi de suite.",
+        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+      ]
+    },
+    "22": {
+      "title": "Une liste de longueurs",
+      "goal": "Une liste contient plusieurs valeurs entre crochets, comme [5, 2, 7]. for n in list: les prend une par une. Utilise-la pour parcourir la route sans te répéter.",
+      "hints": [
+        "Note la longueur de chaque morceau droit de la route, dans l'ordre.",
+        "Exemple : for n in [1, 4]:\n    for i in range(n):\n        move()\nn vaut d'abord 1, puis 4. À chaque fois, la boucle intérieure avance de n pas.",
+        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "23": {
+      "title": "Deux listes",
+      "goal": "Les listes peuvent travailler ensemble : la même position dans deux listes va ensemble. lst[0] est la première valeur, lst[1] la deuxième, et len(lst) dit combien il y en a. Prépare la route sous forme de données, puis parcours-la.",
+      "hints": [
+        "Fais un tableau : pour chaque morceau, jusqu'où on avance et combien de virages à gauche ensuite ?",
+        "Exemple : a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk compte 0, 1, ... et choisit la paire.",
+        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+      ]
+    },
+    "24": {
+      "title": "Construis un itinéraire",
+      "goal": "Une liste peut grandir : route.append(x) ajoute x à la fin. Construis la liste des longueurs avec du code au lieu de la taper, puis parcours-la. Ramasse toutes les pièces et atteins le drapeau.",
+      "hints": [
+        "Regarde la longueur des morceaux. Y a-t-il un motif qu'une boucle pourrait produire ?",
+        "Exemple : a = []\nfor i in range(3):\n    a.append(i + 1)\nMaintenant a vaut [1, 2, 3]. Tu peux ensuite l'utiliser comme n'importe quelle liste.",
+        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+      ]
+    },
+    "25": {
+      "title": "Chasse au bug : un de trop ou de moins",
+      "goal": "Ce code marche presque, mais le robot n'atteint pas le drapeau. Lance-le, regarde où le robot finit, et corrige le bug.",
+      "hints": [
+        "Lance-le et regarde où le robot s'arrête. Compare avec là où il devrait aller.",
+        "Exemple : for i in range(3):\n    move()\nÇa avance d'exactement 3 pas. Le nombre dans range() indique combien de fois la boucle tourne.",
+        "Vérifie chaque nombre du code par rapport à la longueur du morceau de route correspondant."
+      ]
+    },
+    "26": {
+      "title": "Chasse au bug : l'indentation",
+      "goal": "Le robot fonce dans un mur. Python utilise l'indentation pour savoir quelles lignes appartiennent à une boucle. Trouve la ligne qui est au mauvais endroit.",
+      "hints": [
+        "Lance-le et regarde quand le robot se trompe. Quel virage manque ?",
+        "Exemple : for i in range(2):\n    move()\nturn_left()\nIci, turn_left() s'exécute une seule fois, après la boucle. Décale-le et il s'exécute deux fois.",
+        "Décide quelles lignes doivent se répéter avec la boucle extérieure, et décale exactement celles-là."
+      ]
+    },
+    "27": {
+      "title": "Chasse au bug : la condition",
+      "goal": "Le robot bouge à peine. Une boucle while tourne tant que sa condition est vraie. Vérifie si la condition dit bien ce que tu veux.",
+      "hints": [
+        "Que répond wall_ahead() au départ ? La boucle tourne-t-elle seulement ?",
+        "Exemple : while wall_ahead():\n    turn_left()\nÇa ne tourne que quand il y a un mur devant. Quel mot retourne la condition ?",
+        "La boucle doit tourner tant que le chemin est libre, pas tant qu'il est bloqué."
+      ]
+    },
+    "28": {
+      "title": "Défi : spirale",
+      "goal": "Pas de nouvel outil ici, seulement ce que tu connais déjà. La route forme une spirale vers l'extérieur. Trouve le motif dans les longueurs et écris-le le plus court possible.",
+      "hints": [
+        "Note la longueur des morceaux. Lesquels se répètent ?",
+        "Exemple : for n in range(1, 4):\n    print(n)\nÇa compte n = 1, 2, 3. Le dernier nombre n'est pas inclus.",
+        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+      ]
+    },
+    "29": {
+      "title": "Défi : labyrinthe de pièces",
+      "goal": "Un nouveau labyrinthe avec des pièces. Ramasse chaque pièce, puis place-toi sur le drapeau. C'est toi qui choisis tes outils.",
+      "hints": [
+        "Laquelle de tes solutions précédentes avait les deux mêmes tâches ?",
+        "Décompose la règle en un petit pas que tu peux nommer, puis répète ce pas.",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "30": {
+      "title": "Labyrinthe de maître",
+      "goal": "Le grand final. Un énorme labyrinthe avec des pièces et un seul drapeau. Ramasse tout et termine sur le drapeau.",
+      "hints": [
+        "Tout ce dont tu as besoin se trouve dans les niveaux d'avant.",
+        "Teste d'abord ton idée sur un petit morceau : que doit faire le robot à un seul pas ?",
+        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+      ]
+    },
+    "01": {
+      "title": "Premiers pas",
+      "goal": "Amène le robot jusqu'au drapeau. move() avance d'un pas, turn_left() le fait tourner vers la gauche. L'ordre compte !",
+      "hints": [
+        "Le robot regarde vers l'est. Compte les cases jusqu'au virage du chemin.",
+        "Exemple : pour avancer de 2 pas puis tourner, tu écris une commande par ligne : move(), move(), turn_left().",
+        "move()  # combien de fois ?\nturn_left()\nmove()  # combien de fois ?"
+      ]
+    },
+    "02": {
+      "title": "Tourner à droite",
+      "goal": "Le drapeau est là-bas, mais le robot ne sait tourner qu'à gauche. Trouve un moyen.",
+      "hints": [
+        "Avance d'abord jusqu'au bout de la rangée. Réfléchis ensuite : dans quelle direction le robot doit-il regarder, et combien de fois doit-il tourner à gauche pour y arriver ?",
+        "Exemple : deux turn_left() de suite font regarder le robot dans la direction opposée.",
+        "move()  # combien de fois ?\nturn_left()  # combien de suite ?\nmove()  # combien de fois ?"
+      ]
+    },
+    "03": {
+      "title": "Au coin de la rue",
+      "goal": "Deux virages cette fois. Suis le chemin jusqu'au drapeau et réfléchis à la direction du robot après chaque virage.",
+      "hints": [
+        "Après chaque virage, demande-toi : où regarde le robot maintenant ? turn_left() est toujours un quart de tour vers la gauche.",
+        "Exemple : en regardant vers l'est, un turn_left() fait regarder le robot vers le nord, un deuxième vers l'ouest.",
+        "move()  # combien de fois ?\nturn_left()\nmove()  # combien de fois ?\nturn_left()\nmove()  # combien de fois ?"
+      ]
+    },
+    "04": {
+      "title": "Répète !",
+      "goal": "Taper move() encore et encore, c'est ennuyeux. Une boucle for répète les lignes décalées en dessous : écris for i in range(N): et mets les lignes à répéter en dessous. Atteins le drapeau avec une boucle.",
+      "hints": [
+        "Compte les pas jusqu'au drapeau. Quelle commande te faut-il encore et encore ?",
+        "Exemple : for i in range(2):\n    turn_left()\nrépète turn_left() deux fois. Le nombre dans range() dit combien de fois.",
+        "for i in range(___):\n    ___"
+      ]
+    },
+    "05": {
+      "title": "Boucle avec un virage",
+      "goal": "Une boucle peut répéter plusieurs lignes : toute ligne décalée de 4 espaces en fait partie. Contourne le coin jusqu'au drapeau.",
+      "hints": [
+        "Trouve la partie du chemin qui se répète. Écris-la une seule fois.",
+        "Exemple : for i in range(4):\n    move()\n    turn_left()\nrépète les deux lignes décalées 4 fois ensemble.",
+        "for i in range(___):\n    ___\n    ___\n    ___"
+      ]
+    },
+    "06": {
+      "title": "Une boucle et la suite",
+      "goal": "Les lignes après la boucle s'exécutent quand la boucle est terminée. Fais le tour du bloc jusqu'au drapeau, à côté du départ.",
+      "hints": [
+        "Sépare le chemin en une partie qui se répète et un reste qui vient après.",
+        "Exemple : for i in range(2):\n    move()\nturn_left()\nmove()\nLes deux dernières lignes ne sont pas décalées, donc elles s'exécutent une fois, après la boucle.",
+        "for i in range(___):\n    ___\n    ___  # la partie répétée\n___  # après la boucle (sans décalage)"
+      ]
+    },
+    "07": {
+      "title": "Boucle dans une boucle",
+      "goal": "Une boucle peut se trouver dans une autre boucle. La boucle intérieure s'exécute entièrement à chaque tour de la boucle extérieure. Suis l'anneau jusqu'au drapeau.",
+      "hints": [
+        "Demande-toi ce qui se répète, et ce qui se répète à l'intérieur.",
+        "Exemple : for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nLa boucle intérieure fait 3 pas, la boucle extérieure la lance deux fois.",
+        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # après la boucle intérieure"
+      ]
+    },
+    "08": {
+      "title": "Serpent",
+      "goal": "Le robot ne sait que tourner à gauche. Un virage à droite, c'est trois virages à gauche, et une boucle peut le faire pour toi. Fais traverser le serpent au robot jusqu'au drapeau.",
+      "hints": [
+        "Découpe le chemin en morceaux droits et en virages. Quels morceaux se ressemblent ?",
+        "Exemple : for i in range(3):\n    turn_left()\nÇa fait tourner le robot de trois quarts de tour vers la gauche, ce qui revient à un virage à droite.",
+        "___ pas\npuis une boucle avec ___ virages\n___ pas\npuis la même boucle encore\n___ pas"
+      ]
+    },
+    "09": {
+      "title": "Zigzag",
+      "goal": "Parfois, un motif contient lui-même une boucle. Trouve le pas qui se répète dans l'escalier et grimpe-le jusqu'au drapeau.",
+      "hints": [
+        "Trouve le plus petit morceau qui se répète, puis compte combien de fois il se répète.",
+        "Exemple : for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nLe morceau contient une boucle qui fait un virage à droite.",
+        "for ___ in range(___):\n    ___  # pas\n    ___  # virage\n    ___  # pas\n    for ___ in range(___):\n        ___\n___  # le dernier pas"
+      ]
+    }
+  },
+  "pet": {
+    "name": "Pip",
+    "stage": {
+      "egg": "Œuf",
+      "baby": "Pip bébé",
+      "kid": "Pip enfant",
+      "teen": "Pip ado",
+      "legend": "Pip légendaire",
+      "master": "Pip maître"
+    },
+    "rank": {
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "diamond": "Diamant",
+      "master": "Maître"
+    },
+    "noRank": "Pas encore de rang",
+    "lv": "Niv {n}",
+    "barLabel": "XP pour le niveau suivant",
+    "xpLine": "{into} / {need} XP pour le niv {next}",
+    "formAt": "{name} au niv {lv}",
+    "maxForm": "forme max",
+    "gain": "+{n} XP",
+    "levelToast": "Niveau {n} !",
+    "sayGain": "Pip a gagné {n} XP. Encore {left} XP pour le niveau {next}.",
+    "sayLevel": "Niveau supérieur ! Pip est maintenant au niveau {n}.",
+    "awesome": "Génial !",
+    "newRank": "Nouveau rang : {rank}",
+    "evo": {
+      "baby": [
+        "Ton œuf a éclos !",
+        "Dis bonjour à Pip bébé. Premier rang : Bronze."
+      ],
+      "kid": [
+        "Pip a grandi !",
+        "Pip enfant est curieux de tout. Rang : Argent."
+      ],
+      "teen": [
+        "Pip est un ado maintenant !",
+        "De grandes ailes, de plus grands projets. Rang : Or."
+      ],
+      "legend": [
+        "Pip légendaire !",
+        "Couronne sur la tête, ailes déployées. Rang : Diamant."
+      ],
+      "master": [
+        "Pip maître !",
+        "Des ailes dorées et une cape pleine d'étoiles. Rang : Maître."
+      ]
+    }
+  },
+  "lb": {
+    "button": "Classement",
+    "title": "Classement",
+    "sub": "Top 20 par XP total",
+    "close": "Fermer",
+    "caption": "Top 20 des joueurs par XP total",
+    "regionLabel": "Top 20 des joueurs",
+    "colPet": "Compagnon",
+    "colPlayer": "Joueur",
+    "colLevel": "Niveau",
+    "colRank": "Rang",
+    "colXp": "XP",
+    "you": "Toi",
+    "youLine": "Toi : {pos}{nick}",
+    "loading": "Chargement du top 20...",
+    "error": "Impossible d'accéder au classement.",
+    "errorSafe": "Ton compagnon et tes XP sont en sécurité sur cet appareil.",
+    "retry": "Réessayer",
+    "empty": "Personne ici pour l'instant. Sois le premier !",
+    "note": "Les pseudos sont publics.",
+    "join": "Rejoindre le classement",
+    "delete": "Supprimer mon entrée",
+    "deleteAsk": "Supprimer ton entrée du classement ? Ton compagnon et tes XP sur cet appareil restent.",
+    "deleted": "Ton entrée a été supprimée.",
+    "deleteFail": "Impossible de supprimer l'entrée pour le moment. Réessaie plus tard.",
+    "logout": "Se déconnecter"
+  },
+  "nick": {
+    "title": "Choisis un pseudo",
+    "body": "Pip a besoin d'un nom dans le classement. Tout le monde peut le voir.",
+    "label": "Pseudo",
+    "hint": "De 3 à 16 lettres (A à Z), sans chiffres ni symboles. N'utilise pas ton vrai nom, s'il te plaît.",
+    "privacy": "Tout le monde peut voir ton pseudo, ton niveau et tes XP. Nous ne stockons ni e-mail ni nom. Ton mot de passe est stocké uniquement sous forme de hash salé, jamais en clair. Il n'y a pas de récupération de mot de passe. Tu peux supprimer ton entrée à tout moment avec \"Supprimer mon entrée\" sur l'écran principal, connecté ou non (pseudo et mot de passe). Les entrées non mises à jour pendant 12 mois sont supprimées automatiquement.",
+    "join": "Rejoindre le classement",
+    "later": "Pas maintenant",
+    "short": "Trop court. Utilise au moins 3 caractères.",
+    "chars": "Seulement des lettres de A à Z, s'il te plaît (pas de chiffres, de _ ni de -).",
+    "taken": "Ce nom est déjà pris. Choisis-en un autre, s'il te plaît.",
+    "blocked": "Choisis un autre nom.",
+    "noLevel": "Résous d'abord un niveau, ensuite tu pourras participer.",
+    "network": "Pas de connexion pour le moment. Réessaie plus tard.",
+    "pwLabel": "Mot de passe",
+    "pwHint": "Au moins 10 caractères. Quelques mots au hasard, ça marche bien.",
+    "pwShort": "Trop court. Utilise au moins 10 caractères.",
+    "pwOk": "OK. Plus long, c'est mieux.",
+    "pwGood": "Bien, long comme il faut.",
+    "noRecovery": "Important : il n'y a pas de récupération de mot de passe. Si tu perds ton mot de passe, tu dois recommencer avec un nouveau pseudo.",
+    "haveAccount": "J'ai déjà un compte",
+    "newAccount": "Créer un nouveau compte",
+    "loginTitle": "Connexion",
+    "loginBody": "Continue avec ton pseudo et ton mot de passe. Tes XP et tes niveaux reviennent.",
+    "login": "Se connecter",
+    "badLogin": "Le pseudo ou le mot de passe est incorrect.",
+    "tooMany": "Trop d'essais. Attends quelques minutes, s'il te plaît.",
+    "free": "Ce nom est libre.",
+    "pwWeak": "Trop courant, facile à deviner. Essaie plutôt quelques mots au hasard."
+  },
+  "acc": {
+    "delete": "Supprimer mon entrée",
+    "title": "Supprimer mon entrée",
+    "body": "Cela retire définitivement ton pseudo, tes XP et ton niveau du classement. Ton compagnon et tes XP sur cet appareil restent, et tu peux revenir quand tu veux.",
+    "bodyIn": "Cela retire définitivement {nick} du classement. Ton compagnon et tes XP sur cet appareil restent, et tu peux revenir quand tu veux.",
+    "needPw": "Tu n'es pas connecté sur cet appareil. Saisis ton pseudo et ton mot de passe pour supprimer ton entrée.",
+    "expired": "Ta connexion a expiré. Saisis ton mot de passe, s'il te plaît.",
+    "confirm": "Supprimer définitivement",
+    "cancel": "Annuler",
+    "doneTitle": "Entrée supprimée",
+    "done": "Ton entrée a été supprimée du classement. Ton compagnon et tes XP restent sur cet appareil. Tu peux revenir quand tu veux.",
+    "ok": "OK",
+    "fail": "Impossible de supprimer pour le moment. Réessaie plus tard."
+  },
+  "resetConfirm": {
+    "title": "Tu es sûr ?",
+    "text": "Ton code revient au début de ce niveau et le robot repart de zéro.",
+    "cancel": "Annuler",
+    "ok": "Oui, réinitialiser"
+  },
+  "theme": {
+    "toLight": "Passer au thème clair",
+    "toDark": "Passer au thème sombre"
+  }
+}

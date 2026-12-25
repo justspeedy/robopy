@@ -6,10 +6,11 @@ import { Decoration, keymap } from "@codemirror/view";
 import { StateEffect, StateField, Prec } from "@codemirror/state";
 import { DIRS, parseLevel, simulate } from "./engine.js";
 import { friendlyError } from "./errors.js";
-import { LANGS, t, loadLang } from "./i18n.js";
+import { LANGS, LANG_NAMES, FALLBACK, t, loadLang, mergeLang } from "./i18n.js";
 import { loadPython, runCode } from "./pyrunner.js";
 import { initPet } from "./petui.js";
-import { xpForSolve } from "./pet.js";
+import { initSheet } from "./sheet.js";
+import { xpForSolve, baseXp } from "./pet.js";
 
 const CELL = 96; // logical px of one board cell
 const GAP = 6;
@@ -17,7 +18,7 @@ const S = CELL / 88; // the mockup was drawn at about 88px per cell
 const STEP_MS = 450;
 const STORE = "robopy.progress";
 const FWD = [[1, 0], [0, -1], [-1, 0], [0, 1]]; // same order as engine DIRS
-const COLORS = { ink: "#1B1B3A", brand: "#5B3DF5", sun: "#FFC93C", mint: "#2FD9B5", win: "#0B6B57", err: "#B3261E" };
+const COLORS = { ink: "#1B1B3A", brand: "#5B3DF5", sun: "#5CC8FF", mint: "#2FD9B5", win: "#0B6B57", err: "#B3261E" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,7 +62,7 @@ function saveProgress() {
   } catch { /* private mode or full storage: the game still works, only saving is lost */ }
 }
 
-const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null, hints: 0, token: 0, running: false, robot: null, status: null };
+const state = { dicts: {}, lang: "en", ids: [], index: 0, level: null, map: null, hints: 0, speed: 1, token: 0, running: false, robot: null, collected: new Set(), status: null };
 // pose is in canvas px; a is the canvas rotation (state.robot.d counts counter-clockwise, so a = -d * PI/2)
 const pose = { x: 0, y: 0, a: 0, hop: 0, bob: 0, ant: 0, wob: 0, squash: 1, flash: null, goalScale: 1 };
 let editor;
@@ -83,11 +84,32 @@ function applyTexts() {
   $("run").textContent = tr("btn.run");
   $("reset").textContent = tr("btn.reset");
   $("next").textContent = tr("btn.next");
-  $("lang").textContent = tr("btn.lang");
+  $("lang").value = state.lang;
+  $("lang").setAttribute("aria-label", tr("btn.langLabel"));
+  setThemeUi();
   $("editor-label").textContent = tr("editor.label");
   if (state.status) $("status-text").textContent = tr(state.status.key, state.status.params);
   updateHintUi();
   describeBoard();
+}
+
+// ---- theme (dark default, choice kept in localStorage; src/theme.js sets it before first paint) ----
+function setThemeUi() {
+  const dark = document.documentElement.dataset.theme !== "light";
+  const b = $("theme");
+  b.setAttribute("aria-label", tr(dark ? "theme.toLight" : "theme.toDark"));
+  b.title = tr(dark ? "theme.toLight" : "theme.toDark");
+  b.setAttribute("aria-pressed", String(dark));
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("robopy.theme", next); } catch { /* private mode: the choice just lasts this visit */ }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0E0E0F" : "#FFF8EC");
+  palCache = null;
+  setThemeUi();
+  buildStatic();
+  render();
 }
 
 function updateHintUi() {
@@ -122,9 +144,10 @@ function setStatus(key, params, cls) {
 
 function describeBoard() {
   const r = state.robot;
+  const left = state.map.items.length - state.collected.size;
   $("board").setAttribute("aria-label", tr("canvas.label", {
     x: r.x + 1, y: r.y + 1, dir: tr(`dir.${DIRS[r.d]}`), gx: state.map.goal.x + 1, gy: state.map.goal.y + 1,
-  }));
+  }) + (left > 0 ? " " + tr("canvas.items", { n: left }) : ""));
 }
 
 // ---- drawing ----
@@ -132,6 +155,24 @@ function rr(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
+
+const isDark = () => document.documentElement.dataset.theme !== "light";
+// Dark canvas palette comes from CSS variables (--cv-*) so the theme file owns every dark colour.
+let palCache = null;
+function pal() {
+  if (palCache) return palCache;
+  const cs = getComputedStyle(document.documentElement);
+  const g = (n, f) => cs.getPropertyValue(n).trim() || f;
+  palCache = {
+    floorA: g("--cv-floor-a", "#2A2D5A"), floorB: g("--cv-floor-b", "#23264F"), wall: g("--cv-wall", "#DCE6FF"), wallLine: g("--cv-wall-line", "#B4C4F2"),
+    edge: g("--cv-edge", "#F2F0FF"), body: g("--cv-body", COLORS.brand), accent: g("--cv-accent", COLORS.sun), goal: g("--cv-goal", "#C9F7EA"),
+    glow: g("--cv-glow", "transparent"), glowBlur: Number(g("--cv-glow-blur", "0")), face: g("--cv-face", "#fff"), confetti: g("--cv-confetti", "#5B3DF5,#FFC93C,#2FD9B5,#FF7A8A,#FFFFFF").split(","), grid: g("--cv-grid", "transparent"),
+  };
+  return palCache;
+}
+
+// Dark theme: block colors are inverted (light walls, dark floor); outlines turn light so shapes stay readable on dark tiles.
+const edge = () => (isDark() ? pal().edge : COLORS.ink);
 
 function buildStatic() {
   const { map } = state;
@@ -153,9 +194,9 @@ function buildStatic() {
       rr(ctx, px, py, CELL, CELL, 12);
       ctx.clip();
       if (map.walls[y][x]) { // diagonal stripes: walls are not only a color
-        ctx.fillStyle = "#2A2D5A";
+        ctx.fillStyle = isDark() ? pal().wall : "#2A2D5A";
         ctx.fillRect(px, py, CELL, CELL);
-        ctx.strokeStyle = "#3A3E78";
+        ctx.strokeStyle = isDark() ? pal().wallLine : "#3A3E78";
         ctx.lineWidth = 4;
         ctx.beginPath();
         for (let i = -CELL; i < CELL * 2; i += 14) {
@@ -164,7 +205,7 @@ function buildStatic() {
         }
         ctx.stroke();
       } else {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
+        ctx.fillStyle = isDark() ? ((x + y) % 2 === 0 ? pal().floorA : pal().floorB) : (x + y) % 2 === 0 ? "#DCE6FF" : "#E9F0FF";
         ctx.fillRect(px, py, CELL, CELL);
       }
       ctx.restore();
@@ -179,7 +220,7 @@ function drawGoal(ctx) {
   ctx.scale(pose.goalScale, pose.goalScale);
   ctx.translate(-CELL / 2, -CELL / 2);
   rr(ctx, 0, 0, CELL, CELL, 12);
-  ctx.fillStyle = "#C9F7EA";
+  ctx.fillStyle = isDark() ? pal().goal : "#C9F7EA";
   ctx.fill();
   rr(ctx, 1.5, 1.5, CELL - 3, CELL - 3, 11);
   ctx.strokeStyle = COLORS.mint;
@@ -197,6 +238,21 @@ function drawGoal(ctx) {
   ctx.restore();
 }
 
+// collectibles ("C" on the map) disappear when the robot walks over them
+function drawItems(ctx) {
+  for (const it of state.map.items) {
+    if (state.collected.has(`${it.x},${it.y}`)) continue;
+    const [cx, cy] = center(it.x, it.y);
+    ctx.beginPath();
+    ctx.arc(cx, cy, CELL * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = isDark() ? pal().accent : COLORS.sun;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = edge();
+    ctx.stroke();
+  }
+}
+
 function drawRobot(ctx) {
   const size = CELL * 0.72;
   const h = size / 2;
@@ -210,37 +266,46 @@ function drawRobot(ctx) {
   ctx.translate(pose.x, pose.y - pose.hop - pose.bob + (1 - pose.squash) * h);
   ctx.scale(1, pose.squash);
   ctx.lineWidth = 3;
-  ctx.strokeStyle = COLORS.ink;
+  ctx.strokeStyle = edge();
   // antenna stays upright; the body below rotates
   ctx.save();
   ctx.translate(0, -h);
   ctx.rotate(pose.ant);
-  ctx.fillStyle = COLORS.ink;
+  ctx.fillStyle = edge();
   ctx.fillRect(-2, -12 * S, 4, 12 * S);
   ctx.beginPath();
   ctx.arc(0, -15 * S, 6 * S, 0, Math.PI * 2);
-  ctx.fillStyle = COLORS.sun;
+  ctx.fillStyle = isDark() ? pal().accent : COLORS.sun;
   ctx.fill();
   ctx.stroke();
   ctx.restore();
 
   ctx.rotate(pose.a + pose.wob);
   rr(ctx, -h, -h, size, size, size * 0.3);
-  ctx.fillStyle = COLORS.brand;
+  ctx.fillStyle = isDark() ? pal().body : COLORS.brand;
+  if (isDark() && pal().glowBlur) { ctx.shadowColor = pal().glow; ctx.shadowBlur = pal().glowBlur; }
   ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
   ctx.stroke();
   const fw = size * 0.46;
   const fh = size * 0.34;
   rr(ctx, -fw / 2, -fh / 2, fw, fh, fh * 0.45);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = isDark() ? pal().face : "#fff";
   ctx.fill();
   ctx.stroke();
+  ctx.fillStyle = "#000"; // black eyes
+  for (const ex of [-fw * 0.2, fw * 0.2]) {
+    ctx.beginPath();
+    ctx.ellipse(ex, 0, fw * 0.075, fh * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = edge();
   ctx.beginPath(); // the arrow shows the facing direction
   ctx.moveTo(h - 5 * S, -9 * S);
   ctx.lineTo(h + 9 * S, 0);
   ctx.lineTo(h - 5 * S, 9 * S);
   ctx.closePath();
-  ctx.fillStyle = COLORS.sun;
+  ctx.fillStyle = isDark() ? pal().accent : COLORS.sun;
   ctx.lineWidth = 2;
   ctx.fill();
   ctx.stroke();
@@ -254,6 +319,7 @@ function render() {
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(staticLayer, 0, 0, W, H);
   drawGoal(ctx);
+  drawItems(ctx);
   if (pose.flash) {
     const f = pose.flash;
     rr(ctx, f.x * (CELL + GAP), f.y * (CELL + GAP), CELL, CELL, 12);
@@ -321,7 +387,7 @@ async function animateTo(step, prev) {
     setPose(step);
     if (step.bump) pose.flash = { ...bumpTile(step), alpha: 0.35 };
     render();
-    await sleep(STEP_MS);
+    await sleep(STEP_MS * state.speed);
     pose.flash = null;
   } else if (step.bump) {
     const [dx, dy] = FWD[step.d];
@@ -330,13 +396,13 @@ async function animateTo(step, prev) {
     const board = $("board-wrap");
     board.classList.add("bump");
     setTimeout(() => board.classList.remove("bump"), 200);
-    tween(220, (t) => (pose.flash = { ...wall, alpha: 0.35 * (1 - t) }));
-    await tween(140, (t) => {
+    tween(220 * state.speed, (t) => (pose.flash = { ...wall, alpha: 0.35 * (1 - t) }));
+    await tween(140 * state.speed, (t) => {
       const e = ease.outQuad(t);
       pose.x = fx + dx * off * e;
       pose.y = fy + dy * off * e;
     });
-    await tween(220, (t) => {
+    await tween(220 * state.speed, (t) => {
       const e = 1 - ease.outBack(t);
       pose.x = fx + dx * off * e;
       pose.y = fy + dy * off * e;
@@ -344,9 +410,9 @@ async function animateTo(step, prev) {
     if (token !== state.token) return;
     setPose(step);
     render();
-    await sleep(90);
+    await sleep(90 * state.speed);
   } else if (step.x !== prev.x || step.y !== prev.y) {
-    await tween(360, (t, el) => {
+    await tween(360 * state.speed, (t, el) => {
       const e = ease.inOutCubic(t);
       pose.x = fx + (tx - fx) * e;
       pose.y = fy + (ty - fy) * e;
@@ -356,20 +422,21 @@ async function animateTo(step, prev) {
     if (token !== state.token) return;
     Object.assign(pose, { x: tx, y: ty, hop: 0, squash: 1 });
     render();
-    await sleep(90);
+    await sleep(90 * state.speed);
   } else {
     let q = (((step.d - prev.d) % 4) + 4) % 4; // quarter turns, counter-clockwise positive
     if (q === 3) q = -1;
     const a0 = pose.a;
     const da = (-q * Math.PI) / 2;
-    await tween(300, (t) => (pose.a = a0 + da * ease.outBack(t)));
+    await tween(300 * state.speed, (t) => (pose.a = a0 + da * ease.outBack(t)));
     if (token !== state.token) return;
     pose.a = a0 + da;
     render();
-    await sleep(150);
+    await sleep(150 * state.speed);
   }
   if (token !== state.token) return;
   state.robot = { x: step.x, y: step.y, d: step.d };
+  if (step.got) state.collected.add(`${step.x},${step.y}`);
   describeBoard();
 }
 
@@ -426,7 +493,7 @@ function fireConfetti() {
   const origin = { x: (r.left + gx * k) / innerWidth, y: (r.top + gy * k) / innerHeight };
   const opts = {
     origin, gravity: 0.9, ticks: 160, scalar: 1,
-    colors: ["#5B3DF5", "#FFC93C", "#2FD9B5", "#FF7A8A", "#FFFFFF"], shapes: ["square", "circle"], disableForReducedMotion: true,
+    colors: isDark() ? pal().confetti : ["#5B3DF5", "#FFC93C", "#2FD9B5", "#FF7A8A", "#FFFFFF"], shapes: ["square", "circle"], disableForReducedMotion: true,
   };
   fire({ ...opts, particleCount: 80, spread: 360, startVelocity: 30 });
   setTimeout(() => fire({ ...opts, particleCount: 50, spread: 100, angle: 90, startVelocity: 42 }), 150);
@@ -451,6 +518,7 @@ function resetBoard() {
   $("next").hidden = true;
   $("board-wrap").classList.remove("bump");
   state.robot = { x: state.map.start.x, y: state.map.start.y, d: state.map.d };
+  state.collected = new Set();
   setPose(state.robot);
   render();
   describeBoard();
@@ -474,8 +542,9 @@ async function run() {
   $("run").disabled = true;
   const token = state.token;
   setStatus("status.running", {}, "running");
-  const { actions, error } = runCode(editor.state.doc.toString(), state.level.commands);
+  const { actions, error } = runCode(editor.state.doc.toString(), state.level);
   const result = simulate(state.level, actions);
+  state.speed = Math.min(1, Math.max(0.05, 4000 / (Math.max(1, actions.length) * 450))); // long runs play faster, about 4 s at most
   let prev = result.steps[0];
   for (const step of result.steps.slice(1)) {
     if (step.line) {
@@ -505,7 +574,7 @@ async function run() {
     if (!progress.xpAwarded?.[id]) {
       // first solve only: replays give 0 XP. Keep the winning actions so the server can re-play them.
       const failed = progress.attempts?.[id] ?? 0;
-      const gain = xpForSolve(state.hints, failed);
+      const gain = xpForSolve(state.hints, failed, baseXp(id));
       const oldXp = progress.xp ?? 0;
       progress.xp = oldXp + gain;
       progress.xpAwarded = { ...progress.xpAwarded, [id]: gain };
@@ -520,7 +589,8 @@ async function run() {
     if (reward) pet.sync();
     return celebrate(reward);
   }
-  setStatus("status.short", {}, "err");
+  if (result.missing > 0 && state.robot.x === state.map.goal.x && state.robot.y === state.map.goal.y) setStatus("status.items", { n: result.missing }, "err");
+  else setStatus("status.short", {}, "err");
   headShake();
 }
 
@@ -547,10 +617,13 @@ async function openLevel(index, fade = false) {
 }
 
 async function main() {
-  const browserLang = navigator.language?.split("-")[0];
-  const prefer = progress.lang ?? (LANGS.includes(browserLang) ? browserLang : "en");
-  state.lang = LANGS.includes(prefer) ? prefer : "en";
-  await Promise.all(LANGS.map(async (l) => (state.dicts[l] = await loadLang(l))));
+  const fromBrowser = LANGS.find((l) => navigator.language?.toLowerCase().startsWith(l));
+  const prefer = progress.lang ?? fromBrowser ?? FALLBACK;
+  state.lang = LANGS.includes(prefer) ? prefer : FALLBACK;
+  const base = await loadLang(FALLBACK);
+  await Promise.all(LANGS.map(async (l) => (state.dicts[l] = l === FALLBACK ? base : mergeLang(base, await loadLang(l).catch(() => null)))));
+  const sel = $("lang");
+  sel.replaceChildren(...LANGS.map((l) => Object.assign(document.createElement("option"), { value: l, textContent: LANG_NAMES[l] })));
   document.querySelectorAll("#loading [data-i18n]").forEach((el) => (el.textContent = tr(el.dataset.i18n)));
   try {
     await loadPython();
@@ -579,10 +652,15 @@ async function main() {
   await openLevel(Math.min(progress.current ?? 0, state.ids.length - 1));
 
   $("run").onclick = run;
-  $("reset").onclick = () => {
-    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
-    resetBoard();
-  };
+  // Reset asks first (sheet); only a confirmation runs the original reset.
+  initSheet({
+    dialog: $("reset-dlg"),
+    trigger: $("reset"),
+    onConfirm: () => {
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
+      resetBoard();
+    },
+  });
   $("hint").onclick = () => {
     state.hints = Math.min(3, state.hints + 1);
     progress.hints = { ...progress.hints, [state.level.id]: state.hints };
@@ -590,8 +668,9 @@ async function main() {
     updateHintUi();
   };
   $("next").onclick = () => openLevel(state.index + 1, true);
-  $("lang").onclick = () => {
-    state.lang = LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length];
+  $("theme").onclick = toggleTheme;
+  $("lang").onchange = (e) => {
+    state.lang = LANGS.includes(e.target.value) ? e.target.value : FALLBACK;
     progress.lang = state.lang;
     saveProgress();
     applyTexts();
@@ -600,3 +679,15 @@ async function main() {
 }
 
 main().catch((e) => console.error(e));
+
+// Dark theme: soft light follows the pointer across panels (skipped with reduced motion).
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches && matchMedia("(pointer: fine)").matches) {
+  document.addEventListener("pointermove", (e) => {
+    if (!isDark()) return;
+    const el = e.target.closest?.(".goal, .board, #editor, .pet-card, .hint");
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    el.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true });
+}

@@ -59,7 +59,7 @@ test("the dialog texts exist in all supported languages", async () => {
   assert.deepEqual(Object.keys(de).sort(), Object.keys(es).sort());
   assert.match(en.noRecovery, /no password recovery/i);
   assert.match(de.noRecovery, /keine Passwort-Wiederherstellung/);
-  assert.match(es.noRecovery, /no se puede recuperar la contraseña/i);
+  assert.match(es.noRecovery, /no hay recuperación de contraseña/i);
 });
 
 test("logout call and weak password message", async () => {
