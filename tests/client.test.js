@@ -49,17 +49,20 @@ test("account calls: create sends the password once, login and availability hit 
 
 test("the dialog texts exist in all supported languages", async () => {
   const { readFileSync } = await import("node:fs");
-  const [de, en, es] = ["de", "en", "es"].map((lang) =>
-    JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8")).nick,
+  const { LANGS } = await import("../src/i18n.js");
+  const dicts = Object.fromEntries(
+    LANGS.map((lang) => [lang, JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8")).nick]),
   );
-  for (const k of ["taken", "noRecovery", "pwLabel", "pwShort", "badLogin", "tooMany", "free", "haveAccount", "loginTitle", "chars"]) {
-    assert.ok(de[k] && en[k] && es[k], k);
+  const enKeys = Object.keys(dicts.en).sort();
+  for (const lang of LANGS) {
+    for (const k of ["taken", "noRecovery", "pwLabel", "pwShort", "badLogin", "tooMany", "free", "haveAccount", "loginTitle", "chars"]) {
+      assert.ok(dicts[lang][k], `${lang}.${k}`);
+    }
+    assert.deepEqual(Object.keys(dicts[lang]).sort(), enKeys, lang);
   }
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(es).sort());
-  assert.match(en.noRecovery, /no password recovery/i);
-  assert.match(de.noRecovery, /keine Passwort-Wiederherstellung/);
-  assert.match(es.noRecovery, /no hay recuperación de contraseña/i);
+  assert.match(dicts.en.noRecovery, /no password recovery/i);
+  assert.match(dicts.de.noRecovery, /keine Passwort-Wiederherstellung/);
+  assert.match(dicts.es.noRecovery, /no hay recuperación de contraseña/i);
 });
 
 test("logout call and weak password message", async () => {
@@ -81,13 +84,16 @@ test("delete without session sends nickname + password; texts exist in all suppo
   assert.deepEqual(JSON.parse(seen.opts.body), { nickname: "Pip", password: "correct horse battery" });
   assert.equal(seen.opts.headers["Content-Type"], "application/json");
   const { readFileSync } = await import("node:fs");
-  const [de, en, es] = ["de", "en", "es"].map((l) =>
-    JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url), "utf8")).acc,
+  const { LANGS } = await import("../src/i18n.js");
+  const dicts = Object.fromEntries(
+    LANGS.map((l) => [l, JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url), "utf8")).acc]),
   );
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(es).sort());
-  for (const k of ["delete", "title", "body", "bodyIn", "needPw", "expired", "confirm", "done", "fail"]) {
-    assert.ok(de[k] && en[k] && es[k], k);
+  const enKeys = Object.keys(dicts.en).sort();
+  for (const l of LANGS) {
+    assert.deepEqual(Object.keys(dicts[l]).sort(), enKeys, l);
+    for (const k of ["delete", "title", "body", "bodyIn", "needPw", "expired", "confirm", "done", "fail"]) {
+      assert.ok(dicts[l][k], `${l}.${k}`);
+    }
   }
 });
 
