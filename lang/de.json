@@ -10,7 +10,8 @@
   },
   "level": {
     "label": "Level {n} von {total}",
-    "goal": "Ziel"
+    "goal": "Ziel",
+    "commands": "Befehle:"
   },
   "editor": {
     "label": "Dein Code",

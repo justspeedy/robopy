@@ -10,7 +10,8 @@
   },
   "level": {
     "label": "Niveau {n} sur {total}",
-    "goal": "Objectif"
+    "goal": "Objectif",
+    "commands": "Commandes :"
   },
   "editor": {
     "label": "Ton code",

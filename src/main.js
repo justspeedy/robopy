@@ -74,13 +74,27 @@ const tr = (key, params) => t(state.dicts[state.lang], key, params);
 const center = (x, y) => [x * (CELL + GAP) + CELL / 2, y * (CELL + GAP) + CELL / 2];
 const boardSize = () => [state.map.w * CELL + (state.map.w - 1) * GAP, state.map.h * CELL + (state.map.h - 1) * GAP];
 
+// Code the player can type (calls, keywords, assignments) becomes a chip so it stands out from prose.
+const CODE_RE = /([A-Za-z_][A-Za-z0-9_]*\([^()\s]*\)|\b(?:def|while)\b(?=[\s:.,]|$)|\b[a-z_]+ = \d+)/g;
+function codeChip(text) {
+  const c = document.createElement("code");
+  c.className = "code-chip";
+  c.textContent = text;
+  return c;
+}
+function renderCode(el, text) {
+  const parts = String(text).split(CODE_RE);
+  el.replaceChildren(...parts.map((p, i) => (i % 2 ? codeChip(p) : document.createTextNode(p))));
+}
+
 function applyTexts() {
   document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = tr(el.dataset.i18n)));
   const id = state.level.id;
   $("level-label").textContent = tr("level.label", { n: state.index + 1, total: state.ids.length });
   $("level-title").textContent = tr(`levels.${id}.title`);
-  $("level-goal").textContent = tr(`levels.${id}.goal`);
+  renderCode($("level-goal"), tr("levels." + id + ".goal"));
+  $("level-cmds").replaceChildren(...(state.level.commands ?? []).map((c) => codeChip(c + "()")));
   $("run").textContent = tr("btn.run");
   $("reset").textContent = tr("btn.reset");
   $("next").textContent = tr("btn.next");

@@ -113,3 +113,11 @@ h2, h3 { font-weight: 700; margin: 0; }
 .toprow { display: grid; grid-template-columns: 1fr 340px; gap: 1.2rem; margin-bottom: 1.2rem; align-items: stretch; }
 .toprow .goal { margin-bottom: 0; align-content: center; }
 @media (max-width: 819px) { .toprow { grid-template-columns: 1fr; gap: .8rem; } .toprow .pet-card { order: -1; } }
+
+/* Runnable code: chips in the task panel + clear editor focus */
+.goal p.cmds { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; color: var(--ink); }
+.cmd-list { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+.code-chip { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-weight: 500; font-size: .92em; white-space: nowrap; padding: .08em .45em; border-radius: 6px; background: #EEEAFF; color: #3A22B8; border: 1.5px solid #C9BDFF; }
+.cmd-list .code-chip { font-size: 1rem; padding: .2em .6em; background: var(--ink); color: #FFE08A; border-color: var(--ink); }
+#editor { border-radius: var(--r); transition: box-shadow .2s; }
+#editor:focus-within { box-shadow: 0 0 0 3px var(--brand); }

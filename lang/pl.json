@@ -10,7 +10,8 @@
   },
   "level": {
     "label": "Poziom {n} z {total}",
-    "goal": "Cel"
+    "goal": "Cel",
+    "commands": "Polecenia:"
   },
   "editor": {
     "label": "Twój kod",

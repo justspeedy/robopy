@@ -221,3 +221,8 @@ html[data-theme="dark"] {
   --cv-confetti: #F2A33A,#FFE3B3,#86D9AE,#F4A27E,#FFFFFF;
   --cv-face: #FFF8EC;
 }
+
+html[data-theme="dark"] .code-chip { background: rgba(242,163,58,.12); color: #F7BE6E; border-color: rgba(242,163,58,.45); }
+html[data-theme="dark"] .cmd-list .code-chip { background: rgba(242,163,58,.16); color: #FFD08A; border-color: #F2A33A; }
+html[data-theme="dark"] #editor:focus-within { box-shadow: 0 0 0 2px #F2A33A, 0 0 24px rgba(242,163,58,.18); }
+@media (prefers-reduced-motion: reduce) { #editor { transition: none; } }

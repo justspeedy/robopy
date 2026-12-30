@@ -10,7 +10,8 @@
   },
   "level": {
     "label": "Seviye {n} / {total}",
-    "goal": "Hedef"
+    "goal": "Hedef",
+    "commands": "Komutlar:"
   },
   "editor": {
     "label": "Kodun",
