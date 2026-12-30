@@ -113,3 +113,28 @@ h2, h3 { font-weight: 700; margin: 0; }
 .toprow { display: grid; grid-template-columns: 1fr 340px; gap: 1.2rem; margin-bottom: 1.2rem; align-items: stretch; }
 .toprow .goal { margin-bottom: 0; align-content: center; }
 @media (max-width: 819px) { .toprow { grid-template-columns: 1fr; gap: .8rem; } .toprow .pet-card { order: -1; } }
+
+/* Code in texts, the command panel (chips are buttons) and known commands in the editor */
+.code-chip, .cmd { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-weight: 500; white-space: nowrap; }
+.code-chip { font-size: .92em; padding: .08em .45em; border-radius: 6px; background: #EEEAFF; color: #3A22B8; border: 1.5px solid #C9BDFF; }
+.col { min-width: 0; }
+@media (min-width: 821px) { #board-wrap { position: sticky; top: 88px; } } /* the robot stays in view next to a long command panel */
+.cmds { display: grid; gap: .55rem; background: var(--card); border: 1.5px solid var(--hair); border-radius: var(--r); box-shadow: var(--soft); padding: .8rem 1rem; }
+.cmds-new { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.cmds-new li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .95rem; line-height: 1.4; }
+.cmds-new li > :last-child { flex: 1 1 14rem; }
+.cmds-known { display: flex; flex-wrap: wrap; gap: .4rem; }
+.cmd { font-size: 1rem; line-height: 1.3; min-height: 36px; padding: .3em .7em; border-radius: 10px; border: 1.5px solid #C9BDFF; background: #EEEAFF; color: #3A22B8; cursor: pointer; transition: transform .16s ease-out, background-color .2s; }
+.cmd:hover { background: #DDD5FF; }
+.cmd:active { transform: scale(.96); }
+.cmds-new .cmd { background: var(--brand); border-color: var(--brand); color: #fff; }
+.cmds-new .cmd:hover { background: var(--brand-d); }
+.cmd-badge { font-size: .78rem; font-weight: 700; line-height: 1; padding: .3em .6em; border-radius: 999px; background: var(--mint); color: #0E1A13; }
+#cmds-help { min-height: 1.55em; }
+@media (pointer: coarse) { .cmd { min-height: 44px; } }
+.cm-editor .cm-cmd, .cm-editor .cm-cmd * { color: #3A22B8; font-weight: 700; }
+.cm-editor .cm-cmd { background: #EEEAFF; border-radius: 4px; box-shadow: 0 0 0 1px #C9BDFF; }
+.hint li { margin: .4rem 0; }
+.hint pre { overflow-x: auto; }
+#editor { border-radius: var(--r); transition: box-shadow .2s; }
+#editor:focus-within { box-shadow: 0 0 0 3px var(--brand); }

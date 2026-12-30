@@ -11,6 +11,14 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for",
+    "var",
+    "math"
+  ],
+  "focus": [
+    "math"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "a = 3\nfor i in range(a * 2):\n    move()\nturn_left()\nfor i in range(a):\n    move()\nturn_left()\nfor i in range(a):\n    move()\n",
   "solutionActions": [

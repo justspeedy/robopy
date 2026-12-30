@@ -13,6 +13,13 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for",
+    "var"
+  ],
+  "focus": [
+    "var"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "n = 5\nfor i in range(n):\n    move()\nturn_left()\nfor i in range(n):\n    move()\n",
   "solutionActions": [

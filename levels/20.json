@@ -18,6 +18,12 @@
     "wall_ahead",
     "at_goal"
   ],
+  "tools": [
+    "for",
+    "def",
+    "while",
+    "not"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "def turn_right():\n    for i in range(3):\n        turn_left()\nwhile not at_goal():\n    turn_left()\n    while wall_ahead():\n        turn_right()\n    move()\n",
   "solutionActions": [

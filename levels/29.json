@@ -19,6 +19,13 @@
     "at_goal",
     "items_left"
   ],
+  "tools": [
+    "for",
+    "def",
+    "while",
+    "not",
+    "compare"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "def turn_right():\n    for i in range(3):\n        turn_left()\ndef follow():\n    turn_left()\n    while wall_ahead():\n        turn_right()\n    move()\nwhile items_left() > 0:\n    follow()\nwhile not at_goal():\n    follow()\n",
   "solutionActions": [

@@ -10,6 +10,12 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for"
+  ],
+  "focus": [
+    "for"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "for i in range(5):\n    move()",
   "solutionActions": [

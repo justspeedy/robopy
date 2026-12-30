@@ -2,11 +2,13 @@ import { EditorView, basicSetup } from "codemirror";
 import { python } from "@codemirror/lang-python";
 import { syntaxHighlighting } from "@codemirror/language";
 import { classHighlighter } from "@lezer/highlight";
-import { Decoration, keymap } from "@codemirror/view";
-import { StateEffect, StateField, Prec } from "@codemirror/state";
+import { Decoration, MatchDecorator, ViewPlugin, keymap } from "@codemirror/view";
+import { Compartment, StateEffect, StateField, Prec } from "@codemirror/state";
+import { COMMANDS, insertCommand, levelCommands } from "./commands.js";
 import { DIRS, parseLevel, simulate } from "./engine.js";
 import { friendlyError } from "./errors.js";
 import { LANGS, LANG_NAMES, FALLBACK, t, loadLang, mergeLang } from "./i18n.js";
+import { renderText } from "./richtext.js";
 import { loadPython, runCode } from "./pyrunner.js";
 import { initPet } from "./petui.js";
 import { initSheet } from "./sheet.js";
@@ -74,13 +76,80 @@ const tr = (key, params) => t(state.dicts[state.lang], key, params);
 const center = (x, y) => [x * (CELL + GAP) + CELL / 2, y * (CELL + GAP) + CELL / 2];
 const boardSize = () => [state.map.w * CELL + (state.map.w - 1) * GAP, state.map.h * CELL + (state.map.h - 1) * GAP];
 
+// The command panel: commands that are new in this level come first with an explanation, known ones are plain chips
+// that explain themselves on hover and focus. A click writes the command into the editor.
+function renderCommands() {
+  const focus = state.level.focus ?? [];
+  const chip = (id) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cmd";
+    b.textContent = COMMANDS[id].code;
+    b.onclick = (e) => addCommand(id, e.detail === 0);
+    return b;
+  };
+  $("cmds-new").replaceChildren(...focus.map((id) => {
+    const li = document.createElement("li");
+    const b = chip(id);
+    const badge = Object.assign(document.createElement("span"), { className: "cmd-badge", textContent: tr("level.cmdNew") });
+    const desc = Object.assign(document.createElement("span"), { id: `cmd-desc-${id}` });
+    renderText(desc, tr(`commands.${id}`));
+    b.setAttribute("aria-describedby", desc.id);
+    li.append(b, badge, desc);
+    return li;
+  }));
+  $("cmds-new").hidden = !focus.length;
+  const help = (id) => renderText($("cmds-help"), id ? tr(`commands.${id}`) : tr("level.cmdTip"));
+  const known = levelCommands(state.level).filter((id) => !focus.includes(id));
+  $("cmds-known").replaceChildren(...known.map((id) => {
+    const b = chip(id);
+    b.setAttribute("aria-description", tr(`commands.${id}`).replaceAll("`", ""));
+    b.onpointerenter = b.onfocus = () => help(id);
+    b.onpointerleave = b.onblur = () => help(null);
+    return b;
+  }));
+  $("cmds-known").hidden = !known.length;
+  help(null);
+  $("cmds-added").textContent = "";
+}
+
+function addCommand(id, byKeyboard) {
+  const { from, to } = editor.state.selection.main;
+  editor.dispatch({ ...insertCommand(editor.state.doc.toString(), { from, to }, id), scrollIntoView: true, userEvent: "input" });
+  $("cmds-added").textContent = tr("level.cmdAdded", { code: COMMANDS[id].code });
+  // Keyboard users stay on the chip to add more; on touch, focusing the editor would open the on-screen keyboard.
+  if (!byKeyboard && matchMedia("(pointer: fine)").matches) editor.focus();
+}
+
+// Known robot commands light up in the editor, so a typo is easy to spot before pressing Run.
+const cmdHighlight = new Compartment();
+function commandHighlighter(level) {
+  const names = [...level.commands, ...(level.sensors ?? [])].join("|");
+  const matcher = new MatchDecorator({
+    regexp: new RegExp(`\\b(?:${names})\\b`, "g"),
+    decorate: (add, from, to, _m, view) => {
+      const line = view.state.doc.lineAt(from);
+      if (!line.text.slice(0, from - line.from).includes("#")) add(from, to, Decoration.mark({ class: "cm-cmd" }));
+    },
+  });
+  return ViewPlugin.define((view) => ({
+    deco: matcher.createDeco(view),
+    update(u) { this.deco = matcher.updateDeco(u, this.deco); },
+  }), { decorations: (v) => v.deco });
+}
+
+function setCode(code) {
+  editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: code }, selection: { anchor: code.length } });
+}
+
 function applyTexts() {
   document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = tr(el.dataset.i18n)));
   const id = state.level.id;
   $("level-label").textContent = tr("level.label", { n: state.index + 1, total: state.ids.length });
   $("level-title").textContent = tr(`levels.${id}.title`);
-  $("level-goal").textContent = tr(`levels.${id}.goal`);
+  renderText($("level-goal"), tr(`levels.${id}.goal`));
+  renderCommands();
   $("run").textContent = tr("btn.run");
   $("reset").textContent = tr("btn.reset");
   $("next").textContent = tr("btn.next");
@@ -122,12 +191,7 @@ function updateHintUi() {
   list.replaceChildren();
   for (let i = 0; i < state.hints; i++) {
     const li = document.createElement("li");
-    const text = tr(`levels.${id}.hints.${i}`);
-    if (i === 2) {
-      const pre = document.createElement("pre");
-      pre.textContent = text;
-      li.append(pre);
-    } else li.textContent = text;
+    renderText(li, tr(`levels.${id}.hints.${i}`));
     list.append(li);
   }
 }
@@ -562,7 +626,7 @@ async function run() {
   if (result.status !== "win" || error) countFailed();
   if (result.status === "wall") return setStatus("status.wall", {}, "wall");
   if (error) {
-    const f = friendlyError(error, state.level.commands);
+    const f = friendlyError(error, [...state.level.commands, ...(state.level.sensors ?? [])]);
     if (error.line) mark(error.line, "cm-activeLine-error");
     setStatus(f.key, f.params, "err");
     return headShake();
@@ -609,7 +673,8 @@ async function openLevel(index, fade = false) {
   progress.current = index;
   saveProgress();
   buildStatic();
-  editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
+  setCode(state.level.starterCode);
+  editor.dispatch({ effects: cmdHighlight.reconfigure(commandHighlighter(state.level)) });
   resetBoard();
   applyTexts();
   pet.render();
@@ -641,6 +706,7 @@ async function main() {
       python(),
       syntaxHighlighting(classHighlighter),
       lineField,
+      cmdHighlight.of([]),
       Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (run(), true) }])),
       EditorView.contentAttributes.of({ "aria-labelledby": "editor-label" }),
     ],
@@ -657,7 +723,7 @@ async function main() {
     dialog: $("reset-dlg"),
     trigger: $("reset"),
     onConfirm: () => {
-      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.level.starterCode } });
+      setCode(state.level.starterCode);
       resetBoard();
     },
   });

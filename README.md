@@ -15,6 +15,7 @@ RoboPy is a working name.
 - 30 levels. You write real Python and the robot walks it step by step. The line that runs right now is highlighted.
 - Coins to pick up, and sensors such as `wall_ahead()`, `at_goal()` and `items_left()`. A few later levels start with code that is wrong on purpose.
 - Friendly errors: a typo like `moev()` gives "There's no command `moev`. Did you mean `move`?"
+- Every level shows the commands it needs. New ones are marked and explained, and a click adds a command to your code.
 - Three hints per level, nudges only: the concept, a small example from another situation, the structure with blanks. The solution is never shown.
 - Pip, a pet that gains XP and grows as you solve levels. A leaderboard if you pick a nickname. Both are optional for playing.
 - German and English. Progress is saved in your browser (localStorage).
@@ -64,6 +65,8 @@ New levels and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
    - `startDir`: `east`, `north`, `west` or `south`.
    - `commands`: the commands the player may use (`move`, `turn_left`).
    - `sensors` (optional): read-only functions the player may use: `wall_ahead()`, `at_goal()`, `items_left()`. They emit no action, so the server (which only re-plays actions) needs nothing for them.
+   - `tools` (optional): the Python the level needs, such as `for`, `while` or `def`. The command panel shows them next to `commands` and `sensors`. All names are in `src/commands.js`.
+   - `focus` (optional): the commands that appear for the first time in this level. They are marked "New" and explained.
    - `starterCode`: what is in the editor at the start.
    - `solution`: the solution as Python code (tests only, never shown in the game; no hint may contain it), and `solutionActions`: the same as a list of commands. Both are checked by the tests.
 2. Add `"31"` to `levels/index.json`.
@@ -76,6 +79,7 @@ New levels and translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 |---|---|
 | `src/engine.js` | Level rules and the automatic level check (no browser code) |
 | `src/errors.js` | Python errors to friendly messages |
+| `src/commands.js` | The commands in the command panel and how a click adds them to the code |
 | `src/pyrunner.js` | Runs the player's code in Pyodide |
 | `src/main.js` | Editor, canvas, buttons |
 | `src/pet.js` | XP, pet level and rank |

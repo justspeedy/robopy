@@ -76,6 +76,13 @@
         <canvas id="board" width="400" height="240" role="img"></canvas>
       </div>
       <div class="col">
+        <div class="cmds" role="group" aria-labelledby="cmds-label">
+          <strong id="cmds-label" data-i18n="level.commands"></strong>
+          <ul id="cmds-new" class="cmds-new"></ul>
+          <div id="cmds-known" class="cmds-known"></div>
+          <p id="cmds-help" class="small"></p>
+          <span id="cmds-added" class="sr-only" role="status"></span>
+        </div>
         <label id="editor-label" class="lab" data-i18n="editor.label"></label>
         <div id="editor"></div>
         <p class="small" data-i18n="editor.shortcut"></p>

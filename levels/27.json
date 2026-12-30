@@ -16,6 +16,11 @@
     "wall_ahead",
     "at_goal"
   ],
+  "tools": [
+    "for",
+    "while",
+    "not"
+  ],
   "starterCode": "for i in range(3):\n    while wall_ahead():\n        move()\n    turn_left()\n",
   "solution": "for i in range(3):\n    while not wall_ahead():\n        move()\n    turn_left()\n",
   "solutionActions": [

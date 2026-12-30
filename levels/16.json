@@ -11,6 +11,15 @@
   "sensors": [
     "wall_ahead"
   ],
+  "tools": [
+    "while",
+    "not"
+  ],
+  "focus": [
+    "wall_ahead",
+    "while",
+    "not"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "while not wall_ahead():\n    move()\n",
   "solutionActions": [
