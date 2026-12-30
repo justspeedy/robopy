@@ -12,6 +12,9 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "for i in range(3):\n    for j in range(4):\n        move()\n    turn_left()\n",
   "solutionActions": [

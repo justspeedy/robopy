@@ -11,6 +11,9 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for"
+  ],
   "starterCode": "for i in range(4):\n    move()\nturn_left()\nfor i in range(3):\n    move()\n",
   "solution": "for i in range(5):\n    move()\nturn_left()\nfor i in range(3):\n    move()\n",
   "solutionActions": [

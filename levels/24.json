@@ -16,6 +16,16 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for",
+    "math",
+    "for_range",
+    "append"
+  ],
+  "focus": [
+    "for_range",
+    "append"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "route = []\nfor i in range(1, 5):\n    route.append(i * 2)\nfor n in route:\n    for j in range(n):\n        move()\n    turn_left()\n",
   "solutionActions": [

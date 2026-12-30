@@ -18,6 +18,14 @@
     "wall_ahead",
     "at_goal"
   ],
+  "tools": [
+    "while",
+    "not",
+    "if"
+  ],
+  "focus": [
+    "if"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "while not at_goal():\n    if wall_ahead():\n        turn_left()\n    else:\n        move()\n",
   "solutionActions": [

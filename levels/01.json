@@ -10,6 +10,10 @@
     "move",
     "turn_left"
   ],
+  "focus": [
+    "move",
+    "turn_left"
+  ],
   "starterCode": "# write your code here\n",
   "solutionActions": [
     "move",

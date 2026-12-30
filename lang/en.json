@@ -11,7 +11,10 @@
   "level": {
     "label": "Level {n} of {total}",
     "goal": "Goal",
-    "commands": "Commands:"
+    "commands": "Commands for this level",
+    "cmdNew": "New",
+    "cmdTip": "Click a command to add it to your code.",
+    "cmdAdded": "Added to your code: {code}"
   },
   "editor": {
     "label": "Your code",
@@ -59,16 +62,39 @@
     "indent": "Line {line}: this line starts with spaces it should not have. Start every command at the left edge.",
     "loop": "Your code runs for too long, maybe it repeats forever. Stop and check it.",
     "args": "Line {line}: {name}() needs no value between the brackets. Write {name}().",
+    "blank": "Line {line}: there is still a blank ___ here. Replace it with your own value.",
+    "body": "Line {line}: something is missing below this line. Add at least one indented command there.",
     "generic": "Line {line}: something went wrong ({type}: {msg})."
+  },
+  "commands": {
+    "move": "Walks one step forward.",
+    "turn_left": "Turns a quarter turn to the left.",
+    "wall_ahead": "Asks: is there a wall right in front?",
+    "at_goal": "Asks: is the robot on the flag?",
+    "items_left": "Tells you how many coins are left.",
+    "for": "Repeats the indented lines below. The number says how often.",
+    "def": "Turns the indented lines below into your own command.",
+    "var": "Stores a number under a name.",
+    "math": "Calculates with a number you stored.",
+    "count": "Makes the number in `n` one bigger.",
+    "while": "Repeats the indented lines below as long as the condition is true.",
+    "not": "Turns a condition around: `not wall_ahead()` means the way is free.",
+    "if": "Runs the first block when the condition is true, otherwise the `else` block.",
+    "compare": "Asks: is the number bigger than 0? `<` and `==` work too.",
+    "list": "Takes the numbers from the list one by one.",
+    "index": "The first value in a list. Counting starts at 0.",
+    "len": "Tells you how many values are in a list.",
+    "append": "Adds a value to the end of a list. Start with `lst = []`.",
+    "for_range": "Counts 1, 2, 3. The last number is left out."
   },
   "levels": {
     "10": {
       "title": "Your own command",
-      "goal": "With def you give a group of lines a name of your own, then use it like move(). Write it once, and call it whenever you need it. The robot can still only turn left. Get to the flag.",
+      "goal": "With `def` you give a group of lines a name of your own, then use it like `move()`. Write it once, and call it whenever you need it. The robot can still only turn left. Get to the flag.",
       "hints": [
         "Teach the robot something new first, then use it.",
-        "Example: def hop():\n    move()\n    move()\nhop()\nA def only describes the command. Nothing happens until you call it. Indented lines belong to it.",
-        "def ___():\n    ___\n    ___\n\n___()  # call your command\n___()"
+        "Example: `def hop():\n    move()\n    move()\nhop()`\nA `def` only describes the command. Nothing happens until you call it. Indented lines belong to it.",
+        "`def ___():\n    ___\n    ___\n\n___()  # call your command\n___()`"
       ]
     },
     "11": {
@@ -76,8 +102,8 @@
       "goal": "A command can contain loops, and loops can call your commands. Find what one step of the stairs looks like and teach it to the robot.",
       "hints": [
         "Describe one step as a command, then repeat that command.",
-        "Example: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nThe loop calls the command, so its lines run twice.",
-        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # the rest"
+        "Example: `def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()`\nThe loop calls the command, so its lines run twice.",
+        "`def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # the rest`"
       ]
     },
     "12": {
@@ -85,71 +111,71 @@
       "goal": "Long roads are easy when you build them from your own commands. Plan which commands you need before you write the path. Reach the flag.",
       "hints": [
         "Look for pieces that come back several times, then give each one a name.",
-        "Example: def square():\n    for i in range(4):\n        move()\n        turn_left()\nCommands can contain loops and can be combined.",
-        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # and so on"
+        "Example: `def square():\n    for i in range(4):\n        move()\n        turn_left()`\nCommands can contain loops and can be combined.",
+        "`def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # and so on`"
       ]
     },
     "13": {
       "title": "Variables",
-      "goal": "A variable is a name that holds a value, like n = 3. Use the name wherever you need that number, and change it in one place only. Get to the flag.",
+      "goal": "A variable is a name that holds a value, like `n = 3`. Use the name wherever you need that number, and change it in one place only. Get to the flag.",
       "hints": [
         "Which number shows up more than once in the path?",
-        "Example: size = 2\nfor i in range(size):\n    move()\nThe number sits in one place, the loop reads it from the name.",
-        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+        "Example: `size = 2\nfor i in range(size):\n    move()`\nThe number sits in one place, the loop reads it from the name.",
+        "`___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()`"
       ]
     },
     "14": {
       "title": "Calculating",
-      "goal": "You can calculate with variables: + - * and brackets work like in maths. Let the path lengths follow from one number. Get to the flag.",
+      "goal": "You can calculate with variables: `+ - *` and brackets work like in maths. Let the path lengths follow from one number. Get to the flag.",
       "hints": [
         "Look at the lengths of the three parts. How do they relate to each other?",
-        "Example: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nThe loop counts can be calculations.",
-        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+        "Example: `w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()`\nThe loop counts can be calculations.",
+        "`___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()`"
       ]
     },
     "15": {
       "title": "Counting up",
-      "goal": "A variable can change while the program runs, for example n = n + 1. Take it one step at a time, and let the path grow. Get to the flag.",
+      "goal": "A variable can change while the program runs, for example `n = n + 1`. Take it one step at a time, and let the path grow. Get to the flag.",
       "hints": [
         "Write down the length of each straight piece, in order. What do you notice?",
-        "Example: n = 2\nmove()\nn = n + 1\nThe right side is calculated first, then the result is stored in n again.",
-        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+        "Example: `n = 2\nmove()\nn = n + 1`\nThe right side is calculated first, then the result is stored in n again.",
+        "`n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___`"
       ]
     },
     "16": {
       "title": "While",
-      "goal": "while repeats as long as its condition is true: while not wall_ahead(): ... The robot has a sensor, wall_ahead(), which says whether a wall is right in front of it. Get to the flag without counting.",
+      "goal": "`while` repeats as long as its condition is true: `while not wall_ahead():` ... The robot has a sensor, `wall_ahead()`, which says whether a wall is right in front of it. Get to the flag without counting.",
       "hints": [
         "You do not need to know how long the road is. Let the sensor decide.",
-        "Example: while not wall_ahead():\n    turn_left()\nThe lines inside run again and again, as long as the condition is true. (Careful with this one: it never ends!)",
-        "while ___ ___():\n    ___"
+        "Example: `while not wall_ahead():\n    turn_left()`\nThe lines inside run again and again, as long as the condition is true. (Careful with this one: it never ends!)",
+        "`while ___ ___():\n    ___`"
       ]
     },
     "17": {
       "title": "Until the wall",
-      "goal": "Walk to the wall, turn, and do it again. A while loop can sit inside a for loop. Get to the flag.",
+      "goal": "Walk to the wall, turn, and do it again. A `while` loop can sit inside a `for` loop. Get to the flag.",
       "hints": [
         "One piece of the road is: walk until a wall, then turn. How often does it come?",
-        "Example: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nThe inner loop ends at a wall, the outer one repeats the whole piece.",
-        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+        "Example: `for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()`\nThe inner loop ends at a wall, the outer one repeats the whole piece.",
+        "`for ___ in range(___):\n    while ___ ___():\n        ___\n    ___`"
       ]
     },
     "18": {
       "title": "Spiral",
-      "goal": "at_goal() tells you whether the robot already stands on the flag. Sensors can be used in any while loop. The road is long, and you should not count the steps. Reach the flag.",
+      "goal": "`at_goal()` tells you whether the robot already stands on the flag. Sensors can be used in any `while` loop. The road is long, and you should not count the steps. Reach the flag.",
       "hints": [
         "Think about when the whole job is finished, and what repeats until then.",
-        "Example: while not at_goal():\n    move()\nThe outer loop asks a different question than the inner one.",
-        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
+        "Example: `while not at_goal():\n    move()`\nThe outer loop asks a different question than the inner one.",
+        "`while ___ ___():\n    while ___ ___():\n        ___\n    ___`"
       ]
     },
     "19": {
       "title": "Decide",
-      "goal": "if checks a condition and decides: if wall_ahead(): ... else: ... One of the two blocks runs, never both. The road winds in on itself. Reach the flag without counting.",
+      "goal": "`if` checks a condition and decides: `if wall_ahead(): ... else:` ... One of the two blocks runs, never both. The road winds in on itself. Reach the flag without counting.",
       "hints": [
         "On every step the robot has to decide something. What are its two choices?",
-        "Example: if wall_ahead():\n    turn_left()\nelse:\n    move()\nThe else block runs when the condition is false. Put this into a loop that repeats it.",
-        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+        "Example: `if wall_ahead():\n    turn_left()\nelse:\n    move()`\nThe `else` block runs when the condition is false. Put this into a loop that repeats it.",
+        "`while ___ ___():\n    if ___():\n        ___\n    else:\n        ___`"
       ]
     },
     "20": {
@@ -157,44 +183,44 @@
       "goal": "A classic way out of a maze: keep one hand on the left wall. The robot can only turn left, so think about how it looks left and what it does when there is a wall. Find the flag.",
       "hints": [
         "Say the rule in words first: what does the robot do before every step, and what if the way is blocked?",
-        "Example: while wall_ahead():\n    turn_left()\nThe loop keeps turning until the way ahead is free. Think about which way the robot should turn when it is blocked.",
-        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+        "Example: `while wall_ahead():\n    turn_left()`\nThe loop keeps turning until the way ahead is free. Think about which way the robot should turn when it is blocked.",
+        "`def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___`"
       ]
     },
     "21": {
       "title": "Coin maze",
-      "goal": "items_left() counts the coins that are still lying around. The flag only counts when all coins are collected. Collect them all, then stand on the flag.",
+      "goal": "`items_left()` counts the coins that are still lying around. The flag only counts when all coins are collected. Collect them all, then stand on the flag.",
       "hints": [
         "There are two jobs, one after the other. Which loop belongs to which?",
-        "Example: while items_left() > 0:\n    move()\nA condition can compare numbers with > < == and so on.",
-        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+        "Example: `while items_left() > 0:\n    move()`\nA condition can compare numbers with `> < ==` and so on.",
+        "`def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()`"
       ]
     },
     "22": {
       "title": "A list of lengths",
-      "goal": "A list holds several values in square brackets, like [5, 2, 7]. for n in list: takes them one by one. Use it to walk the road without repeating yourself.",
+      "goal": "A list holds several values in square brackets, like `[5, 2, 7]`. `for n in list:` takes them one by one. Use it to walk the road without repeating yourself.",
       "hints": [
         "Write down the length of each straight piece of the road, in order.",
-        "Example: for n in [1, 4]:\n    for i in range(n):\n        move()\nn is first 1, then 4. Each time the inner loop walks n steps.",
-        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+        "Example: `for n in [1, 4]:\n    for i in range(n):\n        move()`\nn is first 1, then 4. Each time the inner loop walks n steps.",
+        "`for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___`"
       ]
     },
     "23": {
       "title": "Two lists",
-      "goal": "Lists can work together: the same position in two lists belongs together. lst[0] is the first value, lst[1] the second, and len(lst) says how many there are. Plan the road as data, then walk it.",
+      "goal": "Lists can work together: the same position in two lists belongs together. `lst[0]` is the first value, `lst[1]` the second, and `len(lst)` says how many there are. Plan the road as data, then walk it.",
       "hints": [
         "Make a table: for each piece, how far and how many left turns afterwards?",
-        "Example: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk counts 0, 1, ... and picks the pair.",
-        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+        "Example: `a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])`\nk counts 0, 1, ... and picks the pair.",
+        "`lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___`"
       ]
     },
     "24": {
       "title": "Build a route",
-      "goal": "A list can grow: route.append(x) adds x at the end. Build the list of path lengths with code instead of typing it, and walk it. Collect every coin and reach the flag.",
+      "goal": "A list can grow: `route.append(x)` adds x at the end. Build the list of path lengths with code instead of typing it, and walk it. Collect every coin and reach the flag.",
       "hints": [
         "Look at the lengths of the pieces. Is there a pattern that a loop could produce?",
-        "Example: a = []\nfor i in range(3):\n    a.append(i + 1)\nNow a is [1, 2, 3]. Then you can use it like any list.",
-        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+        "Example: `a = []\nfor i in range(3):\n    a.append(i + 1)`\nNow a is `[1, 2, 3]`. Then you can use it like any list.",
+        "`___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___`"
       ]
     },
     "25": {
@@ -202,7 +228,7 @@
       "goal": "This code almost works, but the robot does not reach the flag. Run it, watch where the robot ends up, and fix the bug.",
       "hints": [
         "Run it and look at where the robot stops. Compare that with where it should go.",
-        "Example: for i in range(3):\n    move()\nThis walks exactly 3 steps. The number in range() is how often the loop runs.",
+        "Example: `for i in range(3):\n    move()`\nThis walks exactly 3 steps. The number in `range()` is how often the loop runs.",
         "Check each number in the code against the length of the matching piece of the road."
       ]
     },
@@ -211,16 +237,16 @@
       "goal": "The robot walks into a wall. Python uses indentation to decide which lines belong to a loop. Find the line that is in the wrong place.",
       "hints": [
         "Run it and see when the robot goes wrong. Which turn is missing?",
-        "Example: for i in range(2):\n    move()\nturn_left()\nHere turn_left() runs once, after the loop. Indent it and it runs twice.",
+        "Example: `for i in range(2):\n    move()\nturn_left()`\nHere `turn_left()` runs once, after the loop. Indent it and it runs twice.",
         "Decide which lines should repeat with the outer loop, and indent exactly those."
       ]
     },
     "27": {
       "title": "Bug hunt: the condition",
-      "goal": "The robot hardly moves at all. A while loop runs as long as its condition is true. Check whether the condition says what you mean.",
+      "goal": "The robot hardly moves at all. A `while` loop runs as long as its condition is true. Check whether the condition says what you mean.",
       "hints": [
-        "What does wall_ahead() answer at the start? Does the loop even run?",
-        "Example: while wall_ahead():\n    turn_left()\nThis only runs when a wall is ahead. Which words turn the condition around?",
+        "What does `wall_ahead()` answer at the start? Does the loop even run?",
+        "Example: `while wall_ahead():\n    turn_left()`\nThis only runs when a wall is ahead. Which words turn the condition around?",
         "The loop should run as long as the way is free, not as long as it is blocked."
       ]
     },
@@ -229,8 +255,8 @@
       "goal": "No new tool here, only what you already know. The road spirals outwards. Find the pattern in the lengths and write it as short as you can.",
       "hints": [
         "Write down the lengths of the pieces. Which ones repeat?",
-        "Example: for n in range(1, 4):\n    print(n)\nThis counts n = 1, 2, 3. The last number is not included.",
-        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+        "Example: `for n in range(1, 4):\n    print(n)`\nThis counts n = 1, 2, 3. The last number is not included.",
+        "`for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___`"
       ]
     },
     "29": {
@@ -239,7 +265,7 @@
       "hints": [
         "Which of your earlier solutions had the same two jobs?",
         "Break the rule into one small step you can name, then repeat that step.",
-        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+        "`def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()`"
       ]
     },
     "30": {
@@ -248,16 +274,16 @@
       "hints": [
         "Everything you need is in the levels before this one.",
         "Test your idea on a small piece first: what should the robot do on one single step?",
-        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+        "`def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()`"
       ]
     },
     "01": {
       "title": "First steps",
-      "goal": "Bring the robot to the flag. move() walks one step, turn_left() turns it to the left. Order matters!",
+      "goal": "Bring the robot to the flag. `move()` walks one step, `turn_left()` turns it to the left. Order matters!",
       "hints": [
         "The robot looks east. Count the tiles until the path turns.",
-        "Example: to walk 2 steps and then turn, you write one command per line: move(), move(), turn_left().",
-        "move()  # how many times?\nturn_left()\nmove()  # how many times?"
+        "Example: to walk 2 steps and then turn, you write one command per line: `move()`, `move()`, `turn_left()`.",
+        "`move()  # how many times?\nturn_left()\nmove()  # how many times?`"
       ]
     },
     "02": {
@@ -265,26 +291,26 @@
       "goal": "The flag is down there, but the robot can only turn left. Find a way.",
       "hints": [
         "Walk to the end of the row first. Then think: which way must the robot look, and how often must it turn left to get there?",
-        "Example: two turn_left() in a row make the robot look the opposite way.",
-        "move()  # how many times?\nturn_left()  # how many in a row?\nmove()  # how many times?"
+        "Example: two `turn_left()` in a row make the robot look the opposite way.",
+        "`move()  # how many times?\nturn_left()  # how many in a row?\nmove()  # how many times?`"
       ]
     },
     "03": {
       "title": "Around the corner",
       "goal": "Two turns this time. Follow the path to the flag and think about where the robot looks after each turn.",
       "hints": [
-        "After every turn ask yourself: where does the robot look now? turn_left() is always a quarter turn to the left.",
-        "Example: looking east, one turn_left() makes the robot look north, a second one west.",
-        "move()  # how many times?\nturn_left()\nmove()  # how many times?\nturn_left()\nmove()  # how many times?"
+        "After every turn ask yourself: where does the robot look now? `turn_left()` is always a quarter turn to the left.",
+        "Example: looking east, one `turn_left()` makes the robot look north, a second one west.",
+        "`move()  # how many times?\nturn_left()\nmove()  # how many times?\nturn_left()\nmove()  # how many times?`"
       ]
     },
     "04": {
       "title": "Repeat it!",
-      "goal": "Typing move() again and again is boring. A for loop repeats the lines that are indented below it: write for i in range(N): and put the lines to repeat below it. Reach the flag with a loop.",
+      "goal": "Typing `move()` again and again is boring. A `for` loop repeats the lines that are indented below it: write `for i in range(N):` and put the lines to repeat below it. Reach the flag with a loop.",
       "hints": [
         "Count the steps to the flag. Which command do you need again and again?",
-        "Example: for i in range(2):\n    turn_left()\nrepeats turn_left() two times. The number in range() is how often.",
-        "for i in range(___):\n    ___"
+        "Example: `for i in range(2):\n    turn_left()`\nrepeats `turn_left()` two times. The number in `range()` is how often.",
+        "`for i in range(___):\n    ___`"
       ]
     },
     "05": {
@@ -292,8 +318,8 @@
       "goal": "A loop can repeat several lines: every line indented by 4 spaces belongs to it. Walk around the corner to the flag.",
       "hints": [
         "Find the part of the path that repeats. Write that part only once.",
-        "Example: for i in range(4):\n    move()\n    turn_left()\nrepeats the two indented lines 4 times together.",
-        "for i in range(___):\n    ___\n    ___\n    ___"
+        "Example: `for i in range(4):\n    move()\n    turn_left()`\nrepeats the two indented lines 4 times together.",
+        "`for i in range(___):\n    ___\n    ___\n    ___`"
       ]
     },
     "06": {
@@ -301,8 +327,8 @@
       "goal": "Lines after the loop run when the loop is finished. Walk around the block to the flag next to the start.",
       "hints": [
         "Split the path into a part that repeats and a rest that comes after it.",
-        "Example: for i in range(2):\n    move()\nturn_left()\nmove()\nThe last two lines are not indented, so they run once, after the loop.",
-        "for i in range(___):\n    ___\n    ___  # the repeated part\n___  # after the loop (no indent)"
+        "Example: `for i in range(2):\n    move()\nturn_left()\nmove()`\nThe last two lines are not indented, so they run once, after the loop.",
+        "`for i in range(___):\n    ___\n    ___  # the repeated part\n___  # after the loop (no indent)`"
       ]
     },
     "07": {
@@ -310,8 +336,8 @@
       "goal": "A loop can sit inside another loop. The inner loop runs completely each time the outer one goes round. Follow the ring to the flag.",
       "hints": [
         "Ask yourself what repeats and what repeats inside of it.",
-        "Example: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nThe inner loop makes 3 moves, the outer one runs it twice.",
-        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # after the inner loop"
+        "Example: `for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()`\nThe inner loop makes 3 moves, the outer one runs it twice.",
+        "`for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # after the inner loop`"
       ]
     },
     "08": {
@@ -319,8 +345,8 @@
       "goal": "The robot can only turn left. A right turn is three left turns, and a loop can do that for you. Get the robot through the snake to the flag.",
       "hints": [
         "Break the path into straight pieces and turns. Which pieces look alike?",
-        "Example: for i in range(3):\n    turn_left()\nThat turns the robot three quarters around to the left, which is the same as one turn to the right.",
-        "___ moves\nthen a loop with ___ turns\n___ moves\nthen the same loop again\n___ moves"
+        "Example: `for i in range(3):\n    turn_left()`\nThat turns the robot three quarters around to the left, which is the same as one turn to the right.",
+        "`___ moves\nthen a loop with ___ turns\n___ moves\nthen the same loop again\n___ moves`"
       ]
     },
     "09": {
@@ -328,8 +354,8 @@
       "goal": "Sometimes a pattern contains a loop of its own. Find the repeating step of the staircase and climb it to the flag.",
       "hints": [
         "Find the smallest piece that repeats, then count how often it repeats.",
-        "Example: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nThe piece contains a loop that makes a right turn.",
-        "for ___ in range(___):\n    ___  # step\n    ___  # turn\n    ___  # step\n    for ___ in range(___):\n        ___\n___  # the last step"
+        "Example: `for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()`\nThe piece contains a loop that makes a right turn.",
+        "`for ___ in range(___):\n    ___  # step\n    ___  # turn\n    ___  # step\n    for ___ in range(___):\n        ___\n___  # the last step`"
       ]
     }
   },

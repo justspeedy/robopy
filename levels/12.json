@@ -14,6 +14,10 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for",
+    "def"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "def turn_right():\n    for i in range(3):\n        turn_left()\ndef lane():\n    for i in range(6):\n        move()\ndef down():\n    move()\n    move()\nlane()\nturn_right()\ndown()\nturn_right()\nlane()\nturn_left()\ndown()\nturn_left()\nlane()\nturn_right()\ndown()\nturn_right()\nlane()\n",
   "solutionActions": [

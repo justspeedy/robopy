@@ -11,7 +11,10 @@
   "level": {
     "label": "Seviye {n} / {total}",
     "goal": "Hedef",
-    "commands": "Komutlar:"
+    "commands": "Bu seviyenin komutları",
+    "cmdNew": "Yeni",
+    "cmdTip": "Koduna eklemek için bir komuta tıkla.",
+    "cmdAdded": "Koduna eklendi: {code}"
   },
   "editor": {
     "label": "Kodun",
@@ -59,16 +62,39 @@
     "indent": "{line}. satır: bu satır olmaması gereken boşluklarla başlıyor. Her komutu sol kenardan başlat.",
     "loop": "Kodun çok uzun çalışıyor, belki sonsuza kadar tekrar ediyor. Durdur ve kontrol et.",
     "args": "{line}. satır: {name}() parantezlerin arasına değer istemez. {name}() yaz.",
+    "blank": "{line}. satır: burada hâlâ bir boşluk var: ___. Yerine kendi değerini yaz.",
+    "body": "{line}. satır: bu satırın altında bir şey eksik. Oraya en az bir girintili komut ekle.",
     "generic": "{line}. satır: bir şeyler ters gitti ({type}: {msg})."
+  },
+  "commands": {
+    "move": "Bir adım ileri yürür.",
+    "turn_left": "Sola çeyrek tur döner.",
+    "wall_ahead": "Sorar: hemen önünde duvar var mı?",
+    "at_goal": "Sorar: robot bayrağın üstünde mi?",
+    "items_left": "Kaç para kaldığını söyler.",
+    "for": "Altındaki girintili satırları tekrar eder. Sayı, kaç kere olduğunu söyler.",
+    "def": "Altındaki girintili satırları senin kendi komutuna dönüştürür.",
+    "var": "Bir sayıyı bir isimle saklar.",
+    "math": "Sakladığın bir sayıyla hesap yapar.",
+    "count": "`n` içindeki sayıyı bir artırır.",
+    "while": "Koşul doğru olduğu sürece altındaki girintili satırları tekrar eder.",
+    "not": "Koşulu tersine çevirir: `not wall_ahead()` yol açık demektir.",
+    "if": "Koşul doğruysa ilk bloğu, değilse `else` bloğunu çalıştırır.",
+    "compare": "Sorar: sayı 0'dan büyük mü? `<` ve `==` de olur.",
+    "list": "Listedeki sayıları tek tek alır.",
+    "index": "Listenin ilk değeri. Saymaya 0'dan başlanır.",
+    "len": "Bir listede kaç değer olduğunu söyler.",
+    "append": "Listenin sonuna bir değer ekler. `lst = []` ile başla.",
+    "for_range": "1, 2, 3 diye sayar. Son sayı dahil değildir."
   },
   "levels": {
     "10": {
       "title": "Kendi komutun",
-      "goal": "def ile bir grup satıra kendi seçtiğin bir ad verirsin, sonra onu move() gibi kullanırsın. Bir kere yaz, ne zaman istersen çağır. Robot hâlâ sadece sola dönebilir. Bayrağa ulaş.",
+      "goal": "`def` ile bir grup satıra kendi seçtiğin bir ad verirsin, sonra onu `move()` gibi kullanırsın. Bir kere yaz, ne zaman istersen çağır. Robot hâlâ sadece sola dönebilir. Bayrağa ulaş.",
       "hints": [
         "Önce robota yeni bir şey öğret, sonra onu kullan.",
-        "Örnek: def hop():\n    move()\n    move()\nhop()\ndef sadece komutu tarif eder. Sen onu çağırana kadar hiçbir şey olmaz. İçeriden başlayan satırlar ona aittir.",
-        "def ___():\n    ___\n    ___\n\n___()  # komutunu çağır\n___()"
+        "Örnek: `def hop():\n    move()\n    move()\nhop()`\n`def` sadece komutu tarif eder. Sen onu çağırana kadar hiçbir şey olmaz. İçeriden başlayan satırlar ona aittir.",
+        "`def ___():\n    ___\n    ___\n\n___()  # komutunu çağır\n___()`"
       ]
     },
     "11": {
@@ -76,8 +102,8 @@
       "goal": "Bir komutun içinde döngüler olabilir, döngüler de senin komutlarını çağırabilir. Merdivenin bir basamağının nasıl göründüğünü bul ve robota öğret.",
       "hints": [
         "Bir basamağı bir komut olarak tarif et, sonra o komutu tekrarla.",
-        "Örnek: def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()\nDöngü komutu çağırır, yani komutun satırları iki kez çalışır.",
-        "def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # geri kalanı"
+        "Örnek: `def jump():\n    move()\n    turn_left()\nfor i in range(2):\n    jump()`\nDöngü komutu çağırır, yani komutun satırları iki kez çalışır.",
+        "`def ___():\n    ___\n    ___\n    ___\n    ___\n\nfor ___ in range(___):\n    ___()\n___  # geri kalanı`"
       ]
     },
     "12": {
@@ -85,71 +111,71 @@
       "goal": "Uzun yolları kendi komutlarından kurarsan çok kolay olur. Yolu yazmadan önce hangi komutlara ihtiyacın olduğunu planla. Bayrağa ulaş.",
       "hints": [
         "Birkaç kez geri gelen parçaları bul, sonra her birine bir ad ver.",
-        "Örnek: def square():\n    for i in range(4):\n        move()\n        turn_left()\nKomutların içinde döngüler olabilir ve komutlar birleştirilebilir.",
-        "def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # ve böyle devam"
+        "Örnek: `def square():\n    for i in range(4):\n        move()\n        turn_left()`\nKomutların içinde döngüler olabilir ve komutlar birleştirilebilir.",
+        "`def ___():\n    ___\ndef ___():\n    ___\n\n___()\n___()\n___()  # ve böyle devam`"
       ]
     },
     "13": {
       "title": "Değişkenler",
-      "goal": "Değişken, bir değeri tutan bir isimdir, örneğin n = 3. O sayıya ihtiyacın olan her yerde ismi kullan ve değiştirmek istersen sadece tek yerde değiştir. Bayrağa ulaş.",
+      "goal": "Değişken, bir değeri tutan bir isimdir, örneğin `n = 3`. O sayıya ihtiyacın olan her yerde ismi kullan ve değiştirmek istersen sadece tek yerde değiştir. Bayrağa ulaş.",
       "hints": [
         "Yolda hangi sayı birden fazla kez karşına çıkıyor?",
-        "Örnek: size = 2\nfor i in range(size):\n    move()\nSayı tek bir yerde duruyor, döngü onu isminden okuyor.",
-        "___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+        "Örnek: `size = 2\nfor i in range(size):\n    move()`\nSayı tek bir yerde duruyor, döngü onu isminden okuyor.",
+        "`___ = ___\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()`"
       ]
     },
     "14": {
       "title": "Hesaplama",
-      "goal": "Değişkenlerle hesap yapabilirsin: + - * ve parantezler matematikteki gibi çalışır. Yolun uzunlukları tek bir sayıdan çıksın. Bayrağa ulaş.",
+      "goal": "Değişkenlerle hesap yapabilirsin: `+ - *` ve parantezler matematikteki gibi çalışır. Yolun uzunlukları tek bir sayıdan çıksın. Bayrağa ulaş.",
       "hints": [
         "Üç parçanın uzunluklarına bak. Birbirleriyle nasıl bağlantılı?",
-        "Örnek: w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()\nDöngü sayıları birer hesap olabilir.",
-        "___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()"
+        "Örnek: `w = 4\nfor i in range(w + 1):\n    move()\nfor i in range(w * 2):\n    move()`\nDöngü sayıları birer hesap olabilir.",
+        "`___ = ___\nfor i in range(___ * ___):\n    move()\nturn_left()\nfor i in range(___):\n    move()\nturn_left()\nfor i in range(___):\n    move()`"
       ]
     },
     "15": {
       "title": "Yukarı sayma",
-      "goal": "Bir değişken program çalışırken değişebilir, örneğin n = n + 1. Adım adım ilerle ve yol büyüsün. Bayrağa ulaş.",
+      "goal": "Bir değişken program çalışırken değişebilir, örneğin `n = n + 1`. Adım adım ilerle ve yol büyüsün. Bayrağa ulaş.",
       "hints": [
         "Her düz parçanın uzunluğunu sırayla yaz. Ne fark ediyorsun?",
-        "Örnek: n = 2\nmove()\nn = n + 1\nÖnce sağ taraf hesaplanır, sonra sonuç tekrar n içine kaydedilir.",
-        "n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___"
+        "Örnek: `n = 2\nmove()\nn = n + 1`\nÖnce sağ taraf hesaplanır, sonra sonuç tekrar n içine kaydedilir.",
+        "`n = ___\nfor ___ in range(___):\n    for ___ in range(n):\n        ___\n    ___\n    n = ___`"
       ]
     },
     "16": {
       "title": "While",
-      "goal": "while, koşulu doğru olduğu sürece tekrar eder: while not wall_ahead(): ... Robotun bir sensörü var, wall_ahead(). Hemen önünde duvar olup olmadığını söyler. Saymadan bayrağa ulaş.",
+      "goal": "`while`, koşulu doğru olduğu sürece tekrar eder: `while not wall_ahead():` ... Robotun bir sensörü var, `wall_ahead()`. Hemen önünde duvar olup olmadığını söyler. Saymadan bayrağa ulaş.",
       "hints": [
         "Yolun ne kadar uzun olduğunu bilmene gerek yok. Kararı sensör versin.",
-        "Örnek: while not wall_ahead():\n    turn_left()\nİçerideki satırlar, koşul doğru olduğu sürece tekrar tekrar çalışır. (Bu örneğe dikkat: hiç bitmez!)",
-        "while ___ ___():\n    ___"
+        "Örnek: `while not wall_ahead():\n    turn_left()`\nİçerideki satırlar, koşul doğru olduğu sürece tekrar tekrar çalışır. (Bu örneğe dikkat: hiç bitmez!)",
+        "`while ___ ___():\n    ___`"
       ]
     },
     "17": {
       "title": "Duvara kadar",
-      "goal": "Duvara kadar yürü, dön ve tekrar yap. Bir while döngüsü bir for döngüsünün içinde olabilir. Bayrağa ulaş.",
+      "goal": "Duvara kadar yürü, dön ve tekrar yap. Bir `while` döngüsü bir `for` döngüsünün içinde olabilir. Bayrağa ulaş.",
       "hints": [
         "Yolun bir parçası şu: duvara kadar yürü, sonra dön. Bu kaç kez geliyor?",
-        "Örnek: for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()\nİçteki döngü duvarda biter, dıştaki bütün parçayı tekrarlar.",
-        "for ___ in range(___):\n    while ___ ___():\n        ___\n    ___"
+        "Örnek: `for i in range(2):\n    while not wall_ahead():\n        move()\n    turn_left()`\nİçteki döngü duvarda biter, dıştaki bütün parçayı tekrarlar.",
+        "`for ___ in range(___):\n    while ___ ___():\n        ___\n    ___`"
       ]
     },
     "18": {
       "title": "Spiral",
-      "goal": "at_goal() robotun zaten bayrağın üstünde olup olmadığını söyler. Sensörler her while döngüsünde kullanılabilir. Yol uzun, adımları saymamalısın. Bayrağa ulaş.",
+      "goal": "`at_goal()` robotun zaten bayrağın üstünde olup olmadığını söyler. Sensörler her `while` döngüsünde kullanılabilir. Yol uzun, adımları saymamalısın. Bayrağa ulaş.",
       "hints": [
         "İşin tamamının ne zaman bittiğini ve o zamana kadar neyin tekrar ettiğini düşün.",
-        "Örnek: while not at_goal():\n    move()\nDıştaki döngü, içtekinden farklı bir soru sorar.",
-        "while ___ ___():\n    while ___ ___():\n        ___\n    ___"
+        "Örnek: `while not at_goal():\n    move()`\nDıştaki döngü, içtekinden farklı bir soru sorar.",
+        "`while ___ ___():\n    while ___ ___():\n        ___\n    ___`"
       ]
     },
     "19": {
       "title": "Karar ver",
-      "goal": "if bir koşulu kontrol eder ve karar verir: if wall_ahead(): ... else: ... İki bloktan biri çalışır, asla ikisi birden değil. Yol kendi içine dolanıyor. Saymadan bayrağa ulaş.",
+      "goal": "`if` bir koşulu kontrol eder ve karar verir: `if wall_ahead(): ... else:` ... İki bloktan biri çalışır, asla ikisi birden değil. Yol kendi içine dolanıyor. Saymadan bayrağa ulaş.",
       "hints": [
         "Robot her adımda bir şeye karar vermek zorunda. İki seçeneği nedir?",
-        "Örnek: if wall_ahead():\n    turn_left()\nelse:\n    move()\nelse bloğu koşul yanlış olduğunda çalışır. Bunu tekrar eden bir döngünün içine koy.",
-        "while ___ ___():\n    if ___():\n        ___\n    else:\n        ___"
+        "Örnek: `if wall_ahead():\n    turn_left()\nelse:\n    move()`\n`else` bloğu koşul yanlış olduğunda çalışır. Bunu tekrar eden bir döngünün içine koy.",
+        "`while ___ ___():\n    if ___():\n        ___\n    else:\n        ___`"
       ]
     },
     "20": {
@@ -157,44 +183,44 @@
       "goal": "Labirentten çıkmanın klasik bir yolu: bir elini sol duvarda tut. Robot sadece sola dönebilir, o yüzden nasıl sola baktığını ve duvar olduğunda ne yaptığını düşün. Bayrağı bul.",
       "hints": [
         "Önce kuralı kelimelerle söyle: robot her adımdan önce ne yapıyor ve yol kapalıysa ne yapıyor?",
-        "Örnek: while wall_ahead():\n    turn_left()\nDöngü, önü boşalana kadar dönmeye devam eder. Robot kapalı olduğunda hangi yöne dönmeli, düşün.",
-        "def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___"
+        "Örnek: `while wall_ahead():\n    turn_left()`\nDöngü, önü boşalana kadar dönmeye devam eder. Robot kapalı olduğunda hangi yöne dönmeli, düşün.",
+        "`def ___():\n    ___\n\nwhile ___ ___():\n    ___\n    while ___():\n        ___\n    ___`"
       ]
     },
     "21": {
       "title": "Para labirenti",
-      "goal": "items_left() hâlâ yerde duran paraları sayar. Bayrak sadece tüm paralar toplandığında sayılır. Hepsini topla, sonra bayrağın üstüne dur.",
+      "goal": "`items_left()` hâlâ yerde duran paraları sayar. Bayrak sadece tüm paralar toplandığında sayılır. Hepsini topla, sonra bayrağın üstüne dur.",
       "hints": [
         "İki iş var, biri diğerinden sonra. Hangi döngü hangisine ait?",
-        "Örnek: while items_left() > 0:\n    move()\nBir koşul sayıları > < == gibi işaretlerle karşılaştırabilir.",
-        "def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()"
+        "Örnek: `while items_left() > 0:\n    move()`\nBir koşul sayıları `> < ==` gibi işaretlerle karşılaştırabilir.",
+        "`def ___():\n    ___\n\nwhile ___() > ___:\n    ___()\nwhile ___ ___():\n    ___()`"
       ]
     },
     "22": {
       "title": "Uzunluk listesi",
-      "goal": "Bir liste, köşeli parantezlerin içinde birkaç değer tutar, örneğin [5, 2, 7]. for n in list: onları tek tek alır. Kendini tekrar etmeden yolu yürümek için kullan.",
+      "goal": "Bir liste, köşeli parantezlerin içinde birkaç değer tutar, örneğin `[5, 2, 7]`. `for n in list:` onları tek tek alır. Kendini tekrar etmeden yolu yürümek için kullan.",
       "hints": [
         "Yolun her düz parçasının uzunluğunu sırayla yaz.",
-        "Örnek: for n in [1, 4]:\n    for i in range(n):\n        move()\nn önce 1, sonra 4 olur. İçteki döngü her seferinde n adım yürür.",
-        "for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___"
+        "Örnek: `for n in [1, 4]:\n    for i in range(n):\n        move()`\nn önce 1, sonra 4 olur. İçteki döngü her seferinde n adım yürür.",
+        "`for ___ in [___, ___, ___, ___]:\n    for ___ in range(___):\n        ___\n    ___`"
       ]
     },
     "23": {
       "title": "İki liste",
-      "goal": "Listeler birlikte çalışabilir: iki listede aynı sıradaki değerler birbirine aittir. lst[0] ilk değer, lst[1] ikinci değer, len(lst) ise kaç tane olduğunu söyler. Yolu önce veri olarak planla, sonra yürü.",
+      "goal": "Listeler birlikte çalışabilir: iki listede aynı sıradaki değerler birbirine aittir. `lst[0]` ilk değer, `lst[1]` ikinci değer, `len(lst)` ise kaç tane olduğunu söyler. Yolu önce veri olarak planla, sonra yürü.",
       "hints": [
         "Bir tablo yap: her parça için ne kadar ilerleyecek ve sonra kaç kez sola dönecek?",
-        "Örnek: a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])\nk 0, 1, ... diye sayar ve çifti seçer.",
-        "lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___"
+        "Örnek: `a = [2, 5]\nb = [1, 3]\nfor k in range(len(a)):\n    print(a[k], b[k])`\nk 0, 1, ... diye sayar ve çifti seçer.",
+        "`lengths = [___]\nturns = [___]\nfor ___ in range(len(___)):\n    for ___ in range(lengths[___]):\n        ___\n    for ___ in range(turns[___]):\n        ___`"
       ]
     },
     "24": {
       "title": "Rota kur",
-      "goal": "Bir liste büyüyebilir: route.append(x) sonuna x ekler. Yol uzunluklarının listesini elle yazmak yerine kodla oluştur ve onu yürü. Her parayı topla ve bayrağa ulaş.",
+      "goal": "Bir liste büyüyebilir: `route.append(x)` sonuna x ekler. Yol uzunluklarının listesini elle yazmak yerine kodla oluştur ve onu yürü. Her parayı topla ve bayrağa ulaş.",
       "hints": [
         "Parçaların uzunluklarına bak. Bir döngünün üretebileceği bir desen var mı?",
-        "Örnek: a = []\nfor i in range(3):\n    a.append(i + 1)\nŞimdi a, [1, 2, 3] oldu. Sonra onu her liste gibi kullanabilirsin.",
-        "___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___"
+        "Örnek: `a = []\nfor i in range(3):\n    a.append(i + 1)`\nŞimdi a, `[1, 2, 3]` oldu. Sonra onu her liste gibi kullanabilirsin.",
+        "`___ = []\nfor ___ in range(___, ___):\n    ___.append(___)\nfor ___ in ___:\n    for ___ in range(___):\n        ___\n    ___`"
       ]
     },
     "25": {
@@ -202,7 +228,7 @@
       "goal": "Bu kod neredeyse çalışıyor ama robot bayrağa ulaşmıyor. Çalıştır, robotun nerede bittiğine bak ve hatayı düzelt.",
       "hints": [
         "Çalıştır ve robotun nerede durduğuna bak. Bunu gitmesi gereken yerle karşılaştır.",
-        "Örnek: for i in range(3):\n    move()\nBu tam 3 adım yürür. range() içindeki sayı döngünün kaç kez çalışacağıdır.",
+        "Örnek: `for i in range(3):\n    move()`\nBu tam 3 adım yürür. `range()` içindeki sayı döngünün kaç kez çalışacağıdır.",
         "Koddaki her sayıyı yolun ilgili parçasının uzunluğuyla karşılaştır."
       ]
     },
@@ -211,16 +237,16 @@
       "goal": "Robot duvara yürüyor. Python hangi satırların bir döngüye ait olduğuna girintiyle karar verir. Yanlış yerde duran satırı bul.",
       "hints": [
         "Çalıştır ve robotun ne zaman yanlış yaptığını gör. Hangi dönüş eksik?",
-        "Örnek: for i in range(2):\n    move()\nturn_left()\nBurada turn_left() döngüden sonra bir kez çalışır. Girintile, iki kez çalışsın.",
+        "Örnek: `for i in range(2):\n    move()\nturn_left()`\nBurada `turn_left()` döngüden sonra bir kez çalışır. Girintile, iki kez çalışsın.",
         "Hangi satırların dıştaki döngüyle tekrar etmesi gerektiğine karar ver ve sadece onları girintile."
       ]
     },
     "27": {
       "title": "Hata avı: koşul",
-      "goal": "Robot neredeyse hiç hareket etmiyor. Bir while döngüsü koşulu doğru olduğu sürece çalışır. Koşulun söylemek istediğini söyleyip söylemediğine bak.",
+      "goal": "Robot neredeyse hiç hareket etmiyor. Bir `while` döngüsü koşulu doğru olduğu sürece çalışır. Koşulun söylemek istediğini söyleyip söylemediğine bak.",
       "hints": [
-        "wall_ahead() en başta ne cevap veriyor? Döngü hiç çalışıyor mu?",
-        "Örnek: while wall_ahead():\n    turn_left()\nBu sadece önünde duvar varken çalışır. Koşulu hangi kelimeler tersine çevirir?",
+        "`wall_ahead()` en başta ne cevap veriyor? Döngü hiç çalışıyor mu?",
+        "Örnek: `while wall_ahead():\n    turn_left()`\nBu sadece önünde duvar varken çalışır. Koşulu hangi kelimeler tersine çevirir?",
         "Döngü yol kapalıyken değil, yol açıkken çalışmalı."
       ]
     },
@@ -229,8 +255,8 @@
       "goal": "Burada yeni bir araç yok, sadece zaten bildiklerin var. Yol dışa doğru spiral çiziyor. Uzunluklardaki deseni bul ve olabildiğince kısa yaz.",
       "hints": [
         "Parçaların uzunluklarını yaz. Hangileri tekrar ediyor?",
-        "Örnek: for n in range(1, 4):\n    print(n)\nBu n = 1, 2, 3 diye sayar. Son sayı dahil değildir.",
-        "for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___"
+        "Örnek: `for n in range(1, 4):\n    print(n)`\nBu n = 1, 2, 3 diye sayar. Son sayı dahil değildir.",
+        "`for ___ in range(___, ___):\n    for ___ in range(___):\n        for ___ in range(___):\n            ___\n        ___`"
       ]
     },
     "29": {
@@ -239,7 +265,7 @@
       "hints": [
         "Önceki çözümlerinden hangisinde aynı iki iş vardı?",
         "Kuralı adını koyabileceğin küçük bir adıma böl, sonra o adımı tekrarla.",
-        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+        "`def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()`"
       ]
     },
     "30": {
@@ -248,16 +274,16 @@
       "hints": [
         "İhtiyacın olan her şey bu seviyeden önceki seviyelerde var.",
         "Fikrini önce küçük bir parçada dene: robot tek bir adımda ne yapmalı?",
-        "def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()"
+        "`def ___():\n    ___\n\nwhile ___:\n    ___()\nwhile ___:\n    ___()`"
       ]
     },
     "01": {
       "title": "İlk adımlar",
-      "goal": "Robotu bayrağa ulaştır. move() bir adım yürür, turn_left() robotu sola çevirir. Sıra önemli!",
+      "goal": "Robotu bayrağa ulaştır. `move()` bir adım yürür, `turn_left()` robotu sola çevirir. Sıra önemli!",
       "hints": [
         "Robot doğuya bakıyor. Yol dönene kadar kareleri say.",
-        "Örnek: 2 adım yürüyüp dönmek için her satıra bir komut yazarsın: move(), move(), turn_left().",
-        "move()  # kaç kez?\nturn_left()\nmove()  # kaç kez?"
+        "Örnek: 2 adım yürüyüp dönmek için her satıra bir komut yazarsın: `move()`, `move()`, `turn_left()`.",
+        "`move()  # kaç kez?\nturn_left()\nmove()  # kaç kez?`"
       ]
     },
     "02": {
@@ -265,26 +291,26 @@
       "goal": "Bayrak aşağıda ama robot sadece sola dönebilir. Bir yol bul.",
       "hints": [
         "Önce satırın sonuna kadar yürü. Sonra düşün: robot hangi yöne bakmalı ve oraya bakmak için kaç kez sola dönmeli?",
-        "Örnek: arka arkaya iki turn_left() robotu ters yöne baktırır.",
-        "move()  # kaç kez?\nturn_left()  # arka arkaya kaç tane?\nmove()  # kaç kez?"
+        "Örnek: arka arkaya iki `turn_left()` robotu ters yöne baktırır.",
+        "`move()  # kaç kez?\nturn_left()  # arka arkaya kaç tane?\nmove()  # kaç kez?`"
       ]
     },
     "03": {
       "title": "Köşeyi dön",
       "goal": "Bu sefer iki dönüş var. Yolu bayrağa kadar takip et ve her dönüşten sonra robotun nereye baktığını düşün.",
       "hints": [
-        "Her dönüşten sonra kendine sor: robot şimdi nereye bakıyor? turn_left() her zaman sola çeyrek dönüştür.",
-        "Örnek: doğuya bakarken bir turn_left() robotu kuzeye, ikincisi batıya baktırır.",
-        "move()  # kaç kez?\nturn_left()\nmove()  # kaç kez?\nturn_left()\nmove()  # kaç kez?"
+        "Her dönüşten sonra kendine sor: robot şimdi nereye bakıyor? `turn_left()` her zaman sola çeyrek dönüştür.",
+        "Örnek: doğuya bakarken bir `turn_left()` robotu kuzeye, ikincisi batıya baktırır.",
+        "`move()  # kaç kez?\nturn_left()\nmove()  # kaç kez?\nturn_left()\nmove()  # kaç kez?`"
       ]
     },
     "04": {
       "title": "Tekrarla!",
-      "goal": "move() komutunu tekrar tekrar yazmak sıkıcı. Bir for döngüsü altındaki girintili satırları tekrar eder: for i in range(N): yaz ve tekrar edecek satırları altına koy. Bayrağa bir döngüyle ulaş.",
+      "goal": "`move()` komutunu tekrar tekrar yazmak sıkıcı. Bir `for` döngüsü altındaki girintili satırları tekrar eder: `for i in range(N):` yaz ve tekrar edecek satırları altına koy. Bayrağa bir döngüyle ulaş.",
       "hints": [
         "Bayrağa kadar olan adımları say. Hangi komuta tekrar tekrar ihtiyacın var?",
-        "Örnek: for i in range(2):\n    turn_left()\nturn_left() komutunu iki kez tekrar eder. range() içindeki sayı kaç kez olduğunu belirler.",
-        "for i in range(___):\n    ___"
+        "Örnek: `for i in range(2):\n    turn_left()`\n`turn_left()` komutunu iki kez tekrar eder. `range()` içindeki sayı kaç kez olduğunu belirler.",
+        "`for i in range(___):\n    ___`"
       ]
     },
     "05": {
@@ -292,8 +318,8 @@
       "goal": "Bir döngü birkaç satırı tekrar edebilir: 4 boşlukla girintili her satır ona aittir. Köşeyi dönerek bayrağa yürü.",
       "hints": [
         "Yolun tekrar eden kısmını bul. O kısmı sadece bir kez yaz.",
-        "Örnek: for i in range(4):\n    move()\n    turn_left()\ngirintili iki satırı birlikte 4 kez tekrar eder.",
-        "for i in range(___):\n    ___\n    ___\n    ___"
+        "Örnek: `for i in range(4):\n    move()\n    turn_left()`\ngirintili iki satırı birlikte 4 kez tekrar eder.",
+        "`for i in range(___):\n    ___\n    ___\n    ___`"
       ]
     },
     "06": {
@@ -301,8 +327,8 @@
       "goal": "Döngüden sonraki satırlar döngü bittiğinde çalışır. Bloğun etrafında yürüyerek başlangıcın yanındaki bayrağa ulaş.",
       "hints": [
         "Yolu tekrar eden bir parçaya ve ondan sonra gelen bir geri kalana ayır.",
-        "Örnek: for i in range(2):\n    move()\nturn_left()\nmove()\nSon iki satır girintili değil, yani döngüden sonra bir kez çalışırlar.",
-        "for i in range(___):\n    ___\n    ___  # tekrar eden kısım\n___  # döngüden sonra (girinti yok)"
+        "Örnek: `for i in range(2):\n    move()\nturn_left()\nmove()`\nSon iki satır girintili değil, yani döngüden sonra bir kez çalışırlar.",
+        "`for i in range(___):\n    ___\n    ___  # tekrar eden kısım\n___  # döngüden sonra (girinti yok)`"
       ]
     },
     "07": {
@@ -310,8 +336,8 @@
       "goal": "Bir döngü başka bir döngünün içinde olabilir. Dıştaki her turda içteki döngü baştan sona çalışır. Halkayı takip ederek bayrağa ulaş.",
       "hints": [
         "Kendine sor: ne tekrar ediyor ve onun içinde ne tekrar ediyor?",
-        "Örnek: for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()\nİçteki döngü 3 hareket yapar, dıştaki onu iki kez çalıştırır.",
-        "for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # içteki döngüden sonra"
+        "Örnek: `for a in range(2):\n    for b in range(3):\n        move()\n    turn_left()`\nİçteki döngü 3 hareket yapar, dıştaki onu iki kez çalıştırır.",
+        "`for ___ in range(___):\n    for ___ in range(___):\n        ___\n    ___  # içteki döngüden sonra`"
       ]
     },
     "08": {
@@ -319,8 +345,8 @@
       "goal": "Robot sadece sola dönebilir. Bir sağa dönüş üç sola dönüştür ve bunu senin yerine bir döngü yapabilir. Robotu yılanın içinden geçirip bayrağa ulaştır.",
       "hints": [
         "Yolu düz parçalara ve dönüşlere ayır. Hangi parçalar birbirine benziyor?",
-        "Örnek: for i in range(3):\n    turn_left()\nBu robotu sola doğru dörtte üç tur çevirir, yani bir sağa dönüşle aynıdır.",
-        "___ hareket\nsonra ___ dönüşlü bir döngü\n___ hareket\nsonra aynı döngü tekrar\n___ hareket"
+        "Örnek: `for i in range(3):\n    turn_left()`\nBu robotu sola doğru dörtte üç tur çevirir, yani bir sağa dönüşle aynıdır.",
+        "`___ hareket\nsonra ___ dönüşlü bir döngü\n___ hareket\nsonra aynı döngü tekrar\n___ hareket`"
       ]
     },
     "09": {
@@ -328,8 +354,8 @@
       "goal": "Bazen bir desenin kendi içinde bir döngü vardır. Merdivenin tekrar eden adımını bul ve bayrağa kadar tırman.",
       "hints": [
         "Tekrar eden en küçük parçayı bul, sonra kaç kez tekrar ettiğini say.",
-        "Örnek: for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()\nParçanın içinde sağa dönüş yapan bir döngü var.",
-        "for ___ in range(___):\n    ___  # adım\n    ___  # dönüş\n    ___  # adım\n    for ___ in range(___):\n        ___\n___  # son adım"
+        "Örnek: `for i in range(2):\n    move()\n    for j in range(3):\n        turn_left()`\nParçanın içinde sağa dönüş yapan bir döngü var.",
+        "`for ___ in range(___):\n    ___  # adım\n    ___  # dönüş\n    ___  # adım\n    for ___ in range(___):\n        ___\n___  # son adım`"
       ]
     }
   },

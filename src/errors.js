@@ -27,12 +27,15 @@ export function suggest(name, candidates) {
 export function friendlyError(err, commands) {
   const line = err.line ?? "?";
   const name = /name '(.+?)' is not defined/.exec(err.msg)?.[1];
+  if (err.type === "NameError" && name === "___") return { key: "err.blank", params: { line } };
   if (err.type === "NameError" && name) {
     const guess = suggest(name, commands);
     return guess
       ? { key: "err.nameGuess", params: { name, guess, line } }
       : { key: "err.name", params: { name, line } };
   }
+  const opener = /^expected an indented block after .* on line (\d+)/.exec(err.msg)?.[1];
+  if (opener) return { key: "err.body", params: { line: Number(opener) } };
   if (err.type === "IndentationError") return { key: "err.indent", params: { line } };
   if (err.type === "SyntaxError") return { key: "err.syntax", params: { line } };
   if (err.type === "StepLimit") return { key: "err.loop", params: { line } };

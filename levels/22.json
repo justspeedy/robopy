@@ -12,6 +12,13 @@
     "move",
     "turn_left"
   ],
+  "tools": [
+    "for",
+    "list"
+  ],
+  "focus": [
+    "list"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "for n in [3, 2, 5, 4]:\n    for i in range(n):\n        move()\n    turn_left()\n",
   "solutionActions": [

@@ -15,6 +15,11 @@
   "sensors": [
     "wall_ahead"
   ],
+  "tools": [
+    "for",
+    "while",
+    "not"
+  ],
   "starterCode": "# write your code here\n",
   "solution": "for i in range(3):\n    while not wall_ahead():\n        move()\n    turn_left()\n",
   "solutionActions": [
