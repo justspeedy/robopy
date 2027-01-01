@@ -17,7 +17,7 @@ RoboPy is a working name.
 - Friendly errors: a typo like `moev()` gives "There's no command `moev`. Did you mean `move`?"
 - Three hints per level, nudges only: the concept, a small example from another situation, the structure with blanks. The solution is never shown.
 - Pip, a pet that gains XP and grows as you solve levels. A leaderboard if you pick a nickname. Both are optional for playing.
-- German and English. Progress is saved in your browser (localStorage).
+- English, German, Spanish, French, Italian, Turkish, and Polish. Progress is saved in your browser (localStorage).
 - Works with the keyboard alone.
 
 ## The levels
@@ -53,7 +53,7 @@ Needs Node 22 or newer and Python 3. CI runs on Node 22. The server tests use `n
 npm test
 ```
 
-The tests check that every level's solution, run as real Python, reaches the goal and matches `solutionActions`, that the starter code does not already win, that walls stop the robot, that errors become friendly messages, and that German and English have the same texts.
+The tests check that every level's solution, run as real Python, reaches the goal and matches `solutionActions`, that the starter code does not already win, that walls stop the robot, that errors become friendly messages, and that German, English, Spanish, and all other supported languages have the same texts.
 
 ## Contributing / adding a level
 
